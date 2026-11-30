@@ -36,7 +36,7 @@
     <dependency>
       <groupId>io.sentry</groupId>
       <artifactId>sentry-spring-boot-starter-jakarta</artifactId>
-      <version>8.64.0</version>
+      <version>8.66.0</version>
     </dependency>
     <dependency>
       <groupId>org.springframework.boot</groupId>
@@ -93,7 +93,7 @@
     <dependency>
       <groupId>com.github.librepdf</groupId>
       <artifactId>openpdf</artifactId>
-      <version>3.0.5</version>
+      <version>3.0.6</version>
     </dependency>
     <dependency>
       <groupId>org.mariadb.jdbc</groupId>
