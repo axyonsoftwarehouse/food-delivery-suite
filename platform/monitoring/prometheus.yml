@@ -71,3 +71,23 @@ scrape_configs:
   - job_name: node
     static_configs:
       - targets: ['node-exporter:9100']
+
+  # Easy Prospect (outro produto na mesma VPS, contêiner próprio atrás do Caddy central).
+  # Sonda pela URL pública: cobre DNS, TLS, Caddy, contêiner e banco (o /api/health
+  # faz SELECT 1 no Supabase). A cada minuto, não a cada 15 s: é tráfego real no site.
+  - job_name: easyprospect
+    metrics_path: /probe
+    scrape_interval: 60s
+    params:
+      module: [http_2xx]
+    static_configs:
+      - targets: ['https://www.easyprospect.com.br/api/health']
+        labels:
+          service: easyprospect
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: __param_target
+      - source_labels: [__param_target]
+        target_label: instance
+      - target_label: __address__
+        replacement: blackbox:9115
