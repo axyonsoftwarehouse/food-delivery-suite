@@ -103,3 +103,16 @@ groups:
         annotations:
           summary: "VPS no limite de CPU: hora de passar para 4 núcleos"
           description: "CPU da máquina acima de 85% e carga acima de 4 por núcleo há 20 minutos. No teste de carga, foi o ponto em que as leituras passaram de 800 ms. Veja docs/RESULTADO_TESTE_CARGA_2026-11-11.md (decisão de 13/11)."
+
+  - name: host
+    rules:
+      - alert: DiscoBaixo
+        expr: |
+          (node_filesystem_avail_bytes{mountpoint="/",fstype="ext4"}
+            / node_filesystem_size_bytes{mountpoint="/",fstype="ext4"}) * 100 < 20
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Disco da VPS abaixo de 20%"
+          description: "Restam {{ printf \"%.1f\" $value }}% livres na raiz ({{ $labels.instance }})."
