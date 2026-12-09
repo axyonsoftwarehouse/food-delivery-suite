@@ -223,7 +223,7 @@ export default function SubscriptionPanel() {
               <Alert tone="warning">A assinatura está em atraso. Pague a cobrança em aberto para voltar a ficar em dia.</Alert>
             </div>}
             {subscription.status === 'expired' && <div className="eq-pay-alerts">
-              <Alert tone="error">A assinatura expirou. Fale com o suporte Foodie para reativar o plano.</Alert>
+              <Alert tone="error">A assinatura expirou: a loja não aparece para os clientes e não recebe pedidos novos. Fale com o suporte Foodie para reativar o plano.</Alert>
             </div>}
 
             <ul className="pr-list">

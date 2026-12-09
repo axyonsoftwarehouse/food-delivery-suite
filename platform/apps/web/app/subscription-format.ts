@@ -42,6 +42,28 @@ export function subscriptionStatus(status: string | null | undefined) {
   return status ? SUBSCRIPTION_STATUS[status] ?? { label: status, tone: 'neutral' as BadgeTone } : null;
 }
 
+export type SubscriptionBanner = { tone: 'warning' | 'danger'; text: string; href: string; action: string };
+
+/**
+ * Faixa no topo do painel da loja (checklist A6): em atraso a loja ainda vende, mas é avisada; expirada,
+ * ela some para os clientes e não recebe pedidos novos (`RestaurantVisibility` na API).
+ */
+export function subscriptionBanner(status: string | null | undefined): SubscriptionBanner | null {
+  if (status === 'suspended') return {
+    tone: 'warning',
+    text: 'A assinatura está em atraso. Pague a cobrança em aberto para a loja continuar aparecendo para os clientes.',
+    href: '/painel/assinatura',
+    action: 'Pagar agora',
+  };
+  if (status === 'expired') return {
+    tone: 'danger',
+    text: 'A assinatura expirou: a loja não aparece para os clientes e não recebe pedidos novos. Fale com o suporte Foodie para reativar o plano.',
+    href: '/painel/assinatura',
+    action: 'Ver assinatura',
+  };
+  return null;
+}
+
 export function chargeStatus(status: string | null | undefined) {
   return status ? CHARGE_STATUS[status] ?? { label: status, tone: 'neutral' as BadgeTone } : null;
 }

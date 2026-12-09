@@ -1,5 +1,6 @@
 package com.foodie.api.catalog;
 
+import com.foodie.api.restaurant.RestaurantVisibility;
 import com.foodie.api.hours.RestaurantHoursService;
 import java.util.List;
 import java.util.Map;
@@ -27,13 +28,13 @@ public class CatalogRepository {
             + "(SELECT NULLIF(s.cover_url, '') FROM storefronts s WHERE s.restaurant_id = r.id AND s.published = TRUE) AS cover_url, "
             + "(SELECT GROUP_CONCAT(c.name ORDER BY c.name SEPARATOR ', ') FROM cuisine_restaurants cr JOIN cuisines c ON c.id = cr.cuisine_id AND c.active = TRUE "
             + "WHERE cr.restaurant_id = r.id) AS cuisines "
-            + "FROM restaurants r WHERE r.active = TRUE ORDER BY r.name");
+            + "FROM restaurants r WHERE " + RestaurantVisibility.SELLING + " ORDER BY r.name");
         for (Map<String, Object> restaurant : restaurants) restaurant.put("open", hours.isOpen(((Number) restaurant.get("id")).longValue(), (String) restaurant.get("timezone")));
         return restaurants;
     }
 
     public List<Map<String, Object>> categories() {
-        return jdbc.queryForList("SELECT c.id, c.restaurant_id, c.name FROM categories c JOIN restaurants r ON r.id = c.restaurant_id WHERE r.active = TRUE ORDER BY c.name");
+        return jdbc.queryForList("SELECT c.id, c.restaurant_id, c.name FROM categories c JOIN restaurants r ON r.id = c.restaurant_id WHERE " + RestaurantVisibility.SELLING + " ORDER BY c.name");
     }
 
     public List<Map<String, Object>> products() {
@@ -44,7 +45,7 @@ public class CatalogRepository {
             + "(SELECT COUNT(*) FROM product_variations v WHERE v.product_id = p.id AND v.available = TRUE) AS variation_count, "
             + "(SELECT MIN(p.price_cents + v.price_delta_cents) FROM product_variations v WHERE v.product_id = p.id AND v.available = TRUE) AS from_price_cents, "
             + "(SELECT GROUP_CONCAT(t.name SEPARATOR ',') FROM tags t JOIN product_tags pt ON pt.tag_id = t.id WHERE pt.product_id = p.id) AS tags "
-            + "FROM products p JOIN restaurants r ON r.id = p.restaurant_id WHERE r.active = TRUE AND p.available = TRUE "
+            + "FROM products p JOIN restaurants r ON r.id = p.restaurant_id WHERE " + RestaurantVisibility.SELLING + " AND p.available = TRUE "
             + "AND (p.available_from IS NULL OR p.available_until IS NULL OR (" + localTime + ") BETWEEN p.available_from AND p.available_until) "
             + "AND (p.stock IS NULL OR p.stock > 0) ORDER BY p.name", args.toArray());
     }
@@ -52,7 +53,7 @@ public class CatalogRepository {
     public Map<String, Object> productDetail(long productId) {
         List<Map<String, Object>> rows = jdbc.queryForList(
             "SELECT p.id, p.restaurant_id, p.category_id, p.name, p.description, p.price_cents, p.is_combo, p.stock, p.available_from, p.available_until, p.calories, p.allergens, p.nutrition, r.name AS restaurant_name "
-                + "FROM products p JOIN restaurants r ON r.id = p.restaurant_id WHERE p.id = ? AND r.active = TRUE AND p.available = TRUE",
+                + "FROM products p JOIN restaurants r ON r.id = p.restaurant_id WHERE p.id = ? AND " + RestaurantVisibility.SELLING + " AND p.available = TRUE",
             productId);
         if (rows.isEmpty()) return null;
         Map<String, Object> product = new LinkedHashMap<>(rows.getFirst());
@@ -83,19 +84,19 @@ public class CatalogRepository {
 
     public SearchPage search(Long zoneId, String query, Long restaurantId, Long categoryId, Long tagId, Long after, int limit) {
         // Sem zona (cardápio público de uma loja), o catálogo parte da loja ativa e não filtra por cobertura.
-        String from = zoneId == null
+        String from = (zoneId == null
             ? """
             FROM restaurants r
             JOIN products p ON p.restaurant_id = r.id AND p.available = TRUE
-            WHERE r.active = TRUE
+            WHERE %SELLING%
             """
             : """
             FROM restaurant_zones rz
             JOIN zones z ON z.id = rz.zone_id AND z.active = TRUE
-            JOIN restaurants r ON r.id = rz.restaurant_id AND r.active = TRUE
+            JOIN restaurants r ON r.id = rz.restaurant_id AND %SELLING%
             JOIN products p ON p.restaurant_id = r.id AND p.available = TRUE
             WHERE rz.zone_id = :zoneId AND rz.active = TRUE
-            """;
+            """).replace("%SELLING%", RestaurantVisibility.SELLING);
         StringBuilder sql = new StringBuilder("""
             SELECT p.id, p.restaurant_id, p.category_id, p.name, p.description, p.price_cents, p.is_combo,
               (SELECT pi.url FROM product_images pi WHERE pi.product_id = p.id ORDER BY pi.is_cover DESC, pi.sort, pi.id LIMIT 1) AS image_url,
@@ -162,7 +163,7 @@ public class CatalogRepository {
     }
 
     public List<Map<String, Object>> tags(Long zoneId, Long restaurantId) {
-        StringBuilder sql = new StringBuilder("SELECT DISTINCT t.id, t.name FROM tags t JOIN restaurants r ON r.id = t.restaurant_id AND r.active = TRUE ");
+        StringBuilder sql = new StringBuilder("SELECT DISTINCT t.id, t.name FROM tags t JOIN restaurants r ON r.id = t.restaurant_id AND " + RestaurantVisibility.SELLING + " ");
         List<Object> args = new java.util.ArrayList<>();
         if (zoneId != null) {
             sql.append("JOIN restaurant_zones rz ON rz.restaurant_id = r.id AND rz.active = TRUE JOIN zones z ON z.id = rz.zone_id AND z.active = TRUE WHERE rz.zone_id = ?");

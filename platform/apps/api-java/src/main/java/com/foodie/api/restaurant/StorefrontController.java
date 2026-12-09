@@ -73,7 +73,7 @@ public class StorefrontController {
     public Map<String, Object> publicStorefront(@PathVariable @Positive long id) {
         Map<String, Object> row = jdbc.queryForList(
             "SELECT r.name, r.timezone, r.prep_minutes, s.headline, s.about, s.cover_url, s.whatsapp, s.instagram FROM storefronts s "
-                + "JOIN restaurants r ON r.id = s.restaurant_id WHERE s.restaurant_id = ? AND s.published = TRUE AND r.active = TRUE", id)
+                + "JOIN restaurants r ON r.id = s.restaurant_id WHERE s.restaurant_id = ? AND s.published = TRUE AND " + RestaurantVisibility.SELLING, id)
             .stream().findFirst().orElseThrow(() -> new ApiException(404, "Página não encontrada"));
         Map<String, Object> page = new LinkedHashMap<>(row);
         String timezone = (String) page.remove("timezone");
@@ -98,7 +98,7 @@ public class StorefrontController {
     public List<Map<String, Object>> directory() {
         return jdbc.queryForList(
             "SELECT r.id, r.name, r.slug, s.headline, s.cover_url FROM storefronts s "
-                + "JOIN restaurants r ON r.id = s.restaurant_id WHERE s.published = TRUE AND r.active = TRUE ORDER BY r.name LIMIT 50");
+                + "JOIN restaurants r ON r.id = s.restaurant_id WHERE s.published = TRUE AND " + RestaurantVisibility.SELLING + " ORDER BY r.name LIMIT 50");
     }
 
     private User manager(String token) {

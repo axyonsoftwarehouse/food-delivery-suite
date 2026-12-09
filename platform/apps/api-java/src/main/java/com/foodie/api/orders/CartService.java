@@ -1,5 +1,6 @@
 package com.foodie.api.orders;
 
+import com.foodie.api.restaurant.RestaurantVisibility;
 import com.foodie.api.ApiException;
 import com.foodie.api.auth.Tokens;
 import com.foodie.api.auth.User;
@@ -242,7 +243,7 @@ public class CartService {
 
     private Long findAvailableRestaurant(long productId, long variationId) {
         Long restaurantId = jdbc.query(
-            "SELECT p.restaurant_id FROM products p JOIN restaurants r ON r.id = p.restaurant_id WHERE p.id = ? AND p.available = TRUE AND r.active = TRUE",
+            "SELECT p.restaurant_id FROM products p JOIN restaurants r ON r.id = p.restaurant_id WHERE p.id = ? AND p.available = TRUE AND " + RestaurantVisibility.SELLING,
             rs -> rs.next() ? rs.getLong(1) : null, productId
         );
         if (restaurantId == null) return null;
@@ -263,7 +264,7 @@ public class CartService {
         return jdbc.query(
             "SELECT ci.product_id, ci.variation_id, ci.addon_key, ci.note, ci.quantity, p.restaurant_id, p.name, p.price_cents, "
                 + "v.name AS variation_name, COALESCE(v.price_delta_cents, 0) AS variation_delta_cents, "
-                + "p.available AS product_available, r.active AS restaurant_active, "
+                + "p.available AS product_available, " + RestaurantVisibility.SELLING + " AS restaurant_active, "
                 + "CASE WHEN ci.variation_id = 0 THEN TRUE ELSE (v.id IS NOT NULL AND v.available = TRUE) END AS variation_available, "
                 + "(p.available_from IS NULL OR p.available_until IS NULL OR (" + localTime + ") BETWEEN p.available_from AND p.available_until) AS window_ok, "
                 + "p.stock "

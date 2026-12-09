@@ -1,5 +1,6 @@
 package com.foodie.api.orders;
 
+import com.foodie.api.restaurant.RestaurantVisibility;
 import com.foodie.api.ApiException;
 import com.foodie.api.auth.User;
 import com.foodie.api.catalog.AddonService;
@@ -129,7 +130,7 @@ public class OrderService {
             restaurants = jdbc.queryForList(
                 "SELECT r.timezone, r.latitude, r.longitude, r.service_fee_percent, r.require_delivery_code, r.prep_minutes, "
                     + "rz.fee_cents, rz.minimum_order_cents, rz.delivery_minutes FROM restaurants r JOIN restaurant_zones rz ON rz.restaurant_id = r.id "
-                    + "WHERE r.id = ? AND r.active = TRUE AND rz.zone_id = ? AND rz.active = TRUE FOR UPDATE",
+                    + "WHERE r.id = ? AND " + RestaurantVisibility.SELLING + " AND rz.zone_id = ? AND rz.active = TRUE FOR UPDATE",
                 request.restaurantId(), zoneId
             );
             if (restaurants.isEmpty()) throw new ApiException(400, "Restaurante não atende este endereço ou está fechado");
@@ -137,7 +138,7 @@ public class OrderService {
         } else {
             zoneId = 0;
             restaurants = jdbc.queryForList(
-                "SELECT r.timezone, r.latitude, r.longitude, r.service_fee_percent, r.prep_minutes FROM restaurants r WHERE r.id = ? AND r.active = TRUE FOR UPDATE",
+                "SELECT r.timezone, r.latitude, r.longitude, r.service_fee_percent, r.prep_minutes FROM restaurants r WHERE r.id = ? AND " + RestaurantVisibility.SELLING + " FOR UPDATE",
                 request.restaurantId()
             );
             if (restaurants.isEmpty()) throw new ApiException(400, "Restaurante indisponível");
