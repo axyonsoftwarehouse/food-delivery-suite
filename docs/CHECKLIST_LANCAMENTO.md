@@ -2,8 +2,10 @@
 
 Documento vivo. Criado em **07/11/2026** a partir de `ESTADO_ATUAL.md`, `REVISAO_UX_CLIENTE.md`,
 `HOMOLOGACAO_ASSINATURA_P0.md` e dos roteiros de pagamento no staging.
-Última atualização: **09/11/2026** — conferência de prontidão (staging ao vivo, VPS por SSH só
-leitura, GitHub e Sentry). Entraram os itens B10 a B13, D6 a D8 e a seção G; C3 foi confirmado.
+Última atualização: **09/12/2026** — entrou o **plano de ataque** (seção logo abaixo do resumo) e
+os itens A5, B14, B15, C6, D9, D10 e G4; B11 e B12 atualizados com o retrato de 16/11 do
+`ESTADO_ATUAL.md`. Antes: **09/11/2026** — conferência de prontidão (staging ao vivo, VPS por SSH só
+leitura, GitHub e Sentry), com os itens B10 a B13, D6 a D8 e a seção G; C3 foi confirmado.
 
 Responde a uma pergunta: **o que falta para abrir a Foodie ao público?** O detalhe de cada item
 fica no documento de origem; aqui fica só o item, o dono, o estado e a fonte.
@@ -23,7 +25,70 @@ online com a conta da loja e estornos). O que separa isso do lançamento é, sob
 o ambiente de produção, a cobrança da assinatura (única receita), o e-mail real e o jurídico.
 
 **Caminho crítico:** ~~decidir a conta que recebe a assinatura (A1)~~ (feito em 07/11) → ~~provar a cobrança no staging
-(A2, A3)~~ (feito em 07/11) → ~~teste de carga (B9)~~ (feito em 14/11) → montar a produção (B1, B3–B6) → primeira transação real (F1).
+(A2, A3)~~ (feito em 07/11) → ~~teste de carga (B9)~~ (feito em 14/11) → **nome da marca (D9)** → domínio (B1) → e-mail
+(C1, C1.1) → aplicação de produção do Mercado Pago (B3, B4) → credenciais (B5) → produção no ar (B6) → primeira
+transação real (F1).
+
+## Plano de ataque (09/12/2026)
+
+Saiu de uma avaliação de 09/12: a engenharia está quase toda pronta, e o lançamento está parado em
+**decisões que só o dono toma**. O último commit é de 16/11. Meta: **F1 com uma loja piloto por volta de
+30/12**. As datas são sugestões e ainda não foram acertadas com o dono `(a confirmar)`.
+
+**Regras enquanto o plano valer:**
+1. **Nada de funcionalidade nova.** Só entra correção, troca de marca e o que estiver no caminho crítico.
+   Apps mobile, chat, campanhas e recorrência esperam (E9 fica para depois do piloto).
+2. **Toda decisão tem prazo.** Se o prazo passar sem decisão, vale a recomendação escrita aqui.
+3. **Nenhum documento novo.** O andamento é registrado só nesta página.
+
+**Itens que podem atrasar tudo, e os três são do Werner:** o nome (D9), a conta da empresa e o CNPJ
+(D8 / revisão de A1) e a aplicação de produção do Mercado Pago (B3).
+
+### Etapa 0 — semana de 09/12 (cada item leva menos de 1 h)
+
+| Passo | O quê | Itens | Dono |
+| --- | --- | --- | --- |
+| 0.1 | Ligar a detecção de segredos, o bloqueio de push com segredo e os alertas do Dependabot | G1, G2 | Werner |
+| 0.2 | Conferir no staging o que aconteceu com as assinaturas que venciam em 07/12 | A5 | Código + Operação |
+| 0.3 | Decidir o destino dos três documentos não versionados no PC (`HOMOLOGACAO_ASSINATURA_P0.md` e os dois `PLANO_APPS_MOBILE_*`) | — | Código + Werner |
+| 0.4 | Apagar as branches locais já mescladas na `main` (~120 em 09/12), depois de listar | — | Código |
+| 0.5 | Mesclar ou fechar as PRs do Dependabot (#141, #147, #148 e #149) | G4 | Código + Werner |
+
+### Etapa 1 — decisões de negócio (até 16/12)
+
+| Passo | Decisão | Recomendação | Itens |
+| --- | --- | --- | --- |
+| 1.1 | **Nome da marca** | Trocar. Levar três candidatos, conferir no mesmo dia a busca no INPI (classes 35, 42 e 43) e o `.com.br` livre, registrar o domínio na hora e pedir a marca no INPI (custo `(a confirmar)`) | D9, B1 |
+| 1.2 | **Conta que recebe o dinheiro** | Usar uma conta Mercado Pago **da empresa** antes da F1, e não a pessoal (revê a decisão A1). Se ainda não há CNPJ `(a confirmar)`, começar já, porque é o item mais lento | A1, D8 |
+| 1.3 | **SMS no lançamento** | **Lançar sem SMS.** O `/entrar` já tem e-mail e senha (o SMS aparece como opção recolhida), e o cadastro exige e-mail verificado (C3). O SMS traria custo variável contra receita fixa | C4, C6 |
+| 1.4 | **Contrato com as lojas** | Minuta curta (assinatura, estorno e chargeback por conta da loja), com o primeiro rascunho pelo Código e revisão de advogado antes da loja piloto assinar | D6 |
+| 1.5 | **Loja piloto** | Escolher de 1 a 3 lojas reais e conversar com elas agora | D10 |
+
+### Etapa 2 — montar a produção (17/12 a 23/12)
+
+| Passo | O quê | Itens | Dono |
+| --- | --- | --- | --- |
+| 2.1 | Trocar a marca no código: textos, logo, `MAIL_FROM`, metadados e PWA | B14 | Código |
+| 2.2 | DNS do domínio e Caddy da produção | B1 | Werner (registrador) + Operação |
+| 2.3 | Resend com o domínio verificado, SPF, DKIM e DMARC; depois testar verificação de e-mail e recuperação de senha | C1, C1.1, C2 | Werner + Operação + Código |
+| 2.4 | Aplicação de produção do Mercado Pago com a URL do domínio, e chave Pix | B3, B4 | Werner |
+| 2.5 | Preencher as 9 variáveis que faltam até o `conferir-env.sh production` passar sem erro, e o Sentry da produção | B5, B8, B11 | Werner (segredos) + Operação |
+| 2.6 | **Monitor externo à VPS** apontando para o `/ready` da produção | B15 | Operação |
+| 2.7 | Ensaio de restauração do backup da produção pelo R2, antes de existir dado real | B7 | Operação |
+| 2.8 | Promover para a produção o commit do staging, com banco limpo | B6 | Operação, com o ok do Werner |
+
+### Etapa 3 — primeira transação e piloto (24/12 a 30/12)
+
+| Passo | O quê | Itens |
+| --- | --- | --- |
+| 3.1 | **F1:** Pix de valor baixo com a conta real da loja piloto, webhook 200 e estorno | F1 |
+| 3.2 | Abrir para a loja piloto com o contrato assinado. O B9 mostra folga para algumas centenas de clientes simultâneos | D6, D10 |
+| 3.3 | Daí em diante, revisar toda semana os erros no Sentry e a CPU e a memória da VPS | B8, B10 |
+
+**Depois do piloto, sem data:** testes do site e divisão dos componentes grandes
+(`customer-context.tsx`, `CatalogManager.tsx`, `OrderService.java`), Spring Boot 4 (fecha as críticas
+aceitas no G2), teste de invasão (G3), reescrita do histórico (D5), segunda VPS ou staging fora da
+produção, `ESTADO_ATUAL.md` de uma página só e, por último, a volta das funcionalidades novas.
 
 ## A. Receita — assinatura das lojas
 
@@ -33,6 +98,7 @@ o ambiente de produção, a cobrança da assinatura (única receita), o e-mail r
 | A2 | Configurar a conta de teste da assinatura no staging (`SUBSCRIPTIONS_*`, cobrança real ligada) | Werner | feito (07/11): as três `SUBSCRIPTIONS_*` (conta de teste no papel da Foodie) foram acrescentadas ao `deploy/.env`; às 16:50:53 UTC o log da API mostrou `Cobrança real da assinatura LIGADA` | `HOMOLOGACAO_ASSINATURA_P0.md` §2 |
 | A3 | Rodar a homologação da P0: reativar as três assinaturas, ver as cobranças Pix nascerem e pagar uma | Código + Werner | feito (07/11): reativadas as três assinaturas, nasceram as cobranças Pix #1 a #3. A loja 1 pagou com cartão de teste (`APRO-AUTH`): cobrança #4 `card/paid`, Pix #3 `cancelled`, assinatura `active` até 07/12. Os três webhooks às 17:15 UTC deram 200, sem reenvio manual. O Pix não pôde ser pago no sandbox (faltava o nome do pagador); corrigido na branch `fix/assinatura-pix-pagador` | `HOMOLOGACAO_ASSINATURA_P0.md` |
 | A4 | Roteiro funcional da assinatura no painel da loja (Pix e cartão com 3DS) | Código + Werner | em parte (07/11): cartão sem verificação do banco passou (lojas 1 e 3) e o **Pix passou** (PRs #112 e #113 no ar; Doceria, cobrança Pix #6 com prazo preenchido, aprovada pelo sandbox, webhooks das 18:52 UTC em 200). As três lojas estão `active` até 07/12. Falta só o cartão com a página do banco (`APRO-CHOK`) | `ESTADO_ATUAL.md` §4 |
+| A5 | Conferir a **primeira expiração real** de assinatura: as três lojas do staging estavam `active` até 07/12. Ver se viraram o estado esperado, se a loja foi bloqueada como previsto e se houve aviso ou nova cobrança | Código + Operação | pendente (09/12) `(a confirmar)` | A3, A4 |
 
 ## B. Ambiente de produção
 
@@ -49,9 +115,11 @@ o ambiente de produção, a cobrança da assinatura (única receita), o e-mail r
 | B8 | Sentry na API e no site (projetos `foodie-api` e `foodie-web`) | Operação | feito (PRs #65–#67); na virada, conferir o ambiente marcado nos eventos `(a confirmar)` | `ESTADO_ATUAL.md` §4 |
 | B9 | **Teste de carga na VPS** — prioridade máxima | Código + Operação | feito (14/11): níveis 1 e 4 passaram; o nível 2 ficou reprovado e foi aceito pelo dono em 13/11 (leituras p95 980 ms contra 800 ms), com o lançamento em 2 núcleos e o alerta `FoodieCapacityLimit` (PR #134) como gatilho para passar a 4. Nível 3 em 14/11: ruptura com ~650 clientes (4,3× o esperado), API estabilizada em 250–290 req/s, nada caiu; o alerta disparou e chegou no Telegram. Repetição em 16/11 com a rede de casa livre: mesmo quadro (ruptura com ~700 clientes, teto de ~306 req/s, erros 3,57%, nada caiu), então os tempos esgotados de conexão vêm da VPS saturada, não da internet de casa | `PLANO_TESTE_CARGA.md`, `RESULTADO_TESTE_CARGA_2026-11-11.md` |
 | B10 | **Tamanho da VPS para a produção.** Em 09/11: 2 vCPUs e 3,8 GB, divididos com Story Verse (produção e QA), Umami, Mailpit e o monitoramento; parada, usa 666 MB de swap e tem 1,6 GB disponível. Os contêineres do Foodie não têm limite de memória. Decidir com o resultado do B9: aumentar o plano, tirar o staging (B2.1) ou os dois, e definir limites de memória | Werner + Operação | em andamento (16/11): fica na VPS atual, com limites de memória por contêiner (produção api 1.280 MB, db 512 MB, web 384 MB; staging 640/256/256). Conferir a memória com os dois ambientes no ar antes de lançar; o gatilho para 4 núcleos continua sendo o `FoodieCapacityLimit` | `ssh`: `free -m`, `docker stats` (09/11) |
-| B11 | **Configuração de produção no repositório.** O único Compose tem o nome fixo `foodie-staging` e padrões de staging (`PAYMENTS_REQUIRE_TEST_ACCOUNTS=true`, `SITE_INDEXABLE=false`, `SENTRY_ENVIRONMENT=staging`). Definir como produção e staging convivem (nome do projeto, volumes, domínio no Caddy compartilhado) e a lista de variáveis que a produção tem de definir | Código + Operação | em andamento (16/11): PR `ops/ambiente-producao` — nome do projeto pelo `.env`, `deploy/.env.production.example`, `conferir-env.sh` (para o deploy se a produção tiver padrão de staging), promoção só do commit do staging, implantação inicial sem demonstração. Falta: aplicar no staging, criar a produção na VPS | `docs/superpowers/plans/2026-11-16-ambiente-producao.md` |
-| B12 | Reiniciar a VPS numa janela combinada: há reinício pendente (55 dias ligada em 09/11). Disco em 71% | Operação | pendente | `ssh`: `/var/run/reboot-required` (09/11) |
-| B13 | Permissão do `deploy/.env` para `600` (em 09/11 estava `664`) | Operação | pendente | `ssh`: `stat` (09/11) |
+| B11 | **Configuração de produção no repositório.** O único Compose tem o nome fixo `foodie-staging` e padrões de staging (`PAYMENTS_REQUIRE_TEST_ACCOUNTS=true`, `SITE_INDEXABLE=false`, `SENTRY_ENVIRONMENT=staging`). Definir como produção e staging convivem (nome do projeto, volumes, domínio no Caddy compartilhado) e a lista de variáveis que a produção tem de definir | Código + Operação | em andamento (16/11): PR `ops/ambiente-producao` — nome do projeto pelo `.env`, `deploy/.env.production.example`, `conferir-env.sh` (para o deploy se a produção tiver padrão de staging), promoção só do commit do staging, implantação inicial sem demonstração. Em 16/11: PR #150 mesclada e publicada no staging (`f06c15e`), e a árvore da produção criada na VPS (`/home/deploy/foodie-production`, `.env` 600 com segredos gerados lá). Falta: as 9 variáveis que dependem do Werner (`FOODIE_DOMAIN`, `MAIL_FROM`, `SPRING_MAIL_HOST`, `MERCADOPAGO_CLIENT_ID`/`SECRET`/`WEBHOOK_SECRET`, `SUBSCRIPTIONS_ACCOUNT_ACCESS_TOKEN`/`PUBLIC_KEY` e `WEBPUSH_SUBJECT`) e o Sentry da produção | `ESTADO_ATUAL.md` §0.3 |
+| B12 | Reiniciar a VPS numa janela combinada: há reinício pendente (55 dias ligada em 09/11). Disco em 71% | Operação | feito (16/11, ~19:45 UTC): VPS reiniciada, kernel `6.8.0-149` sem reinício pendente, disco em 59%, home do staging e `/ready` com 200 | `ESTADO_ATUAL.md` §0 e §0.3 |
+| B13 | Permissão do `deploy/.env` para `600` (em 09/11 estava `664`) | Operação | pendente `(a confirmar)`: o `.env` da produção nasceu 600 em 16/11, mas o do staging não foi reconferido | `ssh`: `stat` (09/11) |
+| B14 | **Trocar a marca no código** depois do D9: textos, logo, `MAIL_FROM`, metadados, PWA e páginas legais | Código | bloqueado por D9 | plano de ataque 2.1 |
+| B15 | **Monitor externo à VPS** para o `/ready` da produção. Hoje Prometheus, Alertmanager e blackbox rodam na mesma VPS: se ela cair, o alerta cai junto | Operação | pendente (09/12) | plano de ataque 2.6 |
 
 ## C. Contas e comunicação com o cliente
 
@@ -62,6 +130,7 @@ o ambiente de produção, a cobrança da assinatura (única receita), o e-mail r
 | C2 | Testar no staging o link de verificação de e-mail e o de recuperação de senha | Código | bloqueado por C1 | `ESTADO_ATUAL.md` §4 |
 | C3 | Confirmar se o cadastro trava sem e-mail verificado (define se C1 é bloqueador) | Código | feito (09/11): **trava, e C1 é bloqueador.** O cliente só define a senha depois de confirmar o e-mail, e o `EmailVerificationGuard` responde 403 ao cliente sem e-mail confirmado (`REQUIRE_EMAIL_VERIFICATION=true` por padrão) | `EmailVerificationGuard.java`, `app/entrar/page.tsx` |
 | C4 | Provedor de SMS de produção para o login por código (cotas e custo) | Werner + Operação | pendente: o padrão é `SMS_PROVIDER=local`, que não envia nada. Estimar o custo antes de escolher: a receita é fixa por loja, e o SMS é pago pela Foodie a cada login (a sessão dura 3 dias) | `application.yml` |
+| C6 | **Lançar sem SMS** (recomendação de 09/12, aguarda o Werner): o `/entrar` já tem e-mail e senha, e o SMS é uma opção recolhida (`app/entrar/page.tsx`). Se aprovado, esconder a opção quando não houver provedor de SMS. Falta conferir se isso já acontece com `SMS_PROVIDER=local` `(a confirmar)`. Se aprovado, o C4 sai do caminho crítico | Werner + Código | pendente (09/12) | plano de ataque 1.3 |
 | C5 | Conferir se o login com Google e Facebook está configurado para o domínio de produção (`GOOGLE_CLIENT_ID`, `FACEBOOK_APP_ID`/`SECRET`); sem eles, os botões não funcionam | Werner + Operação | `(a confirmar)` | `application.yml` |
 
 ## D. Jurídico e LGPD
@@ -75,7 +144,9 @@ o ambiente de produção, a cobrança da assinatura (única receita), o e-mail r
 | D5 | Reescrita do histórico do Git para tirar nomes de fornecedor (repositório público) | Código + equipe | pendente (adiada até a equipe pausar) | memória do projeto `(a confirmar)` |
 | D6 | **Contrato com as lojas** (termos do lojista): assinatura, e estorno e chargeback por conta da loja (decisões de 05/10 e 14/10) | Werner | pendente | `ESTADO_ATUAL.md` §1 e §5 |
 | D7 | Política de privacidade: citar a **transferência internacional** de dados. A hospedagem fica na Finlândia (Hetzner), e Sentry e Cloudflare R2 também recebem dados | Werner | `(a confirmar com o jurídico)` | `V078`, `RUNBOOK_VPS.md` §1 |
-| D8 | Efeito fiscal de a assinatura cair na conta Mercado Pago pessoal do Werner (A1) enquanto os termos dizem "operada pela Axyon Software House": nota fiscal e imposto | Werner | `(a confirmar com o contador)` | A1, D4 |
+| D8 | Efeito fiscal de a assinatura cair na conta Mercado Pago pessoal do Werner (A1) enquanto os termos dizem "operada pela Axyon Software House": nota fiscal e imposto | Werner | `(a confirmar com o contador)`. Recomendação de 09/12: conta da empresa antes da F1, revendo o A1 | A1, D4, plano de ataque 1.2 |
+| D9 | **Nome da marca.** A busca no INPI de 26/11 achou conflitos do "Foodie" nas classes 35, 42 e 43, com recomendação de trocar o nome. Domínio (B1), e-mail (C1.1) e troca no código (B14) dependem disso | Werner | pendente (09/12), prazo sugerido 16/12 | busca INPI de 26/11, plano de ataque 1.1 |
+| D10 | **Loja piloto**: escolher de 1 a 3 lojas reais para a F1 e a abertura, com o contrato (D6) assinado | Werner | pendente (09/12) | plano de ataque 1.5 |
 
 ## E. Produto e experiência
 
@@ -108,6 +179,7 @@ o ambiente de produção, a cobrança da assinatura (única receita), o e-mail r
 | G1 | Ligar no GitHub a **detecção de segredos** e o **bloqueio de push com segredo** (gratuitos em repositório público; em 09/11 estavam desligados) | Werner (admin do repositório) | pendente | `gh api repos/axyonsoftwarehouse/food-delivery-suite` |
 | G2 | Ligar o **Dependabot** (alertas e atualizações de segurança) e auditar as dependências do Java no CI; hoje o CI só roda `pnpm audit` em nível crítico | Werner + Código | em andamento (11/11): `.github/dependabot.yml` (npm, Maven, Actions e Docker, semanal, com agrupamento) e o job `Auditoria Java (crítica)` (OSV-Scanner no `pom.xml`, falha só em crítica) na branch `ci/dependabot-auditoria-java`. O job não é requisito da `main`. O primeiro run (11/11) apontou 62 vulnerabilidades, dez críticas: oito saem na PR #118 (Tomcat 10.1.61 e `web-push` sem `async-http-client`) e duas do `spring-webmvc` 6.2.19 (GHSA-j9f9-w8pj-32f8 e GHSA-pc63-qcmh-9cmg) foram **aceitas como risco documentado** pelo dono em 11/11: só há correção no Spring Boot 4, e a API não usa `XsltView` nem SSE com fragmentos de view; rever na migração. Falta o dono ligar Dependency graph, Dependabot alerts e security updates em Settings → Advanced Security, e ver a auditoria verde com a #118 mesclada `(a confirmar)` | `.github/workflows/ci.yml` |
 | G3 | Decidir se haverá teste de invasão por terceiros antes de abrir. As revisões de 16/10 e 21/10 foram internas | Werner | pendente | `ESTADO_ATUAL.md`, cabeçalho |
+| G4 | PRs do Dependabot paradas: #141, #147, #148 e #149 (abertas em 16/11) | Código + Werner | pendente `(a confirmar com gh pr list)` | `ESTADO_ATUAL.md` §0 |
 
 Conferido por fora no staging em 09/11 (`1739a95`, schema `079`), sem pendência: rotas protegidas
 respondem 401 sem login; webhook sem assinatura, 401; escrita com origem estranha, 403; actuator e
@@ -128,6 +200,6 @@ contrato dos módulos, relatórios do admin que ainda expõem dados individuais,
 
 - Seções **A, B, C e D** inteiras em **feito** (ou com a decisão registrada de lançar sem o item).
 - Na seção **E**, de E1 a E7 feitos.
-- **F1** passou em produção.
+- **F1** passou em produção, com a loja piloto (D10).
 - Na seção **G**, G1 e G2 feitos e G3 decidido.
 - `VERIFY_INTEGRATION=1 pnpm verify` verde no commit publicado e o `.deployed` de produção conferido.
