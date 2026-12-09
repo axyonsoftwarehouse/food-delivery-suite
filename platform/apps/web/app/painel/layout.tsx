@@ -3,7 +3,8 @@
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { useApp } from '../app-context';
+import { api, useApp } from '../app-context';
+import { subscriptionBanner } from '../subscription-format';
 import NotificationsBell from '../NotificationsBell';
 import ThemeToggle from '../ThemeToggle';
 import { Icon, type IconName } from '../icons';
@@ -71,6 +72,20 @@ export default function PainelLayout({ children }: { children: React.ReactNode }
   const titleRef = useRef('');
 
   useEffect(() => { setDrawer(false); }, [pathname]);
+
+  // Faixa da assinatura (checklist A6): só para quem pode pagar a assinatura da loja. Relê a cada troca de
+  // página para sumir logo depois do pagamento.
+  const [subscriptionStatus, setSubscriptionStatus] = useState<string | null>(null);
+  const canPaySubscription = user?.role === 'restaurant' && permissions.includes('payments.manage');
+  useEffect(() => {
+    if (!canPaySubscription) { setSubscriptionStatus(null); return; }
+    let alive = true;
+    api<{ subscription: { status: string } | null }>('/restaurant/subscription')
+      .then((snapshot) => { if (alive) setSubscriptionStatus(snapshot.subscription?.status ?? null); })
+      .catch(() => { if (alive) setSubscriptionStatus(null); });
+    return () => { alive = false; };
+  }, [canPaySubscription, pathname]);
+  const banner = subscriptionBanner(subscriptionStatus);
 
   // O topo já mostra o nome da página: some com o título de bloco que só repete esse nome.
   useEffect(() => {
@@ -143,6 +158,10 @@ export default function PainelLayout({ children }: { children: React.ReactNode }
         <h1 key={title}>{title}</h1>
         <div className="top-actions"><span className={`live-status ${connection}`} title={syncedAt ? `Sincronizado às ${syncedAt}` : ''}>{connection === 'online' ? <><span className="m-live-dot" /><span className="live-label">{'ao vivo'}</span></> : <><span className="m-live-dot is-off" /><span className="live-label">{'sem conexão'}</span></>}</span><ThemeToggle /><NotificationsBell onOpenOrder={(orderId) => router.push(`/painel/pedidos?order=${orderId}`)} /></div>
       </header>
+      {banner && pathname !== banner.href && <div className={`notice subscription-banner is-${banner.tone}`} role={banner.tone === 'danger' ? 'alert' : 'status'}>
+        <span>{banner.text}</span>
+        <Link className="text-button" href={banner.href}>{banner.action}</Link>
+      </div>}
       {newOrderNotice && <div className="notice alert" role="alert"><span className="notice-icon"><Icon name="bell" size={18} /></span><span>{newOrderNotice}</span><button className="text-button" onClick={() => setNewOrderNotice('')}>{'Dispensar'}</button></div>}
       {message && <div className="notice" role="status" key={message}>{message}</div>}
       <div className="painel-page" key={pathname}>{children}</div>
