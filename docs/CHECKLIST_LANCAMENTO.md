@@ -50,7 +50,7 @@ Saiu de uma avaliação de 09/12: a engenharia está quase toda pronta, e o lan�
 | --- | --- | --- | --- |
 | 0.1 | Ligar a detecção de segredos, o bloqueio de push com segredo e os alertas do Dependabot | G1, G2 | Werner |
 | 0.2 | Conferir no staging o que aconteceu com as assinaturas que venciam em 07/12 | A5 | Código + Operação |
-| 0.3 | Decidir o destino dos três documentos não versionados no PC (`HOMOLOGACAO_ASSINATURA_P0.md` e os dois `PLANO_APPS_MOBILE_*`) | — | Código + Werner |
+| 0.3 | ~~Decidir o destino dos três documentos não versionados no PC~~ — feito (09/12): `HOMOLOGACAO_ASSINATURA_P0.md` apagado (P0 fechada em 07/11; histórico no `ESTADO_ATUAL.md` §0.1); os dois `PLANO_APPS_MOBILE_*` versionados, com nota no topo | — | Código + Werner |
 | 0.4 | Apagar as branches locais já mescladas na `main` (~120 em 09/12), depois de listar | — | Código |
 | 0.5 | Mesclar ou fechar as PRs do Dependabot (#141, #147, #148 e #149) | G4 | Código + Werner |
 
