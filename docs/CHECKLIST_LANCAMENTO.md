@@ -2,7 +2,8 @@
 
 Documento vivo. Criado em **07/11/2026** a partir de `ESTADO_ATUAL.md`, `REVISAO_UX_CLIENTE.md`,
 `HOMOLOGACAO_ASSINATURA_P0.md` e dos roteiros de pagamento no staging.
-Última atualização: **09/12/2026** — entrou o **plano de ataque** (seção logo abaixo do resumo) e
+Última atualização: **09/12/2026** (tarde) — etapa 0 quase fechada (0.2 a 0.5), nome **Vupzy** escolhido
+(D9) e modelo de dinheiro registrado (D11). Antes, no mesmo dia: entrou o **plano de ataque** (seção logo abaixo do resumo) e
 os itens A5, B14, B15, C6, D9, D10 e G4; B11 e B12 atualizados com o retrato de 16/11 do
 `ESTADO_ATUAL.md`. Antes: **09/11/2026** — conferência de prontidão (staging ao vivo, VPS por SSH só
 leitura, GitHub e Sentry), com os itens B10 a B13, D6 a D8 e a seção G; C3 foi confirmado.
@@ -51,8 +52,8 @@ Saiu de uma avaliação de 09/12: a engenharia está quase toda pronta, e o lan�
 | 0.1 | Ligar a detecção de segredos, o bloqueio de push com segredo e os alertas do Dependabot | G1, G2 | Werner |
 | 0.2 | Conferir no staging o que aconteceu com as assinaturas que venciam em 07/12 | A5 | Código + Operação |
 | 0.3 | ~~Decidir o destino dos três documentos não versionados no PC~~ — feito (09/12): `HOMOLOGACAO_ASSINATURA_P0.md` apagado (P0 fechada em 07/11; histórico no `ESTADO_ATUAL.md` §0.1); os dois `PLANO_APPS_MOBILE_*` versionados, com nota no topo | — | Código + Werner |
-| 0.4 | Apagar as branches locais já mescladas na `main` (~120 em 09/12), depois de listar | — | Código |
-| 0.5 | Mesclar ou fechar as PRs do Dependabot (#141, #147, #148 e #149) | G4 | Código + Werner |
+| 0.4 | ~~Apagar as branches locais já mescladas na `main`~~ — feito (09/12): 120 apagadas com `git branch -d`. Ficaram 3 abertas em worktrees antigas, 2 com um commit fora da `main` (`docs/estado-atual-2026-11-16` e `feat/backup-r2`) e a da PR #160 | — | Código |
+| 0.5 | ~~Mesclar ou fechar as PRs do Dependabot (#141, #147, #148 e #149)~~ — feito (09/12): as quatro foram fechadas; as imagens Docker passaram para `node:24-alpine` (ver G4) | G4 | Código + Werner |
 
 ### Etapa 1 — decisões de negócio (até 16/12)
 
@@ -147,8 +148,9 @@ produção, `ESTADO_ATUAL.md` de uma página só e, por último, a volta das fun
 | D6 | **Contrato com as lojas** (termos do lojista): assinatura, e estorno e chargeback por conta da loja (decisões de 05/10 e 14/10) | Werner | pendente | `ESTADO_ATUAL.md` §1 e §5 |
 | D7 | Política de privacidade: citar a **transferência internacional** de dados. A hospedagem fica na Finlândia (Hetzner), e Sentry e Cloudflare R2 também recebem dados | Werner | `(a confirmar com o jurídico)` | `V078`, `RUNBOOK_VPS.md` §1 |
 | D8 | Efeito fiscal de a assinatura cair na conta Mercado Pago pessoal do Werner (A1) enquanto os termos dizem "operada pela Axyon Software House": nota fiscal e imposto | Werner | `(a confirmar com o contador)`. Recomendação de 09/12: conta da empresa antes da F1, revendo o A1 | A1, D4, plano de ataque 1.2 |
-| D9 | **Nome da marca.** A busca no INPI de 26/11 achou conflitos do "Foodie" nas classes 35, 42 e 43, com recomendação de trocar o nome. Domínio (B1), e-mail (C1.1) e troca no código (B14) dependem disso | Werner | pendente (09/12), prazo sugerido 16/12 | busca INPI de 26/11, plano de ataque 1.1 |
+| D9 | **Nome da marca.** A busca no INPI de 26/11 achou conflitos do "Foodie" nas classes 35, 42 e 43, com recomendação de trocar o nome. Domínio (B1), e-mail (C1.1) e troca no código (B14) dependem disso | Werner | em andamento: nome escolhido em 09/12, **Vupzy**. Falta conferir o INPI nas classes 35, 42 e 43 e o `.com.br` livre, registrar o domínio e pedir a marca `(a confirmar)` | busca INPI de 26/11, plano de ataque 1.1 |
 | D10 | **Loja piloto**: escolher de 1 a 3 lojas reais para a F1 e a abertura, com o contrato (D6) assinado | Werner | pendente (09/12) | plano de ataque 1.5 |
+| D11 | **Modelo de dinheiro**: o dinheiro dos restaurantes **não passa pela plataforma**; a plataforma só cobra a mensalidade das lojas | Werner | feito (09/12). Se o pagamento online pela conta Mercado Pago da própria loja continua como opção é `(a confirmar)` | decisão do dono; reforça a de 09/11 |
 
 ## E. Produto e experiência
 
@@ -181,7 +183,7 @@ produção, `ESTADO_ATUAL.md` de uma página só e, por último, a volta das fun
 | G1 | Ligar no GitHub a **detecção de segredos** e o **bloqueio de push com segredo** (gratuitos em repositório público; em 09/11 estavam desligados) | Werner (admin do repositório) | pendente | `gh api repos/axyonsoftwarehouse/food-delivery-suite` |
 | G2 | Ligar o **Dependabot** (alertas e atualizações de segurança) e auditar as dependências do Java no CI; hoje o CI só roda `pnpm audit` em nível crítico | Werner + Código | em andamento (11/11): `.github/dependabot.yml` (npm, Maven, Actions e Docker, semanal, com agrupamento) e o job `Auditoria Java (crítica)` (OSV-Scanner no `pom.xml`, falha só em crítica) na branch `ci/dependabot-auditoria-java`. O job não é requisito da `main`. O primeiro run (11/11) apontou 62 vulnerabilidades, dez críticas: oito saem na PR #118 (Tomcat 10.1.61 e `web-push` sem `async-http-client`) e duas do `spring-webmvc` 6.2.19 (GHSA-j9f9-w8pj-32f8 e GHSA-pc63-qcmh-9cmg) foram **aceitas como risco documentado** pelo dono em 11/11: só há correção no Spring Boot 4, e a API não usa `XsltView` nem SSE com fragmentos de view; rever na migração. Falta o dono ligar Dependency graph, Dependabot alerts e security updates em Settings → Advanced Security, e ver a auditoria verde com a #118 mesclada `(a confirmar)` | `.github/workflows/ci.yml` |
 | G3 | Decidir se haverá teste de invasão por terceiros antes de abrir. As revisões de 16/10 e 21/10 foram internas | Werner | pendente | `ESTADO_ATUAL.md`, cabeçalho |
-| G4 | PRs do Dependabot paradas: #141, #147, #148 e #149 (abertas em 16/11) | Código + Werner | pendente `(a confirmar com gh pr list)` | `ESTADO_ATUAL.md` §0 |
+| G4 | PRs do Dependabot paradas: #141, #147, #148 e #149 (abertas em 16/11) | Código + Werner | feito (09/12): fechadas. #141 (springdoc 3) exige Spring Boot 4; #149 (jest 30) sai do par com o `jest-expo` do Expo 57; #147 e #148 (Node 26) deram lugar ao `node:24-alpine`, a versão do CI e do `engines` (o Node 25 das imagens saiu do suporte em junho de 2026). Abertas depois e ainda não vistas: #161 e #162 | `ESTADO_ATUAL.md` §0 |
 
 Conferido por fora no staging em 09/11 (`1739a95`, schema `079`), sem pendência: rotas protegidas
 respondem 401 sem login; webhook sem assinatura, 401; escrita com origem estranha, 403; actuator e
