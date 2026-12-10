@@ -2,7 +2,8 @@
 
 Documento vivo. Criado em **07/11/2026** a partir de `ESTADO_ATUAL.md`, `REVISAO_UX_CLIENTE.md`,
 `HOMOLOGACAO_ASSINATURA_P0.md` e dos roteiros de pagamento no staging.
-Última atualização: **09/12/2026** (tarde) — etapa 0 quase fechada (0.2 a 0.5), nome **Vupzy** escolhido
+Última atualização: **10/12/2026** — decidido lançar sem login por SMS (C6 feito, C4 para depois do lançamento).
+Antes: **09/12/2026** (tarde) — etapa 0 quase fechada (0.2 a 0.5), nome **Vupzy** escolhido
 (D9) e modelo de dinheiro registrado (D11). Antes, no mesmo dia: entrou o **plano de ataque** (seção logo abaixo do resumo) e
 os itens A5, B14, B15, C6, D9, D10 e G4; B11 e B12 atualizados com o retrato de 16/11 do
 `ESTADO_ATUAL.md`. Antes: **09/11/2026** — conferência de prontidão (staging ao vivo, VPS por SSH só
@@ -61,7 +62,7 @@ Saiu de uma avaliação de 09/12: a engenharia está quase toda pronta, e o lan�
 | --- | --- | --- | --- |
 | 1.1 | **Nome da marca** | Trocar. Levar três candidatos, conferir no mesmo dia a busca no INPI (classes 35, 42 e 43) e o `.com.br` livre, registrar o domínio na hora e pedir a marca no INPI (custo `(a confirmar)`) | D9, B1 |
 | 1.2 | **Conta que recebe o dinheiro** | Usar uma conta Mercado Pago **da empresa** antes da F1, e não a pessoal (revê a decisão A1). Se ainda não há CNPJ `(a confirmar)`, começar já, porque é o item mais lento | A1, D8 |
-| 1.3 | **SMS no lançamento** | **Lançar sem SMS.** O `/entrar` já tem e-mail e senha (o SMS aparece como opção recolhida), e o cadastro exige e-mail verificado (C3). O SMS traria custo variável contra receita fixa | C4, C6 |
+| 1.3 | ~~**SMS no lançamento**~~ — decidido (10/12): sem SMS (ver C6) | **Lançar sem SMS.** O `/entrar` já tem e-mail e senha (o SMS aparece como opção recolhida), e o cadastro exige e-mail verificado (C3). O SMS traria custo variável contra receita fixa | C4, C6 |
 | 1.4 | **Contrato com as lojas** | Minuta curta (assinatura, estorno e chargeback por conta da loja), com o primeiro rascunho pelo Código e revisão de advogado antes da loja piloto assinar | D6 |
 | 1.5 | **Loja piloto** | Escolher de 1 a 3 lojas reais e conversar com elas agora | D10 |
 | 1.6 | **O que a falta de pagamento bloqueia** (achado do A5 em 09/12: a loja suspensa continua vendendo) | `suspended`: só um aviso no painel. `expired`: a loja sai da vitrine e recusa pedidos novos. O Código implementa na etapa 2 | A6 |
@@ -132,8 +133,8 @@ produção, `ESTADO_ATUAL.md` de uma página só e, por último, a volta das fun
 | C1.1 | SPF, DKIM e DMARC no domínio de produção, para o e-mail não cair no spam | Werner + Operação | bloqueado por B1 e C1 | — |
 | C2 | Testar no staging o link de verificação de e-mail e o de recuperação de senha | Código | bloqueado por C1 | `ESTADO_ATUAL.md` §4 |
 | C3 | Confirmar se o cadastro trava sem e-mail verificado (define se C1 é bloqueador) | Código | feito (09/11): **trava, e C1 é bloqueador.** O cliente só define a senha depois de confirmar o e-mail, e o `EmailVerificationGuard` responde 403 ao cliente sem e-mail confirmado (`REQUIRE_EMAIL_VERIFICATION=true` por padrão) | `EmailVerificationGuard.java`, `app/entrar/page.tsx` |
-| C4 | Provedor de SMS de produção para o login por código (cotas e custo) | Werner + Operação | pendente: o padrão é `SMS_PROVIDER=local`, que não envia nada. Estimar o custo antes de escolher: a receita é fixa por loja, e o SMS é pago pela Foodie a cada login (a sessão dura 3 dias) | `application.yml` |
-| C6 | **Lançar sem SMS** (recomendação de 09/12, aguarda o Werner): o `/entrar` já tem e-mail e senha, e o SMS é uma opção recolhida (`app/entrar/page.tsx`). Se aprovado, esconder a opção quando não houver provedor de SMS. Falta conferir se isso já acontece com `SMS_PROVIDER=local` `(a confirmar)`. Se aprovado, o C4 sai do caminho crítico | Werner + Código | pendente (09/12) | plano de ataque 1.3 |
+| C4 | Provedor de SMS de produção para o login por código (cotas e custo) | Werner + Operação | **depois do lançamento** (C6, 10/12): sai do caminho crítico. Se voltar, pode ser opcional por loja. O padrão é `SMS_PROVIDER=local`, que não envia nada. Estimar o custo antes de escolher: a receita é fixa por loja, e o SMS é pago pela Foodie a cada login (a sessão dura 3 dias) | `application.yml` |
+| C6 | **Lançar sem SMS.** Decidido pelo Werner em 10/12: o SMS custa a cada envio e a receita é fixa por loja; os avisos ficam pela notificação do app (web push) e pelo e-mail. Hoje o SMS só servia ao login por código (`PhoneOtpService`), e a opção aparecia no `/entrar` mesmo com `SMS_PROVIDER=local`, sem enviar nada | Werner + Código | feito na branch `feat/login-sem-sms`: a opção sai do `/entrar` e do aviso legal, e só volta com `NEXT_PUBLIC_SMS_LOGIN=1` no build, junto de um provedor real. O código da API fica, desligado. Pendências pequenas: a política de privacidade (V078) ainda cita "provedores de e-mail, SMS e hospedagem" `(a decidir se ajusta)`, e o painel de templates oferece o canal SMS, que nada envia | plano de ataque 1.3, `app/entrar/page.tsx` |
 | C5 | Conferir se o login com Google e Facebook está configurado para o domínio de produção (`GOOGLE_CLIENT_ID`, `FACEBOOK_APP_ID`/`SECRET`); sem eles, os botões não funcionam | Werner + Operação | `(a confirmar)` | `application.yml` |
 
 ## D. Jurídico e LGPD
