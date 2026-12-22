@@ -2,8 +2,8 @@ import type { MetadataRoute } from 'next';
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: 'Foodie',
-    short_name: 'Foodie',
+    name: 'Feastly',
+    short_name: 'Feastly',
     description: 'Plataforma de delivery multirrestaurante.',
     start_url: '/',
     display: 'standalone',

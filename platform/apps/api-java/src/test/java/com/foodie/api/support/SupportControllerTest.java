@@ -81,7 +81,7 @@ class SupportControllerTest {
         when(hours.pauseInfo(7L)).thenReturn(null);
         mvc.perform(get("/restaurant/support-log").cookie(SESSION))
             .andExpect(status().isOk())
-            .andExpect(jsonPath("$.entries[0].actorName").value("Suporte Foodie"))
+            .andExpect(jsonPath("$.entries[0].actorName").value("Suporte Feastly"))
             .andExpect(jsonPath("$.entries[0].reason").value("Item com recall do fornecedor"))
             .andExpect(content().string(Matchers.not(Matchers.containsString("Ana Suporte"))));
     }

@@ -21,7 +21,7 @@ import org.springframework.web.filter.OncePerRequestFilter;
 /**
  * Defesa de CSRF para escritas autenticadas por cookie. SameSite=Lax já bloqueia o cookie em
  * POST cross-site; esta checagem de Origin/Referer cobre o caso de o cookie chegar e o domínio
- * não ser um dos papéis do Foodie. Mobile/Bearer, curl, smokes e webhooks não enviam o cookie e
+ * não ser um dos papéis do Feastly. Mobile/Bearer, curl, smokes e webhooks não enviam o cookie e
  * seguem sem a checagem.
  */
 @Component

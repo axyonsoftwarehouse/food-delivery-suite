@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { chargeStatus, deliverableEmail, hasPix, methodLabel, period, subscriptionStatus } from './subscription-format.ts';
+import { chargeStatus, deliverableEmail, hasPix, methodLabel, period, subscriptionBanner, subscriptionStatus } from './subscription-format.ts';
 
 test('status da assinatura tem rótulo em português e desconhecido não quebra', () => {
   assert.equal(subscriptionStatus('active')?.label, 'Ativa');
@@ -40,4 +40,19 @@ test('e-mail inicial do titular: só o que o Mercado Pago aceita, senão vazio',
   assert.equal(deliverableEmail('sem-dominio@'), '');
   assert.equal(deliverableEmail('sem-ponto@loja'), '');
   assert.equal(deliverableEmail(undefined), '');
+});
+
+test('faixa do painel avisa a assinatura em atraso e a expirada', () => {
+  const suspended = subscriptionBanner('suspended');
+  assert.equal(suspended?.tone, 'warning');
+  assert.match(suspended!.text, /em atraso/);
+  assert.equal(suspended?.href, '/painel/assinatura');
+  const expired = subscriptionBanner('expired');
+  assert.equal(expired?.tone, 'danger');
+  assert.match(expired!.text, /não aparece para os clientes/);
+  assert.equal(expired?.href, '/painel/assinatura');
+});
+
+test('faixa do painel não aparece com a assinatura em dia ou sem assinatura', () => {
+  for (const status of ['active', 'trial', 'cancelled', null, undefined]) assert.equal(subscriptionBanner(status), null);
 });

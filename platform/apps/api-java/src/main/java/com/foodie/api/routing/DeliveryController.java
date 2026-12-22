@@ -1,5 +1,6 @@
 package com.foodie.api.routing;
 
+import com.foodie.api.restaurant.RestaurantVisibility;
 import com.foodie.api.admin.AdminPermissions;
 import com.foodie.api.admin.AdminPermissionService;
 import com.foodie.api.ApiException;
@@ -50,7 +51,7 @@ public class DeliveryController {
         // A taxa é da loja no bairro do endereço (taxa por bairro, sem cobrança por km).
         List<Map<String, Object>> restaurants = jdbc.queryForList(
             "SELECT r.id, r.latitude, r.longitude, rz.fee_cents AS delivery_fee_cents FROM restaurants r "
-                + "JOIN restaurant_zones rz ON rz.restaurant_id = r.id AND rz.zone_id = ? AND rz.active = TRUE WHERE r.id = ? AND r.active = TRUE",
+                + "JOIN restaurant_zones rz ON rz.restaurant_id = r.id AND rz.zone_id = ? AND rz.active = TRUE WHERE r.id = ? AND " + RestaurantVisibility.SELLING,
             address.get("zone_id"), restaurantId);
         if (restaurants.isEmpty()) throw new ApiException(400, "Restaurante não atende este endereço");
 

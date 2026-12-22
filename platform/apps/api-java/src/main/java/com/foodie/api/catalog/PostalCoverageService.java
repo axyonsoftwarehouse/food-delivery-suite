@@ -1,5 +1,6 @@
 package com.foodie.api.catalog;
 
+import com.foodie.api.restaurant.RestaurantVisibility;
 import com.foodie.api.ApiException;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -140,7 +141,7 @@ public class PostalCoverageService {
 
     private boolean covered(long zoneId) {
         Integer any = jdbc.query("SELECT 1 FROM restaurant_zones rz JOIN zones z ON z.id = rz.zone_id AND z.active = TRUE "
-                + "JOIN restaurants r ON r.id = rz.restaurant_id AND r.active = TRUE WHERE rz.zone_id = ? AND rz.active = TRUE LIMIT 1",
+                + "JOIN restaurants r ON r.id = rz.restaurant_id AND " + RestaurantVisibility.SELLING + " WHERE rz.zone_id = ? AND rz.active = TRUE LIMIT 1",
             rs -> rs.next() ? 1 : null, zoneId);
         return any != null;
     }
@@ -148,7 +149,7 @@ public class PostalCoverageService {
     private List<Map<String, Object>> choices(String state, String city) {
         return jdbc.queryForList(
             "SELECT DISTINCT z.id, z.name FROM zones z JOIN restaurant_zones rz ON rz.zone_id = z.id AND rz.active = TRUE "
-                + "JOIN restaurants r ON r.id = rz.restaurant_id AND r.active = TRUE "
+                + "JOIN restaurants r ON r.id = rz.restaurant_id AND " + RestaurantVisibility.SELLING + " "
                 + "WHERE z.active = TRUE AND z.state = ? AND z.city_key = ? ORDER BY z.name",
             state, NeighborhoodKey.of(city));
     }

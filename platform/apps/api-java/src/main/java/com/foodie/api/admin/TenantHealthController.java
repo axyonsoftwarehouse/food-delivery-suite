@@ -13,7 +13,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * Painel "Saúde das lojas" (Fatia D). Visão de observação: operação via Foodie, GMV, assinatura e
+ * Painel "Saúde das lojas" (Fatia D). Visão de observação: operação via Feastly, GMV, assinatura e
  * alertas — sem expor custos, estoque, despesas ou clientes da loja.
  */
 @RestController

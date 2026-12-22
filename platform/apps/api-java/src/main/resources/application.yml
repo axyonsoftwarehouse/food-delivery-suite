@@ -11,7 +11,7 @@ app:
   payments:
     default-provider: ${PAYMENTS_DEFAULT_PROVIDER:mercadopago}
     # Liga o pagamento online (Pix e cartão) no checkout. A cobrança cai sempre na conta Mercado Pago
-    # da própria loja, vinculada por OAuth (não há conta global da Foodie para pedidos). Desligada, o
+    # da própria loja, vinculada por OAuth (não há conta global da Feastly para pedidos). Desligada, o
     # checkout só oferece pagamento na entrega. Staging e produção: true; padrão do código: false.
     allow-direct-online-charges: ${PAYMENTS_ALLOW_DIRECT_ONLINE_CHARGES:false}
     # Chave AES-256 (32 bytes em base64) que cifra os tokens do Mercado Pago de cada loja.
@@ -23,7 +23,7 @@ app:
     # de dinheiro real numa loja de teste — aconteceu no staging em 06/10/2026). Produção: false.
     require-test-accounts: ${PAYMENTS_REQUIRE_TEST_ACCOUNTS:false}
   subscriptions:
-    # Cobrança real da assinatura da loja (receita da Foodie). Desligada por padrão; ligada no staging
+    # Cobrança real da assinatura da loja (receita da Feastly). Desligada por padrão; ligada no staging
     # com a conta de teste. Sem a flag ou sem token, o job não cobra de verdade.
     allow-real-charges: ${SUBSCRIPTIONS_ALLOW_REAL_CHARGES:false}
     account-access-token: ${SUBSCRIPTIONS_ACCOUNT_ACCESS_TOKEN:}

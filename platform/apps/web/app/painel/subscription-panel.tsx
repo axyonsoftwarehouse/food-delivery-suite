@@ -193,7 +193,7 @@ export default function SubscriptionPanel() {
   const trialDays = subscription?.status === 'trial' ? daysUntil(subscription.trial_ends_at) : null;
 
   return <>
-    <Toolbar hint="O plano da loja, o vencimento e as cobranças da assinatura Foodie.">
+    <Toolbar hint="O plano da loja, o vencimento e as cobranças da assinatura Feastly.">
       <button type="button" className="pr-btn" disabled={loading} onClick={() => void load()}>
         <Icon name="refresh" size={17} />{loading ? 'Atualizando...' : 'Atualizar'}
       </button>
@@ -203,7 +203,7 @@ export default function SubscriptionPanel() {
       <div className="pr-row eq-pay-head">
         <span className="pr-thumb eq-pay-logo"><Icon name="card" size={22} /></span>
         <div className="pr-row-main">
-          <strong>{subscription?.package_name ?? 'Assinatura Foodie'}</strong>
+          <strong>{subscription?.package_name ?? 'Assinatura Feastly'}</strong>
           <span>{subscription
             ? `${money(subscription.price_cents)} a cada ${subscription.period_days} dias`
             : 'Nenhum plano atribuído a esta loja.'}</span>
@@ -212,7 +212,7 @@ export default function SubscriptionPanel() {
       </div>
 
       {!subscription
-        ? <Empty icon="card">Sua loja ainda não tem uma assinatura. Fale com o suporte Foodie para contratar um plano.</Empty>
+        ? <Empty icon="card">Sua loja ainda não tem uma assinatura. Fale com o suporte Feastly para contratar um plano.</Empty>
         : <>
             {trialDays !== null && <div className="eq-pay-alerts">
               <Alert tone="info">{trialDays === 0
@@ -223,7 +223,7 @@ export default function SubscriptionPanel() {
               <Alert tone="warning">A assinatura está em atraso. Pague a cobrança em aberto para voltar a ficar em dia.</Alert>
             </div>}
             {subscription.status === 'expired' && <div className="eq-pay-alerts">
-              <Alert tone="error">A assinatura expirou. Fale com o suporte Foodie para reativar o plano.</Alert>
+              <Alert tone="error">A assinatura expirou: a loja não aparece para os clientes e não recebe pedidos novos. Fale com o suporte Feastly para reativar o plano.</Alert>
             </div>}
 
             <ul className="pr-list">

@@ -81,7 +81,7 @@ async function storefront(id: string): Promise<Storefront> {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const data = await storefront((await params).id);
-  return { title: `${data.name} • Foodie`, description: data.headline || data.about || `Conheça ${data.name} no Foodie.` };
+  return { title: `${data.name} • Feastly`, description: data.headline || data.about || `Conheça ${data.name} no Feastly.` };
 }
 
 export default async function RestaurantPage({ params }: Props) {
@@ -97,7 +97,7 @@ export default async function RestaurantPage({ params }: Props) {
   const hours = data.hours ?? [];
 
   return <main className="home storefront-public">
-    <header className="home-header"><Link href="/" className="home-brand" aria-label="Foodie, início"><span className="home-brand-mark"><Icon name="sparkle" size={18} /></span>foodie<span>.</span></Link><nav><Link className="home-login" href="/entrar">{'Entrar'}</Link></nav></header>
+    <header className="home-header"><Link href="/" className="home-brand" aria-label="Feastly, início"><span className="home-brand-mark"><Icon name="sparkle" size={18} /></span>feastly<span>.</span></Link><nav><Link className="home-login" href="/entrar">{'Entrar'}</Link></nav></header>
     <section className={`storefront-hero${data.cover_url ? ' has-cover' : ''}`}>
       {data.cover_url ? <img src={data.cover_url} alt="" /> : <span className="storefront-pattern" aria-hidden="true" />}
       <div className="storefront-hero-body">
@@ -119,7 +119,7 @@ export default async function RestaurantPage({ params }: Props) {
           {eta && <div><dt>{'Tempo de entrega'}</dt><dd>{eta}</dd></div>}
           <div><dt>{'Taxa de entrega'}</dt><dd>{range(delivery.fee_min_cents, delivery.fee_max_cents, 'Grátis')}</dd></div>
           <div><dt>{'Pedido mínimo'}</dt><dd>{range(delivery.minimum_min_cents, delivery.minimum_max_cents, 'Sem mínimo')}</dd></div>
-        </> : <div><dt>{'Entrega'}</dt><dd>{'Esta loja ainda não entrega pelo Foodie'}</dd></div>}
+        </> : <div><dt>{'Entrega'}</dt><dd>{'Esta loja ainda não entrega pelo Feastly'}</dd></div>}
       </dl>
       {delivery && (delivery.fee_min_cents !== delivery.fee_max_cents || delivery.minimum_min_cents !== delivery.minimum_max_cents) && <p className="storefront-note">{'A taxa e o pedido mínimo dependem do seu bairro: informe o CEP no cardápio para ver o valor exato.'}</p>}
       <section className="storefront-hours" aria-labelledby="storefront-hours-title">

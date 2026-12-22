@@ -36,7 +36,7 @@ export default function ResetPasswordPage() {
   }
 
   return <main className="account-page">
-    <Link href="/" className="account-brand" aria-label="Foodie, início"><span className="auth-brand-mark"><Icon name="sparkle" /></span>foodie<span>.</span></Link>
+    <Link href="/" className="account-brand" aria-label="Feastly, início"><span className="auth-brand-mark"><Icon name="sparkle" /></span>feastly<span>.</span></Link>
     <section className="account-card m-scale">
       <span className={`account-icon${done ? ' is-ok' : ''}`}><Icon name={done ? 'check' : 'lock'} size={26} /></span>
       <h1>{done ? 'Senha redefinida' : 'Nova senha'}</h1>

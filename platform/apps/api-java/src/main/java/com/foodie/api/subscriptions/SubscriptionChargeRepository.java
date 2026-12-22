@@ -40,7 +40,7 @@ public class SubscriptionChargeRepository {
             provider, externalId).stream().findFirst().map(this::charge);
     }
 
-    /** A cobrança já é de um pedido: o webhook segue para pedidos sem consultar a conta da Foodie. */
+    /** A cobrança já é de um pedido: o webhook segue para pedidos sem consultar a conta da Feastly. */
     public boolean isOrderPayment(String provider, String externalId) {
         return !jdbc.queryForList("SELECT 1 FROM order_payments WHERE provider = ? AND external_id = ? LIMIT 1", provider, externalId).isEmpty();
     }

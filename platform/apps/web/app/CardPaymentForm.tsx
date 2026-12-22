@@ -42,7 +42,7 @@ function carregarSdk(): Promise<MercadoPagoConstructor> {
  * Quem desenha o formulário é o **Card Payment Brick** do Mercado Pago: é ele que mostra as parcelas,
  * pede o CPF e criptografa os dados do cartão no navegador com a public key da aplicação. O que sai
  * daqui para a nossa API é só o **token** — o número e o código de segurança do cartão nunca passam
- * pelo Foodie.
+ * pelo Feastly.
  */
 export default function CardPaymentForm({ amountCents, publicKey, payerEmail, onSubmit }: {
   amountCents: number;
@@ -66,7 +66,7 @@ export default function CardPaymentForm({ amountCents, publicKey, payerEmail, on
   useEffect(() => {
     if (!publicKey) return;
     // O Mercado Pago recusa tokenizar cartão fora de HTTPS ("SSL certificate is required to
-    // operate") — não é limitação do Foodie, é regra do provedor. Em desenvolvimento (http://127.0.0.1)
+    // operate") — não é limitação do Feastly, é regra do provedor. Em desenvolvimento (http://127.0.0.1)
     // o formulário do cartão não tem como funcionar; o Pix continua funcionando, porque quem gera o
     // QR é a nossa API. Melhor dizer isso do que deixar o aviso genérico do Brick na tela.
     if (typeof window !== 'undefined' && window.location.protocol !== 'https:') {
@@ -163,6 +163,6 @@ export default function CardPaymentForm({ amountCents, publicKey, payerEmail, on
       <p>{mensagem}</p>
       {podeRecarregar && <button type="button" className="orders-cancel" onClick={() => setTentativa((n) => n + 1)}>{'Recarregar o formulário'}</button>}
     </div>}
-    <p className="form-help">O número e o código de segurança do cartão são criptografados pelo Mercado Pago no seu navegador — eles não passam pelo Foodie.</p>
+    <p className="form-help">O número e o código de segurança do cartão são criptografados pelo Mercado Pago no seu navegador — eles não passam pelo Feastly.</p>
   </section>;
 }

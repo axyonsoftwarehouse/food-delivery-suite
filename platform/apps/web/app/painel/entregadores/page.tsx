@@ -33,7 +33,7 @@ export default function EntregadoresPage() {
       {hasStore
         ? <CourierMap board={board} />
         // Só o suporte cadastra o endereço da loja (admin → Operação → Origem da entrega); a loja não tem esse campo.
-        : <Empty icon="map-pin">{'O endereço da loja ainda não está cadastrado, então o mapa e a distância não aparecem. Peça ao suporte Foodie para cadastrar.'}</Empty>}
+        : <Empty icon="map-pin">{'O endereço da loja ainda não está cadastrado, então o mapa e a distância não aparecem. Peça ao suporte Feastly para cadastrar.'}</Empty>}
       {failed && <p className="vp-note" role="status">{'Sem conexão — mostrando a última atualização.'}</p>}
     </div>
     <Card className="pr-card--flush" title="Equipe" actions={board.couriers.length > 0 ? <span className={`pr-badge ${available ? 'is-brand' : ''}`}>{`${available} ${available === 1 ? 'disponível' : 'disponíveis'}`}</span> : undefined}>

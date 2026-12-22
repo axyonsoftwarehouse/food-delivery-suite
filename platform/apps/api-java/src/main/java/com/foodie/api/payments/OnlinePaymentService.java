@@ -180,7 +180,7 @@ public class OnlinePaymentService {
         if (providerUserId == null) return Map.of("ok", true, "ignored", true);
         List<MerchantCredentials> sellers = accounts.credentialsForProviderUser(providerUserId);
         if (sellers.isEmpty()) {
-            // Pix pago depois de a loja desconectar: o Foodie não tem mais token para consultar a cobrança.
+            // Pix pago depois de a loja desconectar: o Feastly não tem mais token para consultar a cobrança.
             log.warn("Webhook do Mercado Pago ignorado: conta {} sem loja conectada (loja desconectou ou trocou de conta?) — conferir no painel do Mercado Pago", providerUserId);
             return Map.of("ok", true, "ignored", true);
         }

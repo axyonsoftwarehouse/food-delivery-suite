@@ -71,7 +71,7 @@ class SupportActionServiceTest {
 
         assertThat(result).isEqualTo(42);
         verify(audit).insertSupport(1L, "Ana Suporte", 7L, "product.update", "product", 11L, "Preço do Bowl corrigido", "Preço digitado errado pela loja");
-        verify(notifications).notifyRestaurant(7L, "support_action", "Suporte Foodie: Preço do Bowl corrigido", "Preço digitado errado pela loja", null);
+        verify(notifications).notifyRestaurant(7L, "support_action", "Suporte Feastly: Preço do Bowl corrigido", "Preço digitado errado pela loja", null);
     }
 
     @Test
@@ -98,7 +98,7 @@ class SupportActionServiceTest {
         service.act(admin, 7L, "product.create", "product", 11L, "Produto criado: " + "x".repeat(160), "Preço digitado errado pela loja", () -> 1);
         org.mockito.ArgumentCaptor<String> title = org.mockito.ArgumentCaptor.forClass(String.class);
         verify(notifications).notifyRestaurant(eq(7L), eq("support_action"), title.capture(), any(), isNull());
-        assertThat(title.getValue()).hasSize(160).startsWith("Suporte Foodie: ");
+        assertThat(title.getValue()).hasSize(160).startsWith("Suporte Feastly: ");
     }
 
     @Test
@@ -113,7 +113,7 @@ class SupportActionServiceTest {
     void ordersAreRecordedWithTheirOwnReason() {
         service.recordOrderAction(admin, 7L, 99L, "cancel", "Loja fechou");
         verify(audit).insertSupport(1L, "Ana Suporte", 7L, "order.cancel", "order", 99L, "Pedido #99 cancelado", "Loja fechou");
-        verify(notifications).notifyRestaurant(eq(7L), eq("support_action"), eq("Suporte Foodie: Pedido #99 cancelado"), eq("Loja fechou"), eq(99L));
+        verify(notifications).notifyRestaurant(eq(7L), eq("support_action"), eq("Suporte Feastly: Pedido #99 cancelado"), eq("Loja fechou"), eq(99L));
     }
 
     @Test

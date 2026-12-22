@@ -79,7 +79,7 @@ export default function PosPanel() {
 
   function printReceipt(result: Sale) {
     const lines = [
-      `Foodie • ${user?.name ?? ''}`,
+      `Feastly • ${user?.name ?? ''}`,
       new Date().toLocaleString('pt-BR'),
       '------------------------------',
       ...ticket.map((line) => `${line.quantity}x ${line.name}  ${money(line.priceCents * line.quantity)}`),
