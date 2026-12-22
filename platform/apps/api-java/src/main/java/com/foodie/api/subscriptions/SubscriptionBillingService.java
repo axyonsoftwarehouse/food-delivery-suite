@@ -18,7 +18,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 /**
  * A cobrança real da assinatura da loja (spec de 15/10/2026, §7). Gera a cobrança Pix do ciclo na
- * conta da Foodie, reemite o Pix vencido e — no {@link #applyPaid} — renova o período e grava o razão.
+ * conta da Feastly, reemite o Pix vencido e — no {@link #applyPaid} — renova o período e grava o razão.
  * O trial (15 dias, decisão de 15/10/2026) não é cobrado até terminar: a primeira cobrança sai no fim
  * dele, quando o {@code next_charge_at} (fim do trial) vence.
  */
@@ -92,7 +92,7 @@ public class SubscriptionBillingService {
 
     /**
      * Cobra o ciclo da assinatura no cartão (spec de 15/10/2026, §9). A cobrança vai para a conta da
-     * Foodie, como o Pix. Uma cobrança de cartão já viva não é duplicada; um Pix vivo é cancelado/abandonado
+     * Feastly, como o Pix. Uma cobrança de cartão já viva não é duplicada; um Pix vivo é cancelado/abandonado
      * antes, e um pagamento atrasado das duas vira duplicata estornada pelo {@link #applyPaid}.
      */
     @Transactional
@@ -176,7 +176,7 @@ public class SubscriptionBillingService {
         PaymentGateway.Charge created;
         try {
             created = gateway.create(account.credentials(), new PaymentGateway.ChargeRequest(
-                chargeId, amount, "card", "Assinatura Foodie — loja " + restaurantId, payerEmail, idempotencyKey,
+                chargeId, amount, "card", "Assinatura Feastly — loja " + restaurantId, payerEmail, idempotencyKey,
                 intent.cardToken(), intent.installments(), intent.docType(), intent.docNumber(),
                 intent.paymentMethodId(), payerFirstName).withExternalReference("sub-" + chargeId));
         } catch (RuntimeException error) {
@@ -318,14 +318,14 @@ public class SubscriptionBillingService {
         // Pagador = dono da loja. O primeiro nome vai como no cartão: o sandbox decide o resultado por ele.
         Map<String, Object> owner = owner(saved.restaurantId());
         var created = gateway.create(account.credentials(), new PaymentGateway.ChargeRequest(chargeId, saved.amountCents(), "pix",
-            "Assinatura Foodie — loja " + saved.restaurantId(), (String) owner.get("email"), "sub-" + chargeId,
+            "Assinatura Feastly — loja " + saved.restaurantId(), (String) owner.get("email"), "sub-" + chargeId,
             null, null, null, null, null, com.foodie.api.payments.OnlinePaymentService.primeiroNome((String) owner.get("name")))
             .withExternalReference("sub-" + chargeId));
         if (created == null || created.externalId() == null) throw new com.foodie.api.ApiException(503, "Cobrança sem identificação no provedor");
         charges.markCreated(chargeId, created.externalId(), "sub-" + chargeId, created.qrCode(), created.qrCodeBase64(), created.ticketUrl(), created.expiresAt(), created.rawStatus());
         if ("paid".equals(created.status())) applyPaid("mercadopago", created.externalId(), created);
         else notifications.notifyRestaurant(saved.restaurantId(), "subscription", "Assinatura a pagar",
-            "A cobrança da assinatura Foodie está disponível. Pague pelo Pix para manter a loja ativa.", null);
+            "A cobrança da assinatura Feastly está disponível. Pague pelo Pix para manter a loja ativa.", null);
         return Optional.of(chargeId);
     }
 
@@ -372,7 +372,7 @@ public class SubscriptionBillingService {
 
         Optional<SubscriptionChargeRepository.Charge> jaPago = charges.findPaidForPeriod(charge.subscriptionId(), charge.periodStart());
         if (jaPago.isPresent() && jaPago.get().id() != charge.id()) {
-            // O período já foi pago por outra cobrança: esta é duplicata. Devolve na conta da Foodie.
+            // O período já foi pago por outra cobrança: esta é duplicata. Devolve na conta da Feastly.
             gateways.resolve(provider).refund(account.credentials(), externalId, "refund-dup-" + externalId);
             charges.markStatus(charge.id(), "refunded", fetched.rawStatus());
             writeLedger(charge, "refund");
@@ -389,7 +389,7 @@ public class SubscriptionBillingService {
         jdbc.update("UPDATE restaurant_subscriptions SET ends_at = ?, next_charge_at = ?, status = 'active', delinquent_since = NULL WHERE id = ?",
             Timestamp.from(charge.periodEnd()), Timestamp.from(nextCharge), charge.subscriptionId());
         notifications.notifyRestaurant(charge.restaurantId(), "subscription", "Assinatura paga",
-            "O pagamento da assinatura Foodie foi confirmado. A loja segue ativa.", null);
+            "O pagamento da assinatura Feastly foi confirmado. A loja segue ativa.", null);
         return Map.of("ok", true, "status", "paid", "subscriptionId", charge.subscriptionId());
     }
 

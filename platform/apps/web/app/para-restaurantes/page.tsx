@@ -9,14 +9,14 @@ import { contactLink, planPeriod, planPrice, type ContactConfig, type ContactLin
 export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
-  title: 'Para restaurantes • Foodie',
-  description: 'Sua loja de delivery no Foodie, sem comissão sobre a venda: cardápio online, pedidos, cozinha e entregadores. Você recebe do cliente na entrega, do jeito que já trabalha.',
+  title: 'Para restaurantes • Feastly',
+  description: 'Sua loja de delivery no Feastly, sem comissão sobre a venda: cardápio online, pedidos, cozinha e entregadores. Você recebe do cliente na entrega, do jeito que já trabalha.',
 };
 
 type Offer = { trial_days: number; packages: PublicPlan[] };
 
 const BENEFITS: { icon: IconName; title: string; text: string }[] = [
-  { icon: 'store', title: 'Loja própria no Foodie', text: 'Página e cardápio com fotos, horário de funcionamento e área de entrega.' },
+  { icon: 'store', title: 'Loja própria no Feastly', text: 'Página e cardápio com fotos, horário de funcionamento e área de entrega.' },
   { icon: 'wallet', title: 'Sem comissão sobre a venda', text: 'Você paga só a assinatura. O valor dos pedidos é todo da loja.' },
   { icon: 'cash', title: 'Você recebe do seu jeito', text: 'Dinheiro, cartão ou Pix na entrega. Pagamento online pelo site é opcional.' },
   { icon: 'bike', title: 'Seus entregadores', text: 'Você cadastra os entregadores da loja e acompanha cada entrega.' },
@@ -53,7 +53,7 @@ export default async function ForRestaurantsPage() {
 
   return <main className="home partner">
     <header className="home-header">
-      <Link className="home-brand" href="/" aria-label="Foodie, início"><span className="home-brand-mark"><Icon name="sparkle" size={18} /></span>foodie<span>.</span></Link>
+      <Link className="home-brand" href="/" aria-label="Feastly, início"><span className="home-brand-mark"><Icon name="sparkle" size={18} /></span>feastly<span>.</span></Link>
       <nav aria-label="Navegação da página"><a href="#planos">{'Planos'}</a><a href="#duvidas">{'Dúvidas'}</a><Link className="home-login" href="/entrar">{'Entrar'}</Link></nav>
     </header>
 
@@ -92,8 +92,8 @@ export default async function ForRestaurantsPage() {
       <h2 id="partner-faq-title">{'Dúvidas frequentes'}</h2>
       <div className="partner-faq">
         <details><summary>{'Quem faz as entregas?'}</summary><p>{'A sua loja, com os seus entregadores. Você os cadastra no painel e acompanha cada entrega. O cliente também pode retirar o pedido na loja.'}</p></details>
-        <details><summary>{'Como eu recebo pelos pedidos?'}</summary><p>{'O cliente paga na entrega, em dinheiro, cartão (na sua maquininha) ou Pix, direto para a loja. Se quiser oferecer também o pagamento online pelo site, é só conectar a sua conta Mercado Pago no painel: é opcional. O Foodie não fica com nenhuma parte do pedido.'}</p></details>
-        <details><summary>{'O Foodie cobra comissão?'}</summary><p>{'Não. Você paga só a assinatura do plano. Se usar o pagamento online, as tarifas de recebimento do Mercado Pago são as da sua própria conta.'}</p></details>
+        <details><summary>{'Como eu recebo pelos pedidos?'}</summary><p>{'O cliente paga na entrega, em dinheiro, cartão (na sua maquininha) ou Pix, direto para a loja. Se quiser oferecer também o pagamento online pelo site, é só conectar a sua conta Mercado Pago no painel: é opcional. O Feastly não fica com nenhuma parte do pedido.'}</p></details>
+        <details><summary>{'O Feastly cobra comissão?'}</summary><p>{'Não. Você paga só a assinatura do plano. Se usar o pagamento online, as tarifas de recebimento do Mercado Pago são as da sua própria conta.'}</p></details>
         <details><summary>{'Quem faz o estorno quando o cliente pede o dinheiro de volta?'}</summary><p>{'A loja. O pagamento é feito direto para você, então o estorno também sai da loja. No pagamento online, a loja também responde pelas contestações de compra no cartão (chargeback).'}</p></details>
         {trialDays > 0 && <details><summary>{'Como funciona o teste grátis?'}</summary><p>{`Você usa a plataforma por ${trialDays} dias sem pagar. No fim do teste vem a primeira cobrança da assinatura, que você paga no painel, no cartão ou no Pix.`}</p></details>}
         <details><summary>{'Como eu cancelo?'}</summary><p>{`Fale ${channel}. Por enquanto, o cancelamento é feito pelo nosso atendimento.`}</p></details>
@@ -108,6 +108,6 @@ export default async function ForRestaurantsPage() {
       </> : <p>{'O cadastro de novas lojas abre em breve.'}</p>}
     </section>
 
-    <footer className="home-footer"><Link className="home-brand" href="/"><span className="home-brand-mark"><Icon name="sparkle" size={14} /></span>foodie<span>.</span></Link><LegalLinks /><span>{'© 2026 Axyon Software House'}</span></footer>
+    <footer className="home-footer"><Link className="home-brand" href="/"><span className="home-brand-mark"><Icon name="sparkle" size={14} /></span>feastly<span>.</span></Link><LegalLinks /><span>{'© 2026 Axyon Software House'}</span></footer>
   </main>;
 }

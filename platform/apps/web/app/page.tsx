@@ -19,7 +19,7 @@ export default function Home() {
 
   return <main className="home">
     <header className="home-header">
-      <Link className="home-brand" href="/" aria-label="Foodie, início"><span className="home-brand-mark"><Icon name="sparkle" size={18} /></span>foodie<span>.</span></Link>
+      <Link className="home-brand" href="/" aria-label="Feastly, início"><span className="home-brand-mark"><Icon name="sparkle" size={18} /></span>feastly<span>.</span></Link>
       <nav aria-label="Navegação principal"><a href="#restaurantes">{'Restaurantes'}</a><a href="#como-funciona">{'Como funciona'}</a><Link href="/para-restaurantes">{'Para restaurantes'}</Link><Link className="home-login" href={destination}>{user ? 'Abrir' : 'Entrar'}</Link></nav>
     </header>
 
@@ -41,7 +41,7 @@ export default function Home() {
     </section>
 
     <section className="home-section" id="restaurantes">
-      <h2 className="m-rise">{'Restaurantes no Foodie'}</h2>
+      <h2 className="m-rise">{'Restaurantes no Feastly'}</h2>
       {restaurants.length ? <div className="lj-grid">{restaurants.map((restaurant) => <Link key={restaurant.id} className={`lj-rest${restaurant.open ? '' : ' is-closed'}`} href={`/restaurantes/${restaurant.id}`}>
         <span className="lj-rest-frame"><RestaurantMedia restaurant={restaurant} className="lj-rest-media" />{!restaurant.open && <span className="lj-rest-badge">{'Fechado agora'}</span>}</span>
         <strong className="lj-rest-name">{restaurant.name}</strong>
@@ -54,6 +54,6 @@ export default function Home() {
       <ol className="home-steps">{STEPS.map((step, index) => <li key={step.title} className="m-rise" style={{ '--i': index + 1 } as React.CSSProperties}><span><Icon name={step.icon} size={22} /></span><strong>{step.title}</strong><p>{step.text}</p></li>)}</ol>
     </section>
 
-    <footer className="home-footer"><Link className="home-brand" href="/"><span className="home-brand-mark"><Icon name="sparkle" size={14} /></span>foodie<span>.</span></Link><Link className="home-footer-link" href="/para-restaurantes">{'Para restaurantes'}</Link><LegalLinks /><span>{'© 2026 Axyon Software House'}</span></footer>
+    <footer className="home-footer"><Link className="home-brand" href="/"><span className="home-brand-mark"><Icon name="sparkle" size={14} /></span>feastly<span>.</span></Link><Link className="home-footer-link" href="/para-restaurantes">{'Para restaurantes'}</Link><LegalLinks /><span>{'© 2026 Axyon Software House'}</span></footer>
   </main>;
 }

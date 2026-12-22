@@ -24,7 +24,7 @@ export default function PrivacyCard() {
       const data = await api<unknown>('/me/data-export');
       const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
       const link = document.createElement('a');
-      link.href = url; link.download = 'foodie-meus-dados.json';
+      link.href = url; link.download = 'feastly-meus-dados.json';
       document.body.append(link); link.click(); link.remove();
       URL.revokeObjectURL(url);
     } catch (error) { setNotice(error instanceof Error ? error.message : 'Não foi possível gerar o arquivo.'); }

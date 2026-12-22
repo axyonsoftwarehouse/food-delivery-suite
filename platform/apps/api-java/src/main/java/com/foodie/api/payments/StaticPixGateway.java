@@ -41,7 +41,7 @@ public class StaticPixGateway implements PaymentGateway {
     }
 
     public static String brCode(String key, String merchant, String city, long amountCents) {
-        String name = (merchant == null || merchant.isBlank() ? "FOODIE" : merchant).toUpperCase(Locale.ROOT).trim();
+        String name = (merchant == null || merchant.isBlank() ? "FEASTLY" : merchant).toUpperCase(Locale.ROOT).trim();
         String town = (city == null || city.isBlank() ? "SAO PAULO" : city).toUpperCase(Locale.ROOT).trim();
         if (name.length() > 25) name = name.substring(0, 25);
         if (town.length() > 15) town = town.substring(0, 15);

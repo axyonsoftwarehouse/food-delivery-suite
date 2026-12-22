@@ -1,4 +1,4 @@
-# Como trabalhar no Foodie
+# Como trabalhar no Feastly
 
 Padrão de trabalho do projeto, a partir de 07/10/2026. Vale para todo mundo que
 mexe no repositório.

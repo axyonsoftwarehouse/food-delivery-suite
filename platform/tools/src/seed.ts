@@ -400,7 +400,7 @@ try {
   await setExtra(bolo, 480, 'Glúten, leite, ovo', 'Carboidratos 60g · Açúcares 38g');
 
   // Banners e anúncios
-  await banner('Bem-vindo ao Foodie', '/foodie-burger-hero.png', 1);
+  await banner('Bem-vindo ao Feastly', '/foodie-burger-hero.png', 1);
   await banner('Combos com desconto', '/foodie-burger-hero.png', 2);
   await banner('Doces e cafés', '/foodie-burger-hero.png', 3);
   await advertisement(cozinha, 'Almoço executivo da Cozinha', '/foodie-burger-hero.png');

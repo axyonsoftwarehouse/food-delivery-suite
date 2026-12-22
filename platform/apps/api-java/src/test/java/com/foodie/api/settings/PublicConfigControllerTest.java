@@ -23,12 +23,12 @@ class PublicConfigControllerTest {
     @Test
     void exposesPublicConfigWithoutAuth() throws Exception {
         when(settings.publicConfig()).thenReturn(Map.of(
-            "business", Map.of("name", "Foodie"),
+            "business", Map.of("name", "Feastly"),
             "maintenance", Map.of("active", false, "message", "")));
 
         mvc.perform(get("/public/config"))
             .andExpect(status().isOk())
-            .andExpect(jsonPath("$.business.name").value("Foodie"))
+            .andExpect(jsonPath("$.business.name").value("Feastly"))
             .andExpect(jsonPath("$.maintenance.active").value(false));
     }
 }

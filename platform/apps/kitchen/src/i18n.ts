@@ -5,7 +5,7 @@ const resources = {
   'pt-BR': {
     translation: {
       signIn: {
-        title: 'Foodie Cozinha',
+        title: 'Feastly Cozinha',
         subtitle: 'Entre com um acesso de cozinha ou do restaurante.',
         email: 'Email',
         password: 'Senha',

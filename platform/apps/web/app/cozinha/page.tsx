@@ -98,7 +98,7 @@ export default function CozinhaPage() {
   }
 
   if (initializing || !user || (user.role !== 'kitchen' && user.role !== 'restaurant')) {
-    return <main className="app-loading" role="status"><span className="app-loading-brand">✦ foodie<span>.</span></span><p>{'Abrindo a cozinha...'}</p></main>;
+    return <main className="app-loading" role="status"><span className="app-loading-brand">✦ feastly<span>.</span></span><p>{'Abrindo a cozinha...'}</p></main>;
   }
 
   const syncedAt = lastSync ? lastSync.toLocaleTimeString('pt-BR') : '';
