@@ -23,7 +23,7 @@ import org.springframework.web.client.RestClientResponseException;
 /**
  * Mercado Pago — Checkout Transparente pela <b>API de Orders</b> ({@code POST /v1/orders}).
  *
- * <p>Esta é a integração da aplicação do Foodie (produto "Checkout Transparente via Orders"). A cobrança
+ * <p>Esta é a integração da aplicação do Feastly (produto "Checkout Transparente via Orders"). A cobrança
  * antiga ({@code POST /v1/payments}, a "Payments API") é a integração <i>legacy</i> e não é atendida com
  * as credenciais desta aplicação: ela responde {@code 401 Unauthorized use of live credentials} tanto no
  * Pix quanto no cartão — medido em 02/10/2026 com a credencial de teste do painel, enquanto
@@ -461,7 +461,7 @@ public class MercadoPagoGateway implements PaymentGateway {
     }
 
     /**
-     * Converte a order na cobrança do Foodie. Quando existe pagamento dentro da order, é o status dele que
+     * Converte a order na cobrança do Feastly. Quando existe pagamento dentro da order, é o status dele que
      * vale (o da order é mais grosso); {@code status_detail} fica em {@code raw_status}, que é o que
      * explica a recusa para quem está na tela. O id guardado é o da <b>order</b>, que é o que a
      * notificação e a consulta usam.

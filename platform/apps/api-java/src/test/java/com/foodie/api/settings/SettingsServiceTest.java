@@ -19,7 +19,7 @@ class SettingsServiceTest {
     @Test
     void usesDefaultsWhenNothingStored() {
         when(repository.storedValues()).thenReturn(Map.of());
-        assertThat(service.text(SettingsCatalog.BUSINESS_NAME)).isEqualTo("Foodie");
+        assertThat(service.text(SettingsCatalog.BUSINESS_NAME)).isEqualTo("Feastly");
         assertThat(service.bool(SettingsCatalog.ORDER_DELIVERY)).isTrue();
         assertThat(service.bool(SettingsCatalog.ORDER_GUEST_CHECKOUT)).isFalse();
     }

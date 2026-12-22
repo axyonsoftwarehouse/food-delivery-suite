@@ -75,7 +75,7 @@ public class SupportController {
             .map(entry -> {
                 Map<String, Object> item = new LinkedHashMap<>();
                 item.put("id", entry.id());
-                item.put("actorName", "Suporte Foodie");
+                item.put("actorName", "Suporte Feastly");
                 item.put("action", entry.action());
                 item.put("entity", entry.entity());
                 item.put("entityId", entry.entityId());

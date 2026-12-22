@@ -131,8 +131,8 @@ public class SentryService {
 
     private static String projectName(String slug) {
         return switch (slug) {
-            case "foodie-api" -> "Foodie API";
-            case "foodie-web" -> "Foodie Web";
+            case "foodie-api" -> "Feastly API";
+            case "foodie-web" -> "Feastly Web";
             default -> slug;
         };
     }

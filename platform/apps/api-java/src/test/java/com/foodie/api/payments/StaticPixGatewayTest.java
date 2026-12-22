@@ -7,7 +7,7 @@ import org.junit.jupiter.api.Test;
 class StaticPixGatewayTest {
     @Test
     void buildsValidLookingBrCode() {
-        String code = StaticPixGateway.brCode("chave@pix.com", "Foodie", "Fortaleza", 1050);
+        String code = StaticPixGateway.brCode("chave@pix.com", "Feastly", "Fortaleza", 1050);
         assertThat(code).startsWith("000201");
         assertThat(code).contains("br.gov.bcb.pix");
         assertThat(code).contains("chave@pix.com");

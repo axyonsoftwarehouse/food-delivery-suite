@@ -29,7 +29,7 @@ public class AccountService {
     public void sendVerification(User user) {
         String token = Tokens.random();
         repository.createActionToken(Tokens.hash(token), user.id(), "verify_email", VERIFY_MINUTES);
-        mail.send(user.email(), "Confirme seu email Foodie",
+        mail.send(user.email(), "Confirme seu email Feastly",
             "Confirme seu email em " + publicBaseUrl + "/verify-email?token=" + token + " (válido por 24 horas).");
     }
 
@@ -61,7 +61,7 @@ public class AccountService {
         // Um novo pedido revoga os links anteriores: só o mais recente vale.
         repository.deleteActionTokens(credentials.get().user().id(), "reset_password");
         repository.createActionToken(Tokens.hash(token), credentials.get().user().id(), "reset_password", RESET_MINUTES);
-        mail.send(credentials.get().user().email(), "Redefinição de senha Foodie",
+        mail.send(credentials.get().user().email(), "Redefinição de senha Feastly",
             "Defina uma nova senha em " + publicBaseUrl + "/reset-password?token=" + token + " (válido por 30 minutos).");
     }
 

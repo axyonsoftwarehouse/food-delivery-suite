@@ -77,12 +77,12 @@ public class SubscriptionRenewalRunner {
                 int changed = jdbc.update("UPDATE restaurant_subscriptions SET status = 'suspended', delinquent_since = NOW() WHERE id = ?"
                     + " AND status IN ('trial','active','suspended') AND ends_at < NOW() AND delinquent_since IS NULL", id);
                 if (changed > 0) notifications.notifyRestaurant(restaurantId, "subscription", "Assinatura em atraso",
-                    "O pagamento da assinatura Foodie está em atraso. Regularize para não perder o acesso.", null);
+                    "O pagamento da assinatura Feastly está em atraso. Regularize para não perder o acesso.", null);
             } else if (since.isBefore(limite)) {
                 int changed = jdbc.update("UPDATE restaurant_subscriptions SET status = 'expired' WHERE id = ?"
                     + " AND status IN ('trial','active','suspended') AND ends_at < NOW() AND delinquent_since < ?", id, Timestamp.from(limite));
                 if (changed > 0) notifications.notifyRestaurant(restaurantId, "subscription", "Assinatura expirada",
-                    "A assinatura Foodie expirou. Regularize o pagamento para reativar a loja.", null);
+                    "A assinatura Feastly expirou. Regularize o pagamento para reativar a loja.", null);
             }
         }
     }

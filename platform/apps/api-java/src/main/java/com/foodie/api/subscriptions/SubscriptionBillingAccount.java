@@ -8,7 +8,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 /**
- * A conta Mercado Pago que recebe a assinatura da loja (é a receita da Foodie). Credenciais por
+ * A conta Mercado Pago que recebe a assinatura da loja (é a receita da Feastly). Credenciais por
  * ambiente, no mesmo espírito da antiga conta global dos pedidos; a conta oficial ainda está em
  * discussão (spec de 15/10/2026, §2.1). Sem a flag ou sem token, a cobrança responde 503 e o job não
  * cobra de verdade.
@@ -28,7 +28,7 @@ public class SubscriptionBillingAccount {
         this.accessToken = accessToken;
         this.publicKey = publicKey;
         if (enabled()) {
-            log.info("Cobrança real da assinatura LIGADA (conta da Foodie configurada)");
+            log.info("Cobrança real da assinatura LIGADA (conta da Feastly configurada)");
         } else {
             // Silêncio aqui já escondeu o staging sem cobrança nenhuma (V077/PR #92). O motivo vai para o log.
             log.warn("Cobrança real da assinatura DESLIGADA: {}", disabledReason());
@@ -47,13 +47,13 @@ public class SubscriptionBillingAccount {
         return allowRealCharges && accessToken != null && !accessToken.isBlank();
     }
 
-    /** Credenciais da conta da Foodie para o provedor; a conta de pedido de loja não entra aqui. */
+    /** Credenciais da conta da Feastly para o provedor; a conta de pedido de loja não entra aqui. */
     public MerchantCredentials credentials() {
         if (!enabled()) throw new ApiException(503, "Cobrança de assinatura não configurada");
         return new MerchantCredentials(0, 0, accessToken, publicKey, null);
     }
 
-    /** Public key da conta da Foodie, usada pelo Brick do cartão no navegador. */
+    /** Public key da conta da Feastly, usada pelo Brick do cartão no navegador. */
     public String publicKey() {
         return publicKey;
     }

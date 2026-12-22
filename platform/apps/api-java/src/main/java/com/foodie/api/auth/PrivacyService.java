@@ -126,8 +126,8 @@ public class PrivacyService {
     public void sendDeletionNotice(String email) {
         if (email == null) return;
         try {
-            mail.send(email, "Sua conta Foodie foi excluída",
-                "Sua conta Foodie foi excluída a seu pedido e os seus dados pessoais foram apagados ou anonimizados. "
+            mail.send(email, "Sua conta Feastly foi excluída",
+                "Sua conta Feastly foi excluída a seu pedido e os seus dados pessoais foram apagados ou anonimizados. "
                     + "Os pedidos já feitos continuam no histórico das lojas, sem identificar você.");
         } catch (RuntimeException error) {
             // A exclusão já foi gravada; o aviso é cortesia e não pode transformar o sucesso em erro.

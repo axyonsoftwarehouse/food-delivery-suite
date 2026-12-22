@@ -34,7 +34,7 @@ public class PaymentWebhookController {
                                       @RequestBody(required = false) Map<String, Object> body) {
         PaymentGateway gateway = gateways.resolve(provider);
         PaymentGateway.WebhookRequest request = new PaymentGateway.WebhookRequest(headers, body == null ? Map.of() : body, query);
-        // A loja revogou a autorização do Foodie na conta Mercado Pago dela: precisa reconectar.
+        // A loja revogou a autorização do Feastly na conta Mercado Pago dela: precisa reconectar.
         Optional<String> desvinculada = gateway.webhookDeauthorization(request);
         if (desvinculada.isPresent()) {
             if (!gateway.verifyWebhook(request)) throw new ApiException(401, "Assinatura do webhook inválida");
@@ -44,7 +44,7 @@ public class PaymentWebhookController {
         Optional<String> chargeId = gateway.webhookChargeId(request);
         if (chargeId.isEmpty()) return Map.of("ok", true, "ignored", true);
         if (!gateway.verifyWebhook(request)) throw new ApiException(401, "Assinatura do webhook inválida");
-        // A assinatura da loja tem a própria cobrança (conta da Foodie): roteia antes dos pedidos.
+        // A assinatura da loja tem a própria cobrança (conta da Feastly): roteia antes dos pedidos.
         Optional<Map<String, Object>> assinatura = subscriptions.route(gateway.provider(), chargeId.get(), gateway.webhookAccountId(request).orElse(null));
         if (assinatura.isPresent()) return assinatura.get();
         return online.handleWebhook(gateway.provider(), chargeId.get(), gateway.webhookAccountId(request).orElse(null));
