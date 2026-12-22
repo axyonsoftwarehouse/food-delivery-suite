@@ -1,8 +1,8 @@
-# Foodie Cozinha (KDS)
+# Feastly Cozinha (KDS)
 
 Aplicativo **React Native (Expo + TypeScript)** para a cozinha do restaurante. É uma
 aplicação operacional separada: mostra a fila de pedidos e permite **aceitar**, **marcar
-como pronto** e **recusar** pedidos, reaproveitando a API Java do Foodie.
+como pronto** e **recusar** pedidos, reaproveitando a API Java do Feastly.
 
 A decisão e o racional estão em `../../../docs/PLANO_APPS_MOBILE.md`.
 

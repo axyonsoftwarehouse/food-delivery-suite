@@ -1,4 +1,7 @@
-# Estado atual do Foodie
+# Estado atual do Feastly
+
+> Marca trocada de **Foodie** para **Feastly** em 22/12/2026 (D9 e B14 do `CHECKLIST_LANCAMENTO.md`). Os
+> documentos datados mantêm o nome antigo, e os identificadores técnicos também (lista no `.hermes.md`).
 
 Documento vivo. Última atualização: **16/11/2026, noite** (§0, §0.3 e §5: árvore e segredos da produção
 criados na VPS, reinício da VPS, Alertmanager recuperado e as PRs #153 e #154). Antes, no mesmo dia: ambiente

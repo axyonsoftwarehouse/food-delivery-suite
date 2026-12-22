@@ -10,7 +10,7 @@ export type ContactConfig = {
 
 export type ContactLink = { kind: 'whatsapp' | 'email'; href: string; label: string };
 
-export const CONTACT_MESSAGE = 'Olá! Quero colocar meu restaurante no Foodie.';
+export const CONTACT_MESSAGE = 'Olá! Quero colocar meu restaurante no Feastly.';
 
 export function planPrice(cents: number) {
   return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(cents / 100);
@@ -38,13 +38,13 @@ function email(raw: string | null | undefined) {
 }
 
 /**
- * Para onde leva "Quero vender no Foodie": o WhatsApp das redes sociais, senão o telefone de
+ * Para onde leva "Quero vender no Feastly": o WhatsApp das redes sociais, senão o telefone de
  * suporte (como WhatsApp), senão o e-mail de suporte. Sem nenhum, não há botão.
  */
 export function contactLink(config: ContactConfig | null | undefined): ContactLink | null {
   const number = whatsappNumber(config?.social?.whatsapp) || whatsappNumber(config?.business?.supportPhone);
   if (number) return { kind: 'whatsapp', href: `https://wa.me/${number}?text=${encodeURIComponent(CONTACT_MESSAGE)}`, label: 'Falar no WhatsApp' };
   const address = email(config?.business?.supportEmail);
-  if (address) return { kind: 'email', href: `mailto:${address}?subject=${encodeURIComponent('Quero vender no Foodie')}`, label: 'Mandar um e-mail' };
+  if (address) return { kind: 'email', href: `mailto:${address}?subject=${encodeURIComponent('Quero vender no Feastly')}`, label: 'Mandar um e-mail' };
   return null;
 }

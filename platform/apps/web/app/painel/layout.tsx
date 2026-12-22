@@ -107,7 +107,7 @@ export default function PainelLayout({ children }: { children: React.ReactNode }
   }, [initializing, user, router]);
 
   if (initializing || !user || user.role === 'customer' || user.role === 'kitchen' || user.role === 'courier') {
-    return <main className="app-loading" role="status"><span className="app-loading-brand"><span className="app-loading-mark"><Icon name="sparkle" /></span>foodie<span>.</span></span><p>{'Carregando painel...'}</p></main>;
+    return <main className="app-loading" role="status"><span className="app-loading-brand"><span className="app-loading-mark"><Icon name="sparkle" /></span>feastly<span>.</span></span><p>{'Carregando painel...'}</p></main>;
   }
 
   const menu = [...(menuFor[user.role] ?? [])]
@@ -129,7 +129,7 @@ export default function PainelLayout({ children }: { children: React.ReactNode }
   return <main className={`shell${drawer ? ' is-drawer-open' : ''}`}>
     <aside className="sidebar" aria-label="Menu do painel">
       <div className="sidebar-top">
-        <Link className="brand" href="/painel"><span className="brand-mark"><Icon name="sparkle" size={18} /></span><span>foodie<span className="brand-dot">.</span></span></Link>
+        <Link className="brand" href="/painel"><span className="brand-mark"><Icon name="sparkle" size={18} /></span><span>feastly<span className="brand-dot">.</span></span></Link>
         <button className="sidebar-close" type="button" onClick={() => setDrawer(false)} aria-label="Fechar menu"><Icon name="x" size={20} /></button>
       </div>
       <nav className="side-nav">

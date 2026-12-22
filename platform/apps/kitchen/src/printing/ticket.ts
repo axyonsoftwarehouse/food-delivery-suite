@@ -16,7 +16,7 @@ export type TicketOptions = {
 
 export function buildTicketHtml(order: OrderDetail, options: TicketOptions = {}): string {
   const printedAt = options.printedAt ?? new Date();
-  const restaurant = escapeHtml(options.restaurantName ?? order.restaurant_name ?? 'Foodie');
+  const restaurant = escapeHtml(options.restaurantName ?? order.restaurant_name ?? 'Feastly');
   const items = order.items
     .map((item) => {
       const detail = [item.variation_name, item.addons].filter((value): value is string => Boolean(value)).join(' · ');

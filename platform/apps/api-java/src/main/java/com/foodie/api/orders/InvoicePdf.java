@@ -81,7 +81,7 @@ public final class InvoicePdf {
 
     private static Paragraph header(Map<String, Object> order) {
         Paragraph block = new Paragraph();
-        Paragraph title = new Paragraph("Foodie · Fatura #" + order.get("id"), TITLE);
+        Paragraph title = new Paragraph("Feastly · Fatura #" + order.get("id"), TITLE);
         title.setSpacingAfter(10);
         block.add(title);
         block.add(line("Restaurante", text(order.get("restaurant_name"))));

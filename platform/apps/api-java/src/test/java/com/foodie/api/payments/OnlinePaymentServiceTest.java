@@ -317,7 +317,7 @@ class OnlinePaymentServiceTest {
 
     @Test
     void refundMadeAtTheProviderReachesAPaidOrder() {
-        // Estorno feito no painel do Mercado Pago: antes, o webhook via "já pago" e ignorava, e o Foodie
+        // Estorno feito no painel do Mercado Pago: antes, o webhook via "já pago" e ignorava, e o Feastly
         // seguia mostrando o pedido como pago com o dinheiro já devolvido.
         payment.put("status", "paid");
         when(gateway.fetch(any(), eq("ORDTST01ABC"))).thenReturn(new PaymentGateway.Charge("ORDTST01ABC", "1", 1000, "refunded", "refunded", null, null, null, null));
@@ -326,7 +326,7 @@ class OnlinePaymentServiceTest {
 
         assertEquals("refunded", resposta.get("status"));
         verify(jdbc).update(argThat(sql -> sql != null && sql.contains("status = 'refunded'") && sql.contains("refunded_at = NOW()")), any(Object[].class));
-        // Mesmo desfazimento do estorno feito pelo Foodie: razão (cashback) e pontos de fidelidade.
+        // Mesmo desfazimento do estorno feito pelo Feastly: razão (cashback) e pontos de fidelidade.
         verify(orderPayments).reverseOrderValues(1L);
     }
 

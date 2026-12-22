@@ -47,12 +47,12 @@ class SettingsControllerTest {
         when(auth.requireUser("s", "admin")).thenReturn(new User(1, "Admin", "admin@demo.local", "admin", null));
         doNothing().when(permissions).require(any(), eq(AdminPermissions.SETTINGS_MANAGE));
         when(settings.adminView()).thenReturn(List.of(
-            Map.of("key", SettingsCatalog.BUSINESS_NAME, "label", "Nome do negócio", "type", "text", "group", "Negócio", "value", "Foodie")));
+            Map.of("key", SettingsCatalog.BUSINESS_NAME, "label", "Nome do negócio", "type", "text", "group", "Negócio", "value", "Feastly")));
 
         mvc.perform(get("/admin/settings").cookie(new jakarta.servlet.http.Cookie("foodie_session", "s")))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$[0].key").value("business.name"))
-            .andExpect(jsonPath("$[0].value").value("Foodie"));
+            .andExpect(jsonPath("$[0].value").value("Feastly"));
     }
 
     @Test

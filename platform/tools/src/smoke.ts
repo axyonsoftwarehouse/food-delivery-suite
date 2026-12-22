@@ -62,7 +62,7 @@ const staffEmail = `responsavel-${unique}@demo.local`;
 await request('/admin/restaurant-users', admin, 'POST', { restaurantId: restaurant.id, name: 'Responsável Teste', email: staffEmail, password }, 201);
 const restaurantSession = await login(staffEmail);
 const supportLog = await request<{ entries: { action: string; actorName: string; reason: string }[] }>('/restaurant/support-log', restaurantSession);
-assert.ok(supportLog.entries.some((entry) => entry.action === 'product.update' && entry.actorName === 'Suporte Foodie' && entry.reason === reason));
+assert.ok(supportLog.entries.some((entry) => entry.action === 'product.update' && entry.actorName === 'Suporte Feastly' && entry.reason === reason));
 // Bairro sem loja não aceita endereço (numa base nova; numa base reaproveitada outra loja já pode entregar lá).
 if (!zone.covered) await request('/addresses', customer, 'POST', { postalCode, label: 'Teste', street: 'Rua de demonstração', number: '100', neighborhood: 'Bairro do Fluxo' }, 404);
 // A loja de teste entrega no bairro com a própria taxa e mínimo.

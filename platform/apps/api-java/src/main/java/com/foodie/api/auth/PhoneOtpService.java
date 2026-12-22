@@ -48,7 +48,7 @@ public class PhoneOtpService {
         repository.reserveOtpSend(phoneKey, originKey, SEND_PER_PHONE, SEND_PER_ORIGIN);
         String code = String.format("%06d", RANDOM.nextInt(1_000_000));
         repository.replaceOtp(normalized, Tokens.hash(code), ttlMinutes);
-        sms.send(normalized, "Foodie: seu código de acesso é " + code);
+        sms.send(normalized, "Feastly: seu código de acesso é " + code);
     }
 
     public AuthService.Login verify(String phone, String code, String name) {
