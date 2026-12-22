@@ -103,3 +103,38 @@ groups:
         annotations:
           summary: "VPS no limite de CPU: hora de passar para 4 núcleos"
           description: "CPU da máquina acima de 85% e carga acima de 4 por núcleo há 20 minutos. No teste de carga, foi o ponto em que as leituras passaram de 800 ms. Veja docs/RESULTADO_TESTE_CARGA_2026-11-11.md (decisão de 13/11)."
+
+  - name: host
+    rules:
+      - alert: DiscoBaixo
+        expr: |
+          (node_filesystem_avail_bytes{mountpoint="/",fstype="ext4"}
+            / node_filesystem_size_bytes{mountpoint="/",fstype="ext4"}) * 100 < 20
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Disco da VPS abaixo de 20%"
+          description: "Restam {{ printf \"%.1f\" $value }}% livres na raiz ({{ $labels.instance }})."
+
+  # Easy Prospect: produto separado na mesma VPS. A sonda roda daqui, então NÃO avisa
+  # se a VPS inteira cair; para isso existe o monitor externo do Sentry (org easy-prospect).
+  - name: easyprospect
+    rules:
+      - alert: EasyProspectDown
+        expr: probe_success{job="easyprospect"} == 0
+        for: 3m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Easy Prospect fora do ar"
+          description: "https://www.easyprospect.com.br/api/health sem 200 há 3 minutos (status {{ with query \"probe_http_status_code{job='easyprospect'}\" }}{{ . | first | value }}{{ end }}). 503 = banco (Supabase) inacessível; 0 = contêiner ou Caddy. Veja `docker logs --tail 50 easyprospect-web-1`."
+
+      - alert: EasyProspectCertificadoVencendo
+        expr: (probe_ssl_earliest_cert_expiry{job="easyprospect"} - time()) / 86400 < 14
+        for: 1h
+        labels:
+          severity: warning
+        annotations:
+          summary: "Certificado TLS da Easy Prospect vence em menos de 14 dias"
+          description: "Restam {{ printf \"%.0f\" $value }} dias. O Caddy renova sozinho com 30 dias de folga: se chegou aqui, a renovação está falhando (veja os logs do edge-caddy-1)."

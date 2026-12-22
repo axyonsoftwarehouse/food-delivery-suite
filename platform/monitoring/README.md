@@ -31,6 +31,11 @@ O Alertmanager roda como `nobody` (uid 65534) e lê o arquivo montado como secre
 | `FoodieDatabasePoolSaturated` | pool Hikari > 90% | aviso |
 | `FoodieWebhookRejected` | 2 ou mais notificações de pagamento recusadas (401) em 15 min | crítica |
 | `FoodieCapacityLimit` | CPU da máquina > 85% e carga > 4 por núcleo (médias de 10 min) por mais 10 min: hora de passar para 4 núcleos | aviso |
+| `DiscoBaixo` | menos de 20% livres na raiz da VPS por 10 min (node-exporter) | aviso |
+| `EasyProspectDown` | `https://www.easyprospect.com.br/api/health` ≠ 200 por 3 min (sonda a cada 60 s) | crítica |
+| `EasyProspectCertificadoVencendo` | certificado TLS da Easy Prospect vence em menos de 14 dias | aviso |
+
+A Easy Prospect é outro produto na mesma VPS; a sonda dela entra aqui para aproveitar o Alertmanager e o Telegram. Como roda na própria VPS, não avisa se a máquina inteira cair: isso fica com o monitor externo do Sentry da Easy Prospect.
 
 "Contêiner unhealthy" é coberto pelas sondagens de disponibilidade (`api`, `web`, `db`): se o serviço parar de responder, o alerta dispara mesmo sem o Docker reportar `unhealthy`.
 
