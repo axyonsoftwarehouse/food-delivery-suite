@@ -44,6 +44,12 @@ updates:
     ignore:
       - dependency-name: "org.springframework.boot:spring-boot-starter-parent"
         update-types: ["version-update:semver-major"]
+      # springdoc 3 exige Spring Boot 4 (PR #172): sobe junto com a migração acima.
+      - dependency-name: "org.springdoc:springdoc-openapi-starter-webmvc-ui"
+        update-types: ["version-update:semver-major"]
+      # OpenPDF 4 exige Java 25 (PR #173) e a API usa Java 21: rever ao trocar a versão do Java.
+      - dependency-name: "com.github.librepdf:openpdf"
+        update-types: ["version-update:semver-major"]
 
   # Actions dos workflows
   - package-ecosystem: github-actions
