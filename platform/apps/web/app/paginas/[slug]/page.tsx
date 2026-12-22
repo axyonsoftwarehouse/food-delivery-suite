@@ -33,13 +33,13 @@ function Block({ text }: { text: string }) {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const page = await contentPage((await params).slug);
-  return { title: `${page.title} • Foodie` };
+  return { title: `${page.title} • Feastly` };
 }
 
 export default async function ContentPageView({ params }: Props) {
   const page = await contentPage((await params).slug);
   return <main className="home legal-page">
-    <header className="home-header"><Link href="/" className="home-brand" aria-label="Foodie, início"><span className="home-brand-mark"><Icon name="sparkle" size={18} /></span>foodie<span>.</span></Link><nav><Link className="home-login" href="/entrar">{'Entrar'}</Link></nav></header>
+    <header className="home-header"><Link href="/" className="home-brand" aria-label="Feastly, início"><span className="home-brand-mark"><Icon name="sparkle" size={18} /></span>feastly<span>.</span></Link><nav><Link className="home-login" href="/entrar">{'Entrar'}</Link></nav></header>
     <article className="legal-body">
       <h1>{page.title}</h1>
       {blocks(page.body).map((block, index) => <Block key={index} text={block} />)}

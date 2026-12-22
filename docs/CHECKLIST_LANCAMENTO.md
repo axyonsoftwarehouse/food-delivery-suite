@@ -2,7 +2,9 @@
 
 Documento vivo. Criado em **07/11/2026** a partir de `ESTADO_ATUAL.md`, `REVISAO_UX_CLIENTE.md`,
 `HOMOLOGACAO_ASSINATURA_P0.md` e dos roteiros de pagamento no staging.
-Última atualização: **10/12/2026** — decidido lançar sem login por SMS (C6 feito, C4 para depois do lançamento) e
+Última atualização: **22/12/2026** — marca definida: **Feastly**, no lugar de Vupzy (D9), e a troca no código
+preparada (B14).
+Antes: **10/12/2026** — decidido lançar sem login por SMS (C6 feito, C4 para depois do lançamento) e
 primeira minuta do contrato com as lojas (D6), com o preço da assinatura decidido: R$ 99,00 a cada 30 dias.
 Antes: **09/12/2026** (tarde) — etapa 0 quase fechada (0.2 a 0.5), nome **Vupzy** escolhido
 (D9) e modelo de dinheiro registrado (D11). Antes, no mesmo dia: entrou o **plano de ataque** (seção logo abaixo do resumo) e
@@ -10,7 +12,7 @@ os itens A5, B14, B15, C6, D9, D10 e G4; B11 e B12 atualizados com o retrato de 
 `ESTADO_ATUAL.md`. Antes: **09/11/2026** — conferência de prontidão (staging ao vivo, VPS por SSH só
 leitura, GitHub e Sentry), com os itens B10 a B13, D6 a D8 e a seção G; C3 foi confirmado.
 
-Responde a uma pergunta: **o que falta para abrir a Foodie ao público?** O detalhe de cada item
+Responde a uma pergunta: **o que falta para abrir a Feastly ao público?** O detalhe de cada item
 fica no documento de origem; aqui fica só o item, o dono, o estado e a fonte.
 
 > **Convenção.** Fato não confirmado entra como **`(a confirmar)`**. Ao fechar um item, troque o
@@ -123,7 +125,7 @@ produção, `ESTADO_ATUAL.md` de uma página só e, por último, a volta das fun
 | B11 | **Configuração de produção no repositório.** O único Compose tem o nome fixo `foodie-staging` e padrões de staging (`PAYMENTS_REQUIRE_TEST_ACCOUNTS=true`, `SITE_INDEXABLE=false`, `SENTRY_ENVIRONMENT=staging`). Definir como produção e staging convivem (nome do projeto, volumes, domínio no Caddy compartilhado) e a lista de variáveis que a produção tem de definir | Código + Operação | em andamento (16/11): PR `ops/ambiente-producao` — nome do projeto pelo `.env`, `deploy/.env.production.example`, `conferir-env.sh` (para o deploy se a produção tiver padrão de staging), promoção só do commit do staging, implantação inicial sem demonstração. Em 16/11: PR #150 mesclada e publicada no staging (`f06c15e`), e a árvore da produção criada na VPS (`/home/deploy/foodie-production`, `.env` 600 com segredos gerados lá). Falta: as 9 variáveis que dependem do Werner (`FOODIE_DOMAIN`, `MAIL_FROM`, `SPRING_MAIL_HOST`, `MERCADOPAGO_CLIENT_ID`/`SECRET`/`WEBHOOK_SECRET`, `SUBSCRIPTIONS_ACCOUNT_ACCESS_TOKEN`/`PUBLIC_KEY` e `WEBPUSH_SUBJECT`) e o Sentry da produção | `ESTADO_ATUAL.md` §0.3 |
 | B12 | Reiniciar a VPS numa janela combinada: há reinício pendente (55 dias ligada em 09/11). Disco em 71% | Operação | feito (16/11, ~19:45 UTC): VPS reiniciada, kernel `6.8.0-149` sem reinício pendente, disco em 59%, home do staging e `/ready` com 200 | `ESTADO_ATUAL.md` §0 e §0.3 |
 | B13 | Permissão do `deploy/.env` para `600` (em 09/11 estava `664`) | Operação | pendente `(a confirmar)`: o `.env` da produção nasceu 600 em 16/11, mas o do staging não foi reconferido | `ssh`: `stat` (09/11) |
-| B14 | **Trocar a marca no código** depois do D9: textos, logo, `MAIL_FROM`, metadados, PWA e páginas legais | Código | bloqueado por D9 | plano de ataque 2.1 |
+| B14 | **Trocar a marca no código** depois do D9: textos, logo, `MAIL_FROM`, metadados, PWA e páginas legais | Código | em andamento (22/12): textos, logo, metadados, PWA, e-mails, páginas legais (`V082`) e ID do app da cozinha trocados na branch `feat/marca-feastly`. Falta publicar; `MAIL_FROM` depende do domínio (B1); trocar também o nome do aplicativo no Mercado Pago e nos logins sociais `(a confirmar)` | plano de ataque 2.1 |
 | B15 | **Monitor externo à VPS** para o `/ready` da produção. Hoje Prometheus, Alertmanager e blackbox rodam na mesma VPS: se ela cair, o alerta cai junto | Operação | pendente (09/12) | plano de ataque 2.6 |
 
 ## C. Contas e comunicação com o cliente
@@ -150,7 +152,7 @@ produção, `ESTADO_ATUAL.md` de uma página só e, por último, a volta das fun
 | D6 | **Contrato com as lojas** (termos do lojista): assinatura, e estorno e chargeback por conta da loja (decisões de 05/10 e 14/10) | Werner + advogado + contador | em andamento (10/12): primeira minuta escrita pelo Código num documento privado do Werner, fora do repositório. Cobre as regras que o sistema já aplica (teste de 15 dias, cobrança 3 dias antes, nova tentativa a cada 2 dias, carência de 5 dias, loja `expired` fora da vitrine), o dinheiro dos pedidos direto para a loja (D11), estorno e chargeback da loja, LGPD e sem fidelidade. **Decidido pelo Werner em 10/12:** R$ 99,00 por ciclo de 30 dias corridos, com preço de fundador garantido por 12 meses às lojas do piloto; sem multa nem juros por atraso no piloto; cancelamento sem devolver o proporcional; encerramento após 60 dias com a assinatura expirada; suporte pelo WhatsApp em dias úteis; foro da sede da empresa; encarregado de dados com o e-mail da empresa. **Falta:** quem é a contratada e em que conta cai a assinatura (A1, D8), nota fiscal (contador), ressarcimento por fato da loja, papéis na LGPD, limite de responsabilidade e aceite eletrônico (advogado); CNPJ, endereço e e-mail da empresa e cidade do foro `(a confirmar)`. Ideia para depois do piloto: faixas por volume de pedidos (exige mudança no sistema) | `ESTADO_ATUAL.md` §1 e §5, plano de ataque 1.4 |
 | D7 | Política de privacidade: citar a **transferência internacional** de dados. A hospedagem fica na Finlândia (Hetzner), e Sentry e Cloudflare R2 também recebem dados | Werner | `(a confirmar com o jurídico)` | `V078`, `RUNBOOK_VPS.md` §1 |
 | D8 | Efeito fiscal de a assinatura cair na conta Mercado Pago pessoal do Werner (A1) enquanto os termos dizem "operada pela Axyon Software House": nota fiscal e imposto | Werner | `(a confirmar com o contador)`. Recomendação de 09/12: conta da empresa antes da F1, revendo o A1 | A1, D4, plano de ataque 1.2 |
-| D9 | **Nome da marca.** A busca no INPI de 26/11 achou conflitos do "Foodie" nas classes 35, 42 e 43, com recomendação de trocar o nome. Domínio (B1), e-mail (C1.1) e troca no código (B14) dependem disso | Werner | em andamento: nome escolhido em 09/12, **Vupzy**. Falta conferir o INPI nas classes 35, 42 e 43 e o `.com.br` livre, registrar o domínio e pedir a marca `(a confirmar)` | busca INPI de 26/11, plano de ataque 1.1 |
+| D9 | **Nome da marca.** A busca no INPI de 26/11 achou conflitos do "Foodie" nas classes 35, 42 e 43, com recomendação de trocar o nome. Domínio (B1), e-mail (C1.1) e troca no código (B14) dependem disso | Werner | em andamento: **Feastly** escolhido em 22/12, no lugar de Vupzy (risco alto na classe 35, busca de 11/12). Na mesma busca, Feastly teve risco baixo e `feastly.com.br` estava livre. Falta consultar um agente de marcas, registrar o domínio e pedir a marca `(a confirmar)` | busca INPI de 26/11, plano de ataque 1.1 |
 | D10 | **Loja piloto**: escolher de 1 a 3 lojas reais para a F1 e a abertura, com o contrato (D6) assinado | Werner | pendente (09/12) | plano de ataque 1.5 |
 | D11 | **Modelo de dinheiro**: o dinheiro dos restaurantes **não passa pela plataforma**; a plataforma só cobra a mensalidade das lojas | Werner | feito (09/12). Se o pagamento online pela conta Mercado Pago da própria loja continua como opção é `(a confirmar)` | decisão do dono; reforça a de 09/11 |
 

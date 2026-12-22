@@ -1,4 +1,4 @@
-# AGENTS — Foodie
+# AGENTS — Feastly
 
 Instruções para agentes de IA que trabalham neste repositório.
 

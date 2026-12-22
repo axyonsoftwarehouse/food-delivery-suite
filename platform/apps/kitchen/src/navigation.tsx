@@ -25,7 +25,7 @@ export function RootNavigator() {
     >
       {token ? (
         <>
-          <Stack.Screen name="Board" component={BoardScreen} options={{ title: 'Foodie Cozinha' }} />
+          <Stack.Screen name="Board" component={BoardScreen} options={{ title: 'Feastly Cozinha' }} />
           <Stack.Screen name="Ticket" component={TicketScreen} options={{ title: 'Pedido' }} />
         </>
       ) : (

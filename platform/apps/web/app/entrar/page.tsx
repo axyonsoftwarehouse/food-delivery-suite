@@ -23,7 +23,7 @@ const SMS_LOGIN = process.env.NEXT_PUBLIC_SMS_LOGIN === '1';
 /** Os botões sociais só aparecem com o provedor configurado; o aviso legal cita só o que existe na tela. */
 const LOGIN_METHODS = [process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID && 'Google', process.env.NEXT_PUBLIC_FACEBOOK_APP_ID && 'Facebook', SMS_LOGIN && 'SMS'].filter(Boolean).join(', ').replace(/, ([^,]+)$/, ' ou $1');
 
-const LOADING = <main className="app-loading" role="status"><span className="app-loading-brand"><span className="app-loading-mark"><Icon name="sparkle" /></span>foodie<span>.</span></span><p>{'Carregando...'}</p></main>;
+const LOADING = <main className="app-loading" role="status"><span className="app-loading-brand"><span className="app-loading-mark"><Icon name="sparkle" /></span>feastly<span>.</span></span><p>{'Carregando...'}</p></main>;
 
 export default function Page() {
   return <Suspense fallback={LOADING}><Home /></Suspense>;
@@ -56,7 +56,7 @@ function Home() {
       <span className="auth-blob auth-blob--a" aria-hidden="true" />
       <span className="auth-blob auth-blob--b" aria-hidden="true" />
       <span className="auth-blob auth-blob--c" aria-hidden="true" />
-      <Link href="/" className="auth-brand m-fade" aria-label="Foodie, início"><span className="auth-brand-mark"><Icon name="sparkle" /></span>foodie<span>.</span></Link>
+      <Link href="/" className="auth-brand m-fade" aria-label="Feastly, início"><span className="auth-brand-mark"><Icon name="sparkle" /></span>feastly<span>.</span></Link>
 
       <div className="auth-stage" aria-hidden="true">
         <span className="auth-plate-ring" />
@@ -87,7 +87,7 @@ function Home() {
     </aside>
 
     <section className="auth-panel">
-      <Link href="/" className="auth-back"><Icon name="arrow-left" size={16} />{'Voltar à home Foodie'}</Link>
+      <Link href="/" className="auth-back"><Icon name="arrow-left" size={16} />{'Voltar à home Feastly'}</Link>
       <div className="auth-panel-inner">
         <h1 className="sr-only">{'Uma nova experiência começa aqui.'}</h1>
         <div className="auth-tabs" role="tablist" aria-label="Acesso" data-mode={authMode}>

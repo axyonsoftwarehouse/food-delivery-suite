@@ -1,4 +1,4 @@
-# AGENTS — Foodie Cozinha (app da cozinha)
+# AGENTS — Feastly Cozinha (app da cozinha)
 
 Aplicativo Expo/React Native (TypeScript). Priorize padrões mobile, desempenho e
 compatibilidade de plataforma.

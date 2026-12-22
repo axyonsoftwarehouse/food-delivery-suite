@@ -56,7 +56,7 @@ public class PushDispatcher {
             payload.put("orderId", row.get("order_id"));
             return json.writeValueAsString(payload);
         } catch (Exception error) {
-            return "{\"title\":\"Foodie\"}";
+            return "{\"title\":\"Feastly\"}";
         }
     }
 

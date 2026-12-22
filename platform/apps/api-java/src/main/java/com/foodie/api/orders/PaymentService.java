@@ -166,7 +166,7 @@ public class PaymentService {
         String trimmed = note == null ? null : note.strip();
         // Pagamento online: o dinheiro está no provedor, então o estorno tem de passar por ele ANTES de
         // marcar "estornado" (em 05/10/2026 o pedido #23 ficou `refunded` aqui e pago no Mercado Pago).
-        // Se o provedor recusar, a exceção sobe e nada muda no Foodie.
+        // Se o provedor recusar, a exceção sobe e nada muda no Feastly.
         String providerStatus = null;
         if ("paid".equals(row.get("status")) && "online".equals(row.get("modality")) && row.get("provider") != null && row.get("external_id") != null) {
             if (row.get("payment_account_id") == null) {
@@ -201,7 +201,7 @@ public class PaymentService {
 
     /**
      * Desfaz o que o pedido estornado gerou para o cliente: o razão (cashback) e os pontos de fidelidade.
-     * Usado pelo estorno feito no Foodie e pelo feito no painel do Mercado Pago (webhook).
+     * Usado pelo estorno feito no Feastly e pelo feito no painel do Mercado Pago (webhook).
      */
     @Transactional
     public void reverseOrderValues(long orderId) {

@@ -336,7 +336,7 @@ class PaymentServiceTest {
 
     @Test
     void onlineRefundGoesThroughTheProviderBeforeMarkingRefunded() {
-        // 05/10/2026, pedido #23: o estorno do admin marcou `refunded` no Foodie e a order continuou
+        // 05/10/2026, pedido #23: o estorno do admin marcou `refunded` no Feastly e a order continuou
         // `processed/accredited` no Mercado Pago — o dinheiro não voltava para o cliente.
         storedOnlinePayment();
         when(accounts.credentialsForAccount(9L)).thenReturn(java.util.Optional.of(new com.foodie.api.payments.accounts.MerchantCredentials(9, 3, "t", "pk", "3588446200")));

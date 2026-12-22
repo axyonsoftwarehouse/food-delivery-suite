@@ -1,7 +1,7 @@
-# Plataforma Foodie
+# Plataforma Feastly
 
 Plataforma própria de delivery multirrestaurante. O **lojista** opera a própria loja e é
-dono da venda; a **Foodie** cobra **assinatura**, não comissão. O mesmo site atende
+dono da venda; a **Feastly** cobra **assinatura**, não comissão. O mesmo site atende
 cliente, restaurante, administração e entregador — o papel vem do login.
 
 O código do produto vive aqui: **Java 21 / Spring Boot 3.5** (`apps/api-java`), **Next.js**
@@ -60,13 +60,13 @@ toda variável lida pela API precisa estar declarada no serviço da API dos dois
 ## Dinheiro
 
 - **A venda é da loja.** Frete, gorjeta, cashback, estorno e chargeback são da loja; a
-  Foodie não recebe, não guarda e não devolve dinheiro de pedido.
+  Feastly não recebe, não guarda e não devolve dinheiro de pedido.
 - **Pagamento online** (Pix/cartão) usa a conta Mercado Pago de cada loja, conectada por
   OAuth em Configurações → Recebimento online. Pix e cartão passam pelo checkout
   transparente; o cartão pode pedir 3DS. Sem conta conectada, a loja não oferece pagamento
   online. `PAYMENTS_ALLOW_DIRECT_ONLINE_CHARGES` libera o caminho de homologação.
-- **Assinatura da loja** é a receita da Foodie: trial de 15 dias, cobrança Pix/cartão por
-  ciclo na conta da Foodie, webhook idempotente, carência e expiração. Configuração em
+- **Assinatura da loja** é a receita da Feastly: trial de 15 dias, cobrança Pix/cartão por
+  ciclo na conta da Feastly, webhook idempotente, carência e expiração. Configuração em
   `SUBSCRIPTIONS_*`; sem `SUBSCRIPTIONS_ALLOW_REAL_CHARGES=true` e token, o job não cobra
   (e agora loga o motivo no start e nas rodadas).
 - **Pagamento na entrega** continua disponível e é confirmado pela loja/entregador.

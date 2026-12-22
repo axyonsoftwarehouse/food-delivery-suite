@@ -75,7 +75,7 @@ public final class SettingsCatalog {
     }
 
     public static final List<Descriptor> CATALOG = List.of(
-        new Descriptor(BUSINESS_NAME, "Nome do negócio", "text", "Foodie", "Negócio"),
+        new Descriptor(BUSINESS_NAME, "Nome do negócio", "text", "Feastly", "Negócio"),
         new Descriptor(BUSINESS_SUPPORT_EMAIL, "Email de suporte", "text", "", "Negócio"),
         new Descriptor(BUSINESS_SUPPORT_PHONE, "Telefone de suporte", "text", "", "Negócio"),
         new Descriptor(BUSINESS_ADDRESS, "Endereço", "text", "", "Negócio"),
@@ -128,7 +128,7 @@ public final class SettingsCatalog {
         new Descriptor(STORAGE_DRIVER, "Driver de storage (local/s3)", "text", "local", "Integrações"),
         new Descriptor(STORAGE_PUBLIC_BASE_URL, "URL pública do storage", "text", "", "Integrações"),
         new Descriptor(PAYMENT_PIX_KEY, "Chave Pix estática", "text", "", "Integrações"),
-        new Descriptor(PAYMENT_PIX_MERCHANT, "Nome do recebedor Pix", "text", "FOODIE", "Integrações"),
+        new Descriptor(PAYMENT_PIX_MERCHANT, "Nome do recebedor Pix", "text", "FEASTLY", "Integrações"),
         new Descriptor(PAYMENT_PIX_CITY, "Cidade do recebedor Pix", "text", "SAO PAULO", "Integrações")
     );
 

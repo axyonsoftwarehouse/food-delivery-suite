@@ -1,18 +1,18 @@
 {
   "expo": {
-    "name": "Foodie Cozinha",
-    "slug": "foodie-kitchen",
-    "scheme": "foodie-kitchen",
+    "name": "Feastly Cozinha",
+    "slug": "feastly-kitchen",
+    "scheme": "feastly-kitchen",
     "version": "0.1.0",
     "orientation": "landscape",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.foodie.kitchen"
+      "bundleIdentifier": "com.feastly.kitchen"
     },
     "android": {
-      "package": "com.foodie.kitchen",
+      "package": "com.feastly.kitchen",
       "adaptiveIcon": {
         "backgroundColor": "#0F172A",
         "foregroundImage": "./assets/android-icon-foreground.png",

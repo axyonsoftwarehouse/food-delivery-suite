@@ -57,7 +57,7 @@ export function subscriptionBanner(status: string | null | undefined): Subscript
   };
   if (status === 'expired') return {
     tone: 'danger',
-    text: 'A assinatura expirou: a loja não aparece para os clientes e não recebe pedidos novos. Fale com o suporte Foodie para reativar o plano.',
+    text: 'A assinatura expirou: a loja não aparece para os clientes e não recebe pedidos novos. Fale com o suporte Feastly para reativar o plano.',
     href: '/painel/assinatura',
     action: 'Ver assinatura',
   };

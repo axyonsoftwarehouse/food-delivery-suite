@@ -41,7 +41,7 @@ public class SupportActionService {
         requireRestaurant(restaurantId);
         T result = change.get();
         audit.insertSupport(actor.id(), actor.name(), restaurantId, action, entity, entityId, summary, normalized);
-        notifySafely(restaurantId, "Suporte Foodie: " + summary, normalized, null);
+        notifySafely(restaurantId, "Suporte Feastly: " + summary, normalized, null);
         return result;
     }
 
@@ -56,7 +56,7 @@ public class SupportActionService {
         };
         String summary = "Pedido #" + orderId + " " + label;
         audit.insertSupport(actor.id(), actor.name(), restaurantId, "order." + action, "order", orderId, summary, reason);
-        notifySafely(restaurantId, "Suporte Foodie: " + summary, reason == null ? "" : reason, orderId);
+        notifySafely(restaurantId, "Suporte Feastly: " + summary, reason == null ? "" : reason, orderId);
     }
 
     public static String normalizeReason(String reason) {

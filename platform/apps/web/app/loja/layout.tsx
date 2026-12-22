@@ -51,7 +51,7 @@ function Shell({ children }: { children: React.ReactNode }) {
   return <main className="customer-app">
     <header className="lj-header">
       <div className="lj-header-inner">
-        <Link className="lj-brand" href="/loja" aria-label="Foodie, início"><span className="lj-brand-mark"><Icon name="sparkle" size={16} /></span>foodie</Link>
+        <Link className="lj-brand" href="/loja" aria-label="Feastly, início"><span className="lj-brand-mark"><Icon name="sparkle" size={16} /></span>feastly</Link>
         <AddressPicker />
         <nav className="lj-topnav" aria-label="Seções">
           {nav.map((item) => <Link key={item.href} href={item.href} aria-current={isActive(pathname, item.href) ? 'page' : undefined}>
@@ -106,7 +106,7 @@ function GuestShell({ children }: { children: React.ReactNode }) {
   return <main className="customer-app">
     <header className="lj-header">
       <div className="lj-header-inner">
-        <Link className="lj-brand" href="/" aria-label="Foodie, início"><span className="lj-brand-mark"><Icon name="sparkle" size={16} /></span>foodie</Link>
+        <Link className="lj-brand" href="/" aria-label="Feastly, início"><span className="lj-brand-mark"><Icon name="sparkle" size={16} /></span>feastly</Link>
         <div className="lj-header-actions">
           <Link className="lj-text-button lj-guest-login" href={`/entrar?voltar=${encodeURIComponent(pathname)}`}>{'Entrar'}</Link>
         </div>
@@ -154,7 +154,7 @@ export default function LojaLayout({ children }: { children: React.ReactNode }) 
   }
 
   if (initializing || !user || user.role !== 'customer') {
-    return <main className="app-loading" role="status"><span className="app-loading-brand"><span className="app-loading-mark"><Icon name="sparkle" /></span>foodie<span>.</span></span><p>{'Carregando...'}</p></main>;
+    return <main className="app-loading" role="status"><span className="app-loading-brand"><span className="app-loading-mark"><Icon name="sparkle" /></span>feastly<span>.</span></span><p>{'Carregando...'}</p></main>;
   }
 
   return <CustomerProvider key="customer"><Shell>{children}</Shell></CustomerProvider>;
