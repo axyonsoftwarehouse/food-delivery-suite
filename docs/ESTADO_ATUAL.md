@@ -3,7 +3,10 @@
 > Marca trocada de **Foodie** para **Feastly** em 22/12/2026 (D9 e B14 do `CHECKLIST_LANCAMENTO.md`). Os
 > documentos datados mantêm o nome antigo, e os identificadores técnicos também (lista no `.hermes.md`).
 
-Documento vivo. Última atualização: **16/11/2026, noite** (§0, §0.3 e §5: árvore e segredos da produção
+Documento vivo. Última atualização: **22/12/2026** (§0, §0.4 e §5: marca Feastly e schema `082` no staging,
+Tomcat corrigido, dependências em dia e alertas da VPS recuperados). O que entrou entre 16/11 e 09/12 **não foi
+revisado item a item** aqui: a fonte é o `git log` e o `CHECKLIST_LANCAMENTO.md`.
+Atualização anterior: **16/11/2026, noite** (§0, §0.3 e §5: árvore e segredos da produção
 criados na VPS, reinício da VPS, Alertmanager recuperado e as PRs #153 e #154). Antes, no mesmo dia: ambiente
 de produção preparado na PR #150, `f06c15e` publicado no staging com o Compose novo, schema `081`, e a
 repetição do nível 3 do teste de carga. O que entrou entre 03/11 e 16/11 (PRs #98 a #146) **não foi
@@ -41,18 +44,18 @@ Mantenha curto. Se crescer, corte.
 
 | Item | Valor |
 | --- | --- |
-| `origin/main` | **`67a704b`** — merge da PR #154 (dono do arquivo do Alertmanager), 16/11 23:53 UTC. Depois do `f06c15e` entraram só documentação (#151, #152) e scripts de deploy e monitoramento (#153, #154). A numeração **reiniciou** na migração do repositório (06/10): as PRs a partir de #1 são as do `axyonsoftwarehouse` |
-| Em revisão | **só atualizações do Dependabot**: #141, #147, #148 e #149 (conferido em 16/11 com `gh pr list --state open`) |
-| **Código na VPS** | **`f06c15e`** — o `main` inteiro, publicado pelo **botão do GitHub** em **16/11 16:50 UTC** (run `43911288132`, sucesso). `.deployed` conferido: `sha=f06c15e`, `ambiente=staging`, `schema=081`, `previous=62f3d59` |
-| Schema (`/ready`) | **`081`** na VPS e no `HEAD` do `main` (`{"status":"ready","schemaVersion":"081"}` em 16/11). Última migration: `V081__orders_restaurant_recent_index` |
-| Distância | a VPS está em `f06c15e`; o `origin/main` tem a mais só documentação e as correções do `deploy.sh` e do `render.sh` (#153, #154), que chegam à VPS no próximo deploy. A aplicação é a mesma. Home do staging e `/ready` respondem 200 depois do reinício (16/11) |
-| Ambientes na VPS | **só o staging** (`foodie-staging`) roda. A **árvore da produção existe** (`/home/deploy/foodie-production`, com `.env` e segredos gerados lá), mas **nada subiu**: faltam o domínio, a aplicação de produção do Mercado Pago, as credenciais da assinatura, o e-mail real e o `WEBPUSH_SUBJECT` (§0.3) |
+| `origin/main` | **`2866ae8`** — merge da PR #178 (springdoc 2.10.2 e OpenPDF 3.0.8), 22/12 18:27 UTC. A numeração **reiniciou** na migração do repositório (06/10): as PRs a partir de #1 são as do `axyonsoftwarehouse` |
+| Em revisão | nenhuma outra PR aberta (conferido em 22/12 com `gh pr list --state open`) |
+| **Código na VPS** | **`b89b878`** — merge da PR #160, publicado pelo **botão do GitHub** em **22/12 18:26 UTC** (run `51134648551`, sucesso). `.deployed` conferido: `sha=b89b878`, `ambiente=staging`, `schema=082`, `previous=59737e0` |
+| Schema (`/ready`) | **`082`** na VPS e no `main` (`{"schemaVersion":"082","status":"ready"}` em 22/12). Última migration: `V082__rename_brand_to_feastly` |
+| Distância | só a PR #178, mesclada depois da última publicação: atualiza duas bibliotecas da API (documentação e PDF da fatura) e vai no próximo deploy |
+| Ambientes na VPS | Retrato de 16/11, não reconferido em 22/12 `(a confirmar)`: **só o staging** (`foodie-staging`) roda. A **árvore da produção existe** (`/home/deploy/foodie-production`, com `.env` e segredos gerados lá), mas **nada subiu**: faltam o domínio, a aplicação de produção do Mercado Pago, as credenciais da assinatura, o e-mail real e o `WEBPUSH_SUBJECT` (§0.3) |
 | Registro de deploy | `/home/deploy/foodie-platform/.deployed` (sha, ambiente, sha256, schema, data); a produção terá o seu em `/home/deploy/foodie-production/.deployed` |
-| Testes | CI do `main` verde em **`f06c15e`** (a `Verificação` inclui a parte integrada: implantação inicial, seed, smokes e o login do administrador criado). No PC, em 16/11 (noite): scripts de deploy **98 passam e 1 é pulado** (precisa do Docker), ferramentas **23 de 23**, `pnpm verify` sem a parte integrada verde |
+| Testes | `Verificação` e `Auditoria Java (crítica)` verdes no **`b89b878`**. No PC, em 22/12, sobre a branch da marca com o Tomcat 10.1.63: **988 testes Java** sem falhas (23 pulados por precisarem de banco), os de MariaDB rodados à parte e todos os smokes em banco efêmero. Antes, na mesma branch: 84 testes do site, 23 da cozinha e os das ferramentas e do deploy |
 | Verificação canônica | `VERIFY_INTEGRATION=1 pnpm verify` |
-| Disco da VPS | **59%** (15 GB livres) em 16/11 à noite, com os backups antes do reinício. O timer limpa a cada 2 dias (04:30 UTC) quando o disco passa de 60% |
-| Memória da VPS | 1,9 GB disponíveis e swap zerado depois do reinício (16/11). Contêineres do staging: api 640 MB, db 256 MB, web 256 MB, 1 núcleo cada. Kernel `6.8.0-149`, sem reinício pendente |
-| Árvore de trabalho | branch **`docs/estado-atual-2026-11-16-noite`** (esta atualização). Não versionados: `.claude/`, `platform/.m2-cache/`, `docs/HOMOLOGACAO_ASSINATURA_P0.md` e os dois `docs/PLANO_APPS_MOBILE_*.md` |
+| Disco da VPS | **60%** (15 GB livres) em 22/12, depois de três publicações. O timer limpa a cada 2 dias (04:30 UTC) quando o disco passa de 60% |
+| Memória da VPS | em 22/12: 2,1 GB disponíveis e **1,2 GB de swap em uso**. Contêineres do staging logo depois da publicação: api 300 de 640 MB, web 77 de 256 MB, db 23 de 256 MB. Kernel `6.8.0-151` com **reinício pendente** (B12 do checklist) |
+| Árvore de trabalho | branch **`docs/estado-atual-2026-12-22`** (esta atualização). Não versionados: `.claude/` e `platform/.m2-cache/` |
 
 Como o deploy é confirmado: não há `.git` na VPS (é cópia, não clone), então o
 `.deployed` é a fonte (sha, sha256, schema, data). Quando ele é dúvida, o commit
@@ -70,6 +73,26 @@ aplica com backup, verificação e rollback — ver `RUNBOOK_VPS.md` §4.
 Desde 16/11 há também o botão **Deploy - Foodie (produção)** e `release.ps1 -Ambiente production`; a
 produção só aceita o commit que já está no staging (`RUNBOOK_VPS.md` §13). Enquanto a produção não
 existir, os dois só servem para isso no futuro.
+
+### 0.4 Marca Feastly, dependências e alertas (22/12/2026)
+
+**No staging:** três publicações no dia (`8ca54bc`, `59737e0` e `b89b878`), todas com backup antes.
+- **Marca (PR #176, `V082`):** textos, logo, PWA, e-mails e páginas legais. As seis páginas do banco foram
+  comparadas com uma cópia de antes da migração: mudou só o nome. Faltam conferir os painéis com login, um
+  e-mail real e o app da cozinha num aparelho.
+- **Segurança (PR #176):** Tomcat 10.1.61 → 10.1.63, pela CVE-2026-118028 (GHSA-hjgg-fgrg-v37h), que passou a
+  ser classificada como crítica em 21/12 e reprovava a auditoria em qualquer PR.
+- **Dependências:** #171 (Sentry da API), #175 (npm) e #170 (imagem do Maven) mescladas. #172 (springdoc 3, exige
+  Spring Boot 4) e #173 (OpenPDF 4, exige Java 25) fechadas; a #177 faz o Dependabot
+  ignorar as duas. A #178 (versões menores de ambas) entrou na `main` e ainda não foi publicada.
+- **Assinatura vencida (A6):** as lojas 1, 3 e 4 não aparecem na vitrine e a página delas responde 404.
+
+**Alertas que ficaram desligados de 09/12 a 22/12.** O alerta de disco (`DiscoBaixo`) e os dois da Easy Prospect
+tinham sido criados direto na VPS em 01/12 e só estavam na PR #160, ainda aberta. O deploy de 09/12
+(`cc358ee`, 17:01 UTC) apagou os três, porque o `rsync --delete` remove o que não está no repositório. Voltaram com
+a #160 (`b89b878`): 11 regras carregadas, nenhuma disparada, todos os alvos no ar. A sonda da Easy Prospect não
+tem dados entre 09/12 17:28 e 22/12 18:28 UTC; antes do buraco, registrou falhas em 08/12 e 09/12
+`(causa a confirmar)`. **Regra:** configuração feita na VPS só está segura depois de mesclada na `main`.
 
 ### 0.3 Produção na VPS e staging com limites (16/11/2026)
 
@@ -601,7 +624,13 @@ O que documentos anteriores traziam sem lastro, agora checado na VPS:
 
 ## 5. Próximo passo único
 
-**O que está no ar é o `origin/main` inteiro** (`f4dd4c8`, schema `077`, deploy de 03/11 21:10 UTC pelo
+**Próximo passo único (22/12): registrar o domínio e pedir a marca (D9, B1).** O nome está escolhido e já está no
+staging. O e-mail real (C1), o `MAIL_FROM`, a aplicação de produção do Mercado Pago (B3) e a produção no ar (B6)
+esperam o domínio. A ordem completa está no plano de ataque do `CHECKLIST_LANCAMENTO.md`.
+Rápidos, em paralelo: ligar os alertas de segurança no GitHub (G1, G2), reiniciar a VPS (B12) e terminar de
+conferir a marca (B14) e o bloqueio por assinatura vencida (A6) no staging.
+
+**(Histórico) Deploy de 03/11** (`f4dd4c8`, schema `077`, 21:10 UTC, pelo
 **botão do GitHub**). De 23/10 a 03/11 entraram as correções do **webhook** (ts em segundos e diagnóstico,
 PRs #82 e #83), a **chave do 3DS por ambiente** e o alerta `FoodieWebhookRejected` (PR #84), os ajustes do
 roteiro de telas (PR #85), o card da cozinha (PR #86), a **observação por item/pedido** (PR #87), o **tempo
@@ -610,7 +639,7 @@ a conclusão de retirada/balcão no painel (PR #91), o backfill da assinatura (P
 e a fronteira do super-admin (PR #93), a **importação CSV** (PR #95) e o **Origin/CSRF** (PRs #96 e #97).
 Desde a PR #49 o **deploy exige a `Verificação` verde**.
 
-**Próximo passo único (16/11, noite): fechar a tarefa 9 do plano da produção e preparar a criação dela.**
+**(Histórico) Próximo passo de 16/11, noite: fechar a tarefa 9 do plano da produção e preparar a criação dela.**
 O reinício da VPS (tarefa 10) e a árvore da produção (tarefa 11, passo 1) estão feitos (§0.3).
 1. Ler a conferência de 24 h do staging (17/11 às 14:00). Como a VPS reiniciou às 19:45 UTC, a janela
    começou aí. Se a API reiniciar por memória, subir `API_MEMORY` do staging para `768m`.
