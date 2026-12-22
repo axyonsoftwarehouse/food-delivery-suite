@@ -44,18 +44,18 @@ Mantenha curto. Se crescer, corte.
 
 | Item | Valor |
 | --- | --- |
-| `origin/main` | **`2866ae8`** — merge da PR #178 (springdoc 2.10.2 e OpenPDF 3.0.8), 22/12 18:27 UTC. A numeração **reiniciou** na migração do repositório (06/10): as PRs a partir de #1 são as do `axyonsoftwarehouse` |
+| `origin/main` | **`5143bb2`** — merge da PR #179 (documentação), 22/12 18:44 UTC. Depois dele, só entra esta atualização de documentação. A numeração **reiniciou** na migração do repositório (06/10): as PRs a partir de #1 são as do `axyonsoftwarehouse` |
 | Em revisão | nenhuma outra PR aberta (conferido em 22/12 com `gh pr list --state open`) |
-| **Código na VPS** | **`b89b878`** — merge da PR #160, publicado pelo **botão do GitHub** em **22/12 18:26 UTC** (run `51134648551`, sucesso). `.deployed` conferido: `sha=b89b878`, `ambiente=staging`, `schema=082`, `previous=59737e0` |
+| **Código na VPS** | **`5143bb2`** — publicado pelo **botão do GitHub** em **22/12 18:54 UTC** (run `51140514840`, sucesso). `.deployed` conferido: `sha=5143bb2`, `ambiente=staging`, `schema=082`, `previous=b89b878` |
 | Schema (`/ready`) | **`082`** na VPS e no `main` (`{"schemaVersion":"082","status":"ready"}` em 22/12). Última migration: `V082__rename_brand_to_feastly` |
-| Distância | só a PR #178, mesclada depois da última publicação: atualiza duas bibliotecas da API (documentação e PDF da fatura) e vai no próximo deploy |
-| Ambientes na VPS | Retrato de 16/11, não reconferido em 22/12 `(a confirmar)`: **só o staging** (`foodie-staging`) roda. A **árvore da produção existe** (`/home/deploy/foodie-production`, com `.env` e segredos gerados lá), mas **nada subiu**: faltam o domínio, a aplicação de produção do Mercado Pago, as credenciais da assinatura, o e-mail real e o `WEBPUSH_SUBJECT` (§0.3) |
+| Distância | só documentação (a PR desta atualização), que não precisa de deploy. O código da VPS é o mesmo da `main` |
+| Ambientes na VPS | **só o staging** (`foodie-staging`) roda, reconferido em 22/12: nenhum contêiner nem `.deployed` da produção. As pendências a seguir são de 16/11 e não foram reconferidas `(a confirmar)`. A **árvore da produção existe** (`/home/deploy/foodie-production`, com `.env` e segredos gerados lá), mas **nada subiu**: faltam o domínio, a aplicação de produção do Mercado Pago, as credenciais da assinatura, o e-mail real e o `WEBPUSH_SUBJECT` (§0.3) |
 | Registro de deploy | `/home/deploy/foodie-platform/.deployed` (sha, ambiente, sha256, schema, data); a produção terá o seu em `/home/deploy/foodie-production/.deployed` |
-| Testes | `Verificação` e `Auditoria Java (crítica)` verdes no **`b89b878`**. No PC, em 22/12, sobre a branch da marca com o Tomcat 10.1.63: **988 testes Java** sem falhas (23 pulados por precisarem de banco), os de MariaDB rodados à parte e todos os smokes em banco efêmero. Antes, na mesma branch: 84 testes do site, 23 da cozinha e os das ferramentas e do deploy |
+| Testes | `Verificação` e `Auditoria Java (crítica)` verdes no **`5143bb2`**. No PC, em 22/12, sobre a branch da marca com o Tomcat 10.1.63: **988 testes Java** sem falhas (23 pulados por precisarem de banco), os de MariaDB rodados à parte e todos os smokes em banco efêmero. Antes, na mesma branch: 84 testes do site, 23 da cozinha e os das ferramentas e do deploy |
 | Verificação canônica | `VERIFY_INTEGRATION=1 pnpm verify` |
-| Disco da VPS | **60%** (15 GB livres) em 22/12, depois de três publicações. O timer limpa a cada 2 dias (04:30 UTC) quando o disco passa de 60% |
-| Memória da VPS | em 22/12: 2,1 GB disponíveis e **1,2 GB de swap em uso**. Contêineres do staging logo depois da publicação: api 300 de 640 MB, web 77 de 256 MB, db 23 de 256 MB. Kernel `6.8.0-151` com **reinício pendente** (B12 do checklist) |
-| Árvore de trabalho | branch **`docs/estado-atual-2026-12-22`** (esta atualização). Não versionados: `.claude/` e `platform/.m2-cache/` |
+| Disco da VPS | **60%** (15 GB livres) em 22/12, depois de quatro publicações. O timer limpa a cada 2 dias (04:30 UTC) quando o disco passa de 60% |
+| Memória da VPS | em 22/12: 1,9 GB disponíveis e **1,1 GB de swap em uso**. Contêineres do staging logo depois da publicação: api 305 de 640 MB, web 75 de 256 MB, db 21 de 256 MB. Kernel `6.8.0-151` com **reinício pendente** (B12 do checklist) |
+| Árvore de trabalho | branch **`docs/estado-atual-2026-12-22-deploy`** (esta atualização). Não versionados: `.claude/` e `platform/.m2-cache/` |
 
 Como o deploy é confirmado: não há `.git` na VPS (é cópia, não clone), então o
 `.deployed` é a fonte (sha, sha256, schema, data). Quando ele é dúvida, o commit
@@ -76,7 +76,8 @@ existir, os dois só servem para isso no futuro.
 
 ### 0.4 Marca Feastly, dependências e alertas (22/12/2026)
 
-**No staging:** três publicações no dia (`8ca54bc`, `59737e0` e `b89b878`), todas com backup antes.
+**No staging:** quatro publicações no dia (`8ca54bc`, `59737e0`, `b89b878` e `5143bb2`), todas com
+backup antes.
 - **Marca (PR #176, `V082`):** textos, logo, PWA, e-mails e páginas legais. As seis páginas do banco foram
   comparadas com uma cópia de antes da migração: mudou só o nome. Faltam conferir os painéis com login, um
   e-mail real e o app da cozinha num aparelho.
@@ -84,13 +85,15 @@ existir, os dois só servem para isso no futuro.
   ser classificada como crítica em 21/12 e reprovava a auditoria em qualquer PR.
 - **Dependências:** #171 (Sentry da API), #175 (npm) e #170 (imagem do Maven) mescladas. #172 (springdoc 3, exige
   Spring Boot 4) e #173 (OpenPDF 4, exige Java 25) fechadas; a #177 faz o Dependabot
-  ignorar as duas. A #178 (versões menores de ambas) entrou na `main` e ainda não foi publicada.
+  ignorar as duas. A #178 trouxe as versões menores de ambas (springdoc 2.10.2 e OpenPDF 3.0.8);
+  uma fatura de exemplo gerada no PC com a versão nova saiu correta.
 - **Assinatura vencida (A6):** as lojas 1, 3 e 4 não aparecem na vitrine e a página delas responde 404.
 
 **Alertas que ficaram desligados de 09/12 a 22/12.** O alerta de disco (`DiscoBaixo`) e os dois da Easy Prospect
 tinham sido criados direto na VPS em 01/12 e só estavam na PR #160, ainda aberta. O deploy de 09/12
 (`cc358ee`, 17:01 UTC) apagou os três, porque o `rsync --delete` remove o que não está no repositório. Voltaram com
-a #160 (`b89b878`): 11 regras carregadas, nenhuma disparada, todos os alvos no ar. A sonda da Easy Prospect não
+a #160 (`b89b878`): 12 regras carregadas, nenhuma disparada, todos os alvos no ar, e continuaram depois do deploy
+seguinte. A sonda da Easy Prospect não
 tem dados entre 09/12 17:28 e 22/12 18:28 UTC; antes do buraco, registrou falhas em 08/12 e 09/12
 `(causa a confirmar)`. **Regra:** configuração feita na VPS só está segura depois de mesclada na `main`.
 
