@@ -122,7 +122,9 @@ backup antes, e quatro em 23/12 (`db32ae8`, `4f24798`, `69acf25` e `e8de63b`).
   diário, nos ganhos por dia e no painel de indicadores. Ainda não reproduzido com um pedido real `(a confirmar)`.
 - **Risco aceito (PR #181):** a GHSA-qrf8-rpgm-gx6r (CVE-2026-59414, Spring Boot 3.5.16) passou a crítica em 22/12
   e só tem correção no Spring Boot 4. O dono aceitou como risco documentado: a API não usa o Spring Security.
-  São três críticas aceitas no `ci.yml`, a rever na migração.
+- **Risco aceito (PR #188):** a GHSA-cqhh-73qg-8434 (CVE-2026-59313, `spring-webmvc` 6.2.19) passou a crítica em
+  23/12. A correção aberta só existe no Spring Boot 4; a 6.2.20 exige suporte pago. O dono aceitou: a API não usa
+  rotas funcionais nem SSE. São quatro críticas aceitas no `ci.yml`, a rever na migração.
 
 **Alertas que ficaram desligados de 09/12 a 22/12.** O alerta de disco (`DiscoBaixo`) e os dois da Easy Prospect
 tinham sido criados direto na VPS em 01/12 e só estavam na PR #160, ainda aberta. O deploy de 09/12

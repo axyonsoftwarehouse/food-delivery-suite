@@ -116,7 +116,11 @@ jobs:
           # correção no Spring Boot 4. A API não usa Spring Security. Rever ao migrar para o
           # Spring Boot 4 ou se o Spring Security entrar no projeto.
           #   GHSA-qrf8-rpgm-gx6r: EndpointRequest/PathRequest e barra no fim do caminho
-          CRITICAS_ACEITAS: '["GHSA-j9f9-w8pj-32f8","GHSA-pc63-qcmh-9cmg","GHSA-qrf8-rpgm-gx6r"]'
+          # Aceita em 23/12/2026 (decisão do dono), do spring-webmvc 6.2.19: correção aberta só na
+          # 7.0.9 (Spring Boot 4); a 6.2.20 é só para quem paga suporte. A API não usa rotas
+          # funcionais (RouterFunction) nem SSE. Rever ao migrar ou se a API passar a usar SSE.
+          #   GHSA-cqhh-73qg-8434: corrupção do stream SSE nas rotas funcionais
+          CRITICAS_ACEITAS: '["GHSA-j9f9-w8pj-32f8","GHSA-pc63-qcmh-9cmg","GHSA-qrf8-rpgm-gx6r","GHSA-cqhh-73qg-8434"]'
         run: |
           set -u
           rc=0
