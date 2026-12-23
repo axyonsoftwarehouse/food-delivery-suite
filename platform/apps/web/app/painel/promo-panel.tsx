@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { api, money, useApp } from '../app-context';
 import { uploadFile } from '../files';
 import { type IconName } from '../icons';
+import { badgeClass, subscriptionStatus } from '../subscription-format';
 import { AdminPage } from './admin-kit';
 import { Card, Empty, Tabs } from './kit';
 
@@ -327,7 +328,7 @@ function Subscriptions({ onMessage }: { onMessage: (m: string) => void }) {
         </Row>)}
       </List>
       <List title="Assinaturas" empty="Nenhuma assinatura." icon="repeat" count={assigned.length}>
-        {assigned.map((s) => <Row key={s.id} title={s.restaurant_name} detail={`${s.package_name}${s.ends_at ? ` · até ${new Date(s.ends_at).toLocaleDateString('pt-BR')}` : ''}`} badge={<span className={`pr-badge${s.status === 'active' ? ' is-brand' : ''}`}>{s.status}</span>}>
+        {assigned.map((s) => <Row key={s.id} title={s.restaurant_name} detail={`${s.package_name}${s.ends_at ? ` · até ${new Date(s.ends_at).toLocaleDateString('pt-BR')}` : ''}`} badge={<span className={badgeClass(subscriptionStatus(s.status)?.tone ?? 'neutral')}>{subscriptionStatus(s.status)?.label}</span>}>
           {['expired', 'suspended'].includes(s.status) && <button type="button" className="pr-btn pr-btn--sm" onClick={() => void act(`/admin/restaurant-subscriptions/${s.id}`, 'PATCH', { status: 'active' }, 'Assinatura reativada; a cobrança sai na próxima verificação.', reloadAssigned, onMessage)}>Reativar</button>}
         </Row>)}
       </List>

@@ -3,8 +3,11 @@ package com.foodie.api.catalog;
 import java.util.List;
 import java.util.Map;
 import com.foodie.api.ApiException;
+import com.foodie.api.auth.AuthService;
+import com.foodie.api.auth.User;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.constraints.Positive;
+import org.springframework.web.bind.annotation.CookieValue;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -14,18 +17,21 @@ import org.springframework.web.bind.annotation.RestController;
 public class CatalogController {
     private final CatalogRepository catalog;
     private final PostalCoverageService postalCoverage;
+    private final AuthService auth;
 
-    public CatalogController(CatalogRepository catalog, PostalCoverageService postalCoverage) {
+    public CatalogController(CatalogRepository catalog, PostalCoverageService postalCoverage, AuthService auth) {
         this.catalog = catalog;
         this.postalCoverage = postalCoverage;
+        this.auth = auth;
     }
 
     @GetMapping("/catalog")
-    public Map<String, Object> catalog() {
+    public Map<String, Object> catalog(@CookieValue(value = "foodie_session", required = false) String token) {
+        User viewer = auth.currentUser(token).orElse(null);
         return Map.of(
-            "restaurants", catalog.restaurants(),
-            "categories", catalog.categories(),
-            "products", catalog.products(),
+            "restaurants", catalog.restaurants(viewer),
+            "categories", catalog.categories(viewer),
+            "products", catalog.products(viewer),
             "coverage", catalog.coverage()
         );
     }
@@ -33,8 +39,8 @@ public class CatalogController {
     @GetMapping("/catalog/meta")
     public Map<String, Object> metadata() {
         return Map.of(
-            "restaurants", catalog.restaurants(),
-            "categories", catalog.categories(),
+            "restaurants", catalog.restaurants(null),
+            "categories", catalog.categories(null),
             "products", List.of(),
             "coverage", catalog.coverage()
         );

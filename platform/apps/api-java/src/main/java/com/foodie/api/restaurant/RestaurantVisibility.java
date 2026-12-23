@@ -1,5 +1,7 @@
 package com.foodie.api.restaurant;
 
+import com.foodie.api.auth.User;
+
 /**
  * Regra de qual loja o cliente vê e onde ele pode pedir (checklist A6, 09/12/2026): ativa pelo admin e
  * sem a assinatura mais recente {@code expired}. Em atraso ({@code suspended}) a loja ainda vende; o
@@ -14,4 +16,17 @@ public final class RestaurantVisibility {
         + " AND rs_block.id = (SELECT MAX(rs_last.id) FROM restaurant_subscriptions rs_last WHERE rs_last.restaurant_id = r.id)))";
 
     private RestaurantVisibility() {}
+
+    /**
+     * Filtro SQL (alias {@code r}) das lojas que o painel lista para quem está logado. Com a assinatura
+     * expirada, a loja continua se vendo e o administrador continua podendo configurá-la; para os demais
+     * vale {@link #SELLING}. Só serve para leitura: pedido novo é sempre barrado por {@link #SELLING}.
+     */
+    public static String visibleTo(User viewer) {
+        if (viewer == null) return SELLING;
+        if ("admin".equals(viewer.role())) return "r.active = TRUE";
+        boolean staff = "restaurant".equals(viewer.role()) || "kitchen".equals(viewer.role());
+        if (!staff || viewer.restaurantId() == null) return SELLING;
+        return "(" + SELLING + " OR (r.active = TRUE AND r.id = " + viewer.restaurantId().longValue() + "))";
+    }
 }

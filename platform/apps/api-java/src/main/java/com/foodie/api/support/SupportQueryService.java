@@ -16,6 +16,9 @@ public class SupportQueryService {
     private static final String CANCELED = "('cancelled','rejected','expired','failed')";
     private static final String OWNER_EMAIL =
         "(SELECT u.email FROM users u WHERE u.restaurant_id = r.id AND u.role = 'restaurant' ORDER BY u.id LIMIT 1)";
+    /** Vale a assinatura mais recente, o mesmo critério de {@code RestaurantVisibility}. */
+    private static final String SUBSCRIPTION_STATUS =
+        "(SELECT rs.status FROM restaurant_subscriptions rs WHERE rs.restaurant_id = r.id ORDER BY rs.id DESC LIMIT 1)";
 
     private final JdbcTemplate jdbc;
     private final RestaurantHoursService hours;
@@ -29,7 +32,7 @@ public class SupportQueryService {
         String term = q == null || q.isBlank() ? null : q.strip();
         String like = term == null ? null : likePattern(term);
         List<Map<String, Object>> rows = jdbc.queryForList(
-            "SELECT r.id, r.name, r.approval, r.active, r.timezone, " + OWNER_EMAIL + " AS owner_email, "
+            "SELECT r.id, r.name, r.approval, r.active, r.timezone, " + OWNER_EMAIL + " AS owner_email, " + SUBSCRIPTION_STATUS + " AS subscription_status, "
                 + "(SELECT COUNT(*) FROM orders o WHERE o.restaurant_id = r.id AND o.status IN " + ACTIVE + ") AS active_orders "
                 + "FROM restaurants r "
                 + "WHERE (? IS NULL OR r.name LIKE ? ESCAPE '!' OR CAST(r.id AS CHAR) = ? "
@@ -46,6 +49,7 @@ public class SupportQueryService {
             item.put("approval", row.get("approval"));
             item.put("active", Boolean.TRUE.equals(row.get("active")));
             item.put("ownerEmail", row.get("owner_email"));
+            item.put("subscriptionStatus", row.get("subscription_status"));
             item.put("activeOrders", ((Number) row.get("active_orders")).longValue());
             item.put("open", hours.isOpen(id, (String) row.get("timezone")));
             item.put("pause", pause);
@@ -58,7 +62,7 @@ public class SupportQueryService {
     public Map<String, Object> profile(long id) {
         List<Map<String, Object>> rows = jdbc.queryForList(
             "SELECT r.id, r.name, r.slug, r.approval, r.active, r.timezone, " + OWNER_EMAIL + " AS owner_email, "
-                + "(SELECT rs.status FROM restaurant_subscriptions rs WHERE rs.restaurant_id = r.id ORDER BY rs.id DESC LIMIT 1) AS subscription_status, "
+                + SUBSCRIPTION_STATUS + " AS subscription_status, "
                 + "(SELECT COUNT(*) FROM orders o WHERE o.restaurant_id = r.id AND o.status IN " + ACTIVE + ") AS active_orders, "
                 + "(SELECT COUNT(*) FROM orders o WHERE o.restaurant_id = r.id AND o.status = 'placed' AND o.created_at < (NOW() - INTERVAL 10 MINUTE)) AS late_orders, "
                 + "(SELECT COUNT(*) FROM orders o WHERE o.restaurant_id = r.id AND o.status IN " + CANCELED + " AND o.created_at >= (NOW() - INTERVAL 7 DAY)) AS canceled_7d "

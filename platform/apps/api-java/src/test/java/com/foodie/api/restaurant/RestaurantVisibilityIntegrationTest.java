@@ -2,10 +2,15 @@ package com.foodie.api.restaurant;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import com.foodie.api.auth.User;
+import com.foodie.api.catalog.CatalogRepository;
+import com.foodie.api.hours.RestaurantHoursService;
+import com.foodie.api.support.SupportQueryService;
 import java.sql.PreparedStatement;
 import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
 import org.junit.jupiter.api.AfterEach;
@@ -38,7 +43,11 @@ class RestaurantVisibilityIntegrationTest {
     @AfterEach
     void cleanUp() {
         if (jdbc == null) return;
-        for (long id : restaurants) jdbc.update("DELETE FROM restaurants WHERE id = ?", id);
+        for (long id : restaurants) {
+            jdbc.update("DELETE FROM products WHERE restaurant_id = ?", id);
+            jdbc.update("DELETE FROM categories WHERE restaurant_id = ?", id);
+            jdbc.update("DELETE FROM restaurants WHERE id = ?", id);
+        }
         jdbc.update("DELETE FROM subscription_packages WHERE id = ?", packageId);
     }
 
@@ -73,6 +82,66 @@ class RestaurantVisibilityIntegrationTest {
         long store = store("active");
         jdbc.update("UPDATE restaurants SET active = FALSE WHERE id = ?", store);
         assertEquals(List.of(), selling(store));
+    }
+
+    @Test
+    void aPropriaLojaExpiradaSeVeNoPainelMarcadaComoForaDaVenda() {
+        long own = store("expired");
+        long other = store("expired");
+        User owner = new User(1, "Dona", "dona@loja.test", "restaurant", own);
+        assertEquals(Map.of(own, false), panel(owner, own, other));
+    }
+
+    @Test
+    void oAdminVeAsLojasExpiradasMarcadasEAsAtivas() {
+        long expired = store("expired");
+        long active = store("active");
+        User admin = new User(1, "Admin", "admin@loja.test", "admin", null);
+        assertEquals(Map.of(expired, false, active, true), panel(admin, expired, active));
+    }
+
+    @Test
+    void oClienteContinuaSemVerALojaExpirada() {
+        long expired = store("expired");
+        User customer = new User(1, "Cliente", "cliente@loja.test", "customer", null);
+        assertEquals(Map.of(), panel(null, expired));
+        assertEquals(Map.of(), panel(customer, expired));
+    }
+
+    @Test
+    void osProdutosDaLojaExpiradaAparecemSoParaEla() {
+        long own = store("expired");
+        long category = insert("INSERT INTO categories (restaurant_id, name) VALUES (?, 'Pratos')", own);
+        long product = insert("INSERT INTO products (restaurant_id, category_id, name, description, price_cents) VALUES (?, ?, 'Prato A6', '', 1000)", own, category);
+        var catalog = new CatalogRepository(jdbc, new RestaurantHoursService(jdbc));
+        User owner = new User(1, "Dona", "dona@loja.test", "restaurant", own);
+        assertEquals(List.of(product), idsOf(catalog.products(owner), own));
+        assertEquals(List.of(category), idsOf(catalog.categories(owner), own));
+        assertEquals(List.of(), idsOf(catalog.products(null), own));
+        assertEquals(List.of(), idsOf(catalog.categories(null), own));
+    }
+
+    @Test
+    void aBuscaDoSuporteInformaAAssinaturaExpirada() {
+        long expired = store("active", "expired");
+        var rows = new SupportQueryService(jdbc, new RestaurantHoursService(jdbc)).search(String.valueOf(expired), 5);
+        assertEquals("expired", rows.getFirst().get("subscriptionStatus"));
+    }
+
+    /** O que `/catalog` responde a quem está no painel: id da loja → está vendendo. */
+    private Map<Long, Boolean> panel(User viewer, long... ids) {
+        var wanted = java.util.Arrays.stream(ids).boxed().toList();
+        Map<Long, Boolean> result = new java.util.HashMap<>();
+        for (Map<String, Object> row : new CatalogRepository(jdbc, new RestaurantHoursService(jdbc)).restaurants(viewer)) {
+            long id = ((Number) row.get("id")).longValue();
+            if (wanted.contains(id)) result.put(id, (Boolean) row.get("selling"));
+        }
+        return result;
+    }
+
+    private static List<Long> idsOf(List<Map<String, Object>> rows, long restaurantId) {
+        return rows.stream().filter(row -> ((Number) row.get("restaurant_id")).longValue() == restaurantId)
+            .map(row -> ((Number) row.get("id")).longValue()).toList();
     }
 
     private List<Long> selling(long... ids) {

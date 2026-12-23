@@ -42,6 +42,32 @@ export function subscriptionStatus(status: string | null | undefined) {
   return status ? SUBSCRIPTION_STATUS[status] ?? { label: status, tone: 'neutral' as BadgeTone } : null;
 }
 
+/** A loja que o painel mostra, mas que não vende (assinatura expirada): `selling` vem de `/catalog`. */
+export function isStoreBlocked(stores: { id: number; selling?: boolean }[], storeId: number | null | undefined) {
+  return stores.some((store) => store.id === storeId && store.selling === false);
+}
+
+/** Selo da loja nas telas do administrador. Com a assinatura expirada ela não vende, seja qual for o horário. */
+export function storeStatus(store: { subscriptionStatus: string | null; open: boolean; paused?: boolean }): { label: string; tone: BadgeTone } {
+  if (store.subscriptionStatus === 'expired') return { label: 'Bloqueada', tone: 'danger' };
+  if (store.paused) return { label: 'Pausada', tone: 'warning' };
+  return store.open ? { label: 'Aberta', tone: 'brand' } : { label: 'Fechada', tone: 'neutral' };
+}
+
+/** Situações em que a cobrança automática continua rodando na API (`SubscriptionRenewalRunner`). */
+export const CHARGEABLE = ['trial', 'active', 'suspended'];
+
+export function nextChargeDay(status: string, nextChargeAt: string | null | undefined) {
+  return CHARGEABLE.includes(status) ? day(nextChargeAt) : '—';
+}
+
+/** Rodapé do cartão do plano quando não há cobrança em aberto. */
+export function idleChargeText(status: string) {
+  return CHARGEABLE.includes(status)
+    ? 'Nenhuma cobrança em aberto. A próxima é gerada automaticamente antes do vencimento.'
+    : 'Nenhuma cobrança em aberto e nenhuma nova será gerada. Para voltar a vender, fale com o suporte Feastly.';
+}
+
 export type SubscriptionBanner = { tone: 'warning' | 'danger'; text: string; href: string; action: string };
 
 /**
