@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { api, labels, money, useApp } from '../app-context';
+import { dayLabel, localToday } from '../date-only';
 import { Icon } from '../icons';
 import { Card, Drawer, Empty, Stat, Tabs } from './kit';
 
@@ -29,10 +30,6 @@ function isoDaysAgo(days: number) {
   const date = new Date();
   date.setDate(date.getDate() - days);
   return date.toISOString().slice(0, 10);
-}
-
-function dateLabel(value: string) {
-  return new Date(value).toLocaleDateString('pt-BR');
 }
 
 /** Período como a API devolve (2026-10-03, 2026-W41, 2026-10) em texto de gente. */
@@ -160,7 +157,7 @@ function ReportsTab({ query, onMessage }: { query: string; onMessage: (m: string
       {daily?.length ? <div className="pr-table pf-table" style={{ '--cols': 'minmax(0, 1fr) 120px 180px' } as React.CSSProperties}>
         <div className="pr-table-head"><span>Dia</span><span className="pr-num">Pedidos</span><span className="pr-num">Faturamento</span></div>
         {daily.map((row) => <div className="pr-table-row" key={row.day}>
-          <strong>{dateLabel(row.day)}</strong>
+          <strong>{dayLabel(row.day)}</strong>
           <span className="pr-num pr-muted">{row.orders}<span className="pf-unit"> pedidos</span></span>
           <strong className="pr-num">{money(row.revenue_cents)}</strong>
         </div>)}
@@ -174,7 +171,7 @@ function ExpensesTab({ query, onMessage, open, onOpenChange }: { query: string; 
   const [category, setCategory] = useState('');
   const [description, setDescription] = useState('');
   const [amount, setAmount] = useState('');
-  const [incurredAt, setIncurredAt] = useState(new Date().toISOString().slice(0, 10));
+  const [incurredAt, setIncurredAt] = useState(localToday());
 
   const load = useCallback(async () => {
     try { setData(await api<{ items: Expense[]; totalCents: number }>(`/restaurant/finance/expenses?${query}`)); }
@@ -202,7 +199,7 @@ function ExpensesTab({ query, onMessage, open, onOpenChange }: { query: string; 
     <section className="pr-card pr-card--flush fpp">
       <div className="pr-card-head"><h2>Despesas</h2><span className="pf-head-total">Total <strong>{money(data?.totalCents ?? 0)}</strong></span></div>
       {data?.items.length ? <ul className="pr-list">{data.items.map((item) => <li className="pr-row pf-expense" key={item.id}>
-        <div className="pr-row-main"><strong>{item.category}</strong><span>{[item.description, dateLabel(item.incurred_at)].filter(Boolean).join(' · ')}</span></div>
+        <div className="pr-row-main"><strong>{item.category}</strong><span>{[item.description, dayLabel(item.incurred_at)].filter(Boolean).join(' · ')}</span></div>
         <span className="pr-row-value pr-num">{money(item.amount_cents)}</span>
         <button type="button" className="pr-icon-button pf-remove" aria-label={`Excluir despesa ${item.category}`} title="Excluir" onClick={() => void remove(item)}><Icon name="trash" size={17} /></button>
       </li>)}</ul> : <Empty icon="wallet">Sem despesas no período.</Empty>}

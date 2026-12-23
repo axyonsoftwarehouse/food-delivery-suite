@@ -74,6 +74,18 @@ class FinanceControllerTest {
             .andExpect(status().isForbidden());
     }
 
+    /** A coluna é DATE: o site conta com o dia puro, sem hora nem fuso (app/date-only.ts). */
+    @Test
+    void sendsTheExpenseDayWithoutTime() throws Exception {
+        when(auth.requireUser("s", "admin")).thenReturn(new User(1, "Admin", "admin@demo.local", "admin", null));
+        doNothing().when(permissions).require(any(), eq(AdminPermissions.FINANCE_VIEW));
+        when(expenses.list(any(), any())).thenReturn(List.of(Map.of("id", 1, "incurred_at", java.sql.Date.valueOf("2026-12-23"))));
+
+        mvc.perform(get("/admin/finance/expenses").cookie(new jakarta.servlet.http.Cookie("foodie_session", "s")))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.items[0].incurred_at").value("2026-12-23"));
+    }
+
     @Test
     void doesNotExposeTheIndividualStoreLedgerToAdmin() throws Exception {
         when(auth.requireUser("s", "admin")).thenReturn(new User(1, "Admin", "admin@demo.local", "admin", null));

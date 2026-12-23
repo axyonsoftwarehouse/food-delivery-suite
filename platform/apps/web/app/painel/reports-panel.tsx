@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { api, labels, money, useApp } from '../app-context';
+import { dayLabel } from '../date-only';
 import { Icon } from '../icons';
 import { AdminPage, DateRange } from './admin-kit';
 import { Card, Empty, Stat, Tabs } from './kit';
@@ -103,7 +104,7 @@ function ZoneReport({ query, onMessage }: { query: string; onMessage: (m: string
 
 function DailyReport({ query, onMessage }: { query: string; onMessage: (m: string) => void }) {
   const rows = useReport<DayRow[]>('/admin/reports/daily', query, onMessage);
-  return <ReportList rows={rows && rows.map((row) => ({ key: row.day, name: new Date(row.day).toLocaleDateString('pt-BR'), note: `${row.orders} pedidos`, value: money(row.revenue_cents) }))} />;
+  return <ReportList rows={rows && rows.map((row) => ({ key: row.day, name: dayLabel(row.day), note: `${row.orders} pedidos`, value: money(row.revenue_cents) }))} />;
 }
 
 /** Clientes em números, sem nomes (LGPD): quem comprou é informação da loja, não da plataforma. */
