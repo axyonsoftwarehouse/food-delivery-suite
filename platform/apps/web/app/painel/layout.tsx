@@ -9,13 +9,14 @@ import NotificationsBell from '../NotificationsBell';
 import ThemeToggle from '../ThemeToggle';
 import { Icon, type IconName } from '../icons';
 import { SETTINGS_GROUP_SECTIONS } from './configuracoes/sections';
+import { canOpenAdminPage } from './admin-access';
 import { canOpenStorePage } from './store-access';
 
 const ROLE_LABELS: Record<string, string> = { admin: 'Administração', restaurant: 'Restaurante', kitchen: 'Cozinha', courier: 'Entregas', customer: 'Cliente' };
 
 
 type SubItem = { href: string; label: string; permission?: string };
-type Item = { href: string; label: string; icon: IconName; module?: string; permission?: string; children?: SubItem[] };
+type Item = { href: string; label: string; icon: IconName; module?: string; children?: SubItem[] };
 
 const CONFIG_CHILDREN: Record<'admin' | 'restaurant', SubItem[]> = {
   admin: [
@@ -30,15 +31,16 @@ const CONFIG_CHILDREN: Record<'admin' | 'restaurant', SubItem[]> = {
   ],
 };
 
+// A permissão de cada item fica em admin-access.ts e store-access.ts, as mesmas regras que as páginas usam.
 const menuFor: Record<string, Item[]> = {
   admin: [
     { href: '/painel', label: 'Visão geral', icon: 'home' },
-    { href: '/painel/observabilidade', label: 'Observabilidade', icon: 'activity', permission: 'dashboard.view' },
+    { href: '/painel/observabilidade', label: 'Observabilidade', icon: 'activity' },
     { href: '/painel/zonas', label: 'Zonas e cobertura', icon: 'map-pin' },
     { href: '/painel/relatorios', label: 'Relatórios', icon: 'chart' },
     { href: '/painel/clientes', label: 'Clientes', icon: 'users' },
     { href: '/painel/lojas', label: 'Lojas', icon: 'store' },
-    { href: '/painel/suporte', label: 'Suporte', icon: 'help', permission: 'support.view' },
+    { href: '/painel/suporte', label: 'Suporte', icon: 'help' },
     { href: '/painel/promocoes', label: 'Promoções', icon: 'megaphone' },
     { href: '/painel/conteudo', label: 'Conteúdo', icon: 'file' },
     { href: '/painel/financeiro', label: 'Financeiro', icon: 'wallet' },
@@ -46,7 +48,6 @@ const menuFor: Record<string, Item[]> = {
     { href: '/painel/equipe', label: 'Equipe e acessos', icon: 'shield' },
     { href: '/painel/configuracoes', label: 'Configurações', icon: 'settings', children: CONFIG_CHILDREN.admin },
   ],
-  // A permissão de cada item da loja fica em store-access.ts, a mesma que a página usa.
   restaurant: [
     { href: '/painel', label: 'Visão geral', icon: 'home' },
     { href: '/painel/pedidos', label: 'Pedidos', icon: 'receipt' },
@@ -115,7 +116,7 @@ export default function PainelLayout({ children }: { children: React.ReactNode }
 
   const menu = (menuFor[user.role] ?? [])
     .filter((item) => !item.module || user.role !== 'restaurant' || modules.includes(item.module))
-    .filter((item) => user.role === 'restaurant' ? canOpenStorePage(item.href, permissions) : !item.permission || permissions.includes(item.permission))
+    .filter((item) => user.role === 'restaurant' ? canOpenStorePage(item.href, permissions) : canOpenAdminPage(item.href, permissions))
     .map((item) => item.children ? { ...item, children: item.children.filter((child) => !child.permission || permissions.includes(child.permission)) } : item);
 
   const timeLocale = 'pt-BR';

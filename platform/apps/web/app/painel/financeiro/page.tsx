@@ -1,5 +1,6 @@
 'use client';
 
+import AdminGate from '../admin-gate';
 import FinancePanel from '../finance-panel';
 import RestaurantFinancePanel from '../restaurant-finance-panel';
 import { Empty } from '../kit';
@@ -9,7 +10,7 @@ import { useApp } from '../../app-context';
 export default function FinanceiroPage() {
   const { user, permissions, modules } = useApp();
   if (!user) return null;
-  if (user.role === 'admin') return <FinancePanel />;
+  if (user.role === 'admin') return <AdminGate href="/painel/financeiro"><FinancePanel /></AdminGate>;
   if (user.role === 'restaurant' && !canOpenStorePage('/painel/financeiro', permissions)) {
     return <section className="pr-card"><Empty icon="lock">Você não tem permissão para ver o financeiro.</Empty></section>;
   }

@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import { api, useApp } from '../../app-context';
 import { Icon } from '../../icons';
 import { badgeClass, storeStatus } from '../../subscription-format';
+import AdminGate from '../admin-gate';
 import { AdminPage } from '../admin-kit';
 import { Empty } from '../kit';
 
@@ -14,22 +15,21 @@ const APPROVAL_LABELS: Record<string, string> = { approved: 'Aprovada', pending:
 type Row = { id: number; name: string; approval: string; active: boolean; ownerEmail: string | null; subscriptionStatus: string | null; activeOrders: number; open: boolean; pause: { until: string; reason: string } | null; alert: string | null };
 
 export default function SuportePage() {
-  const { user, permissions, setMessage } = useApp();
+  return <AdminGate href="/painel/suporte"><StoreSearch /></AdminGate>;
+}
+
+function StoreSearch() {
+  const { setMessage } = useApp();
   const approvalNotice = (approval: string) => approval === 'approved' ? null : APPROVAL_LABELS[approval] ?? approval;
   const [q, setQ] = useState('');
   const [rows, setRows] = useState<Row[]>([]);
 
   useEffect(() => {
-    if (!user || user.role !== 'admin') return;
     const timer = setTimeout(() => {
       api<Row[]>(`/admin/support/restaurants?q=${encodeURIComponent(q)}`).then(setRows).catch((error) => setMessage(error.message));
     }, 250);
     return () => clearTimeout(timer);
-  }, [q, setMessage, user]);
-
-  if (!user || user.role !== 'admin' || !permissions.includes('support.view')) {
-    return <section className="panel"><div className="empty-state">{'Disponível para a administração com acesso ao suporte.'}</div></section>;
-  }
+  }, [q, setMessage]);
 
   return <AdminPage>
     <div className="pr-toolbar">

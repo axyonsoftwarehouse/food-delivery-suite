@@ -22,7 +22,10 @@ export default function OverviewPanel() {
   }, [orders]);
   const current = useMemo(() => orders.filter((order) => ACTIVE.includes(order.status)), [orders]);
 
-  if (user?.role === 'admin') return <AdminDashboard />;
+  if (user?.role === 'admin') {
+    if (permissions.includes('dashboard.view')) return <AdminDashboard />;
+    return <section className="pr-card"><Empty icon="lock">Você não tem permissão para ver os indicadores. Use o menu para abrir as suas telas.</Empty></section>;
+  }
   // Sem "Ver pedidos" a lista vem vazia: zero aqui seria lido como "nenhum pedido".
   if (!canOpenStorePage('/painel/pedidos', permissions)) {
     return <div className="vp-overview">

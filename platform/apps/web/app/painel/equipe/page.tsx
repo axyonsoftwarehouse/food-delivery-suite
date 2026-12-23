@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import AdminGate from '../admin-gate';
 import AdminTeamPanel from '../admin-team-panel';
 import AdminAccessPanel from '../admin-access-panel';
 import RestaurantTeamPanel from '../restaurant-team-panel';
@@ -14,7 +15,12 @@ export default function EquipePage() {
   const { user, permissions } = useApp();
   const [tab, setTab] = useState<Tab | null>(null);
   if (!user) return null;
-  if (user.role === 'admin') return <><AdminTeamPanel />{permissions.includes('admin.manage') && <AdminAccessPanel />}</>;
+  if (user.role === 'admin') {
+    return <AdminGate href="/painel/equipe">
+      {permissions.includes('restaurants.manage') && <AdminTeamPanel />}
+      {permissions.includes('admin.manage') && <AdminAccessPanel />}
+    </AdminGate>;
+  }
   const staff = permissions.includes('staff.manage');
   const couriers = permissions.includes('couriers.manage');
   if (!staff && !couriers) {

@@ -20,7 +20,7 @@ function today() {
   return new Date().toISOString().slice(0, 10);
 }
 
-export default function PaymentsPanel({ onMessage }: { onMessage: (message: string) => void }) {
+export default function PaymentsPanel({ onMessage, canManageMethods }: { onMessage: (message: string) => void; canManageMethods: boolean }) {
   const [from, setFrom] = useState(today());
   const [to, setTo] = useState(today());
   const [data, setData] = useState<Reconciliation | null>(null);
@@ -51,7 +51,7 @@ export default function PaymentsPanel({ onMessage }: { onMessage: (message: stri
   }, []);
 
   useEffect(() => { void load(); }, [load]);
-  useEffect(() => { void loadMethods(); }, [loadMethods]);
+  useEffect(() => { if (canManageMethods) void loadMethods(); }, [canManageMethods, loadMethods]);
 
   async function createMethod(event: React.FormEvent) {
     event.preventDefault();
@@ -105,7 +105,7 @@ export default function PaymentsPanel({ onMessage }: { onMessage: (message: stri
       </section>
     </div>
 
-    <div className="ad-forms">
+    {canManageMethods && <div className="ad-forms">
       <form className="pr-card pr-form" onSubmit={createMethod}>
         <div className="pr-card-head"><h2>Métodos manuais</h2></div>
         <p className="ad-help">Métodos offline (ex.: transferência) que o cliente paga e envia comprovante; o restaurante/admin confirma.</p>
@@ -126,6 +126,6 @@ export default function PaymentsPanel({ onMessage }: { onMessage: (message: stri
           <Switch on={method.active} label={method.active ? 'Desativar' : 'Ativar'} onChange={() => void toggleMethod(method)} />
         </li>)}</ul> : <Empty icon="card">Nenhum método cadastrado.</Empty>}
       </section>
-    </div>
+    </div>}
   </>;
 }

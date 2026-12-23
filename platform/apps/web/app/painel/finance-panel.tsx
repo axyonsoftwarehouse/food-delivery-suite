@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { api, money, useApp } from '../app-context';
 import PaymentsPanel from '../PaymentsPanel';
 import { Icon } from '../icons';
+import { ADMIN_FINANCE_TABS, openTabs } from './admin-access';
 import { AdminPage, DateRange } from './admin-kit';
 import { Empty, Stat, Tabs } from './kit';
 
@@ -24,21 +25,22 @@ type EarnBucket = { period: string; saleCents: number; commissionCents: number; 
 type Earn = { totals: Record<string, number>; buckets: EarnBucket[] };
 
 export default function FinancePanel() {
-  const { setMessage } = useApp();
-  const [tab, setTab] = useState('payments');
-  const tabs = [{ id: 'payments', label: 'Pagamentos' }, { id: 'earnings', label: 'Histórico' }, { id: 'expenses', label: 'Despesas' }, { id: 'ledger', label: 'Extrato' }];
+  const { setMessage, permissions } = useApp();
+  const tabs = openTabs(ADMIN_FINANCE_TABS, permissions);
+  const [chosen, setTab] = useState('');
+  const tab = tabs.some((item) => item.id === chosen) ? chosen : tabs[0]?.id ?? '';
 
   return <AdminPage>
     <Tabs label="Seções do financeiro" tabs={tabs} value={tab} onChange={setTab} />
-    {tab === 'payments' && <PaymentsPanel onMessage={setMessage} />}
+    {tab === 'payments' && <PaymentsPanel onMessage={setMessage} canManageMethods={permissions.includes('settings.manage')} />}
     {tab === 'earnings' && <EarningsTab onMessage={setMessage} />}
-    {tab === 'expenses' && <ExpensesTab onMessage={setMessage} />}
+    {tab === 'expenses' && <ExpensesTab onMessage={setMessage} canManage={permissions.includes('finance.manage')} />}
     {tab === 'ledger' && <LedgerTab onMessage={setMessage} />}
   </AdminPage>;
 }
 
 
-function ExpensesTab({ onMessage }: { onMessage: (m: string) => void }) {
+function ExpensesTab({ onMessage, canManage }: { onMessage: (m: string) => void; canManage: boolean }) {
   const [from, setFrom] = useState(today().slice(0, 8) + '01');
   const [to, setTo] = useState(today());
   const [data, setData] = useState<{ items: Expense[]; totalCents: number } | null>(null);
@@ -77,7 +79,7 @@ function ExpensesTab({ onMessage }: { onMessage: (m: string) => void }) {
   return <>
     <div className="pr-toolbar ad-period"><DateRange from={from} to={to} onFrom={setFrom} onTo={setTo} /></div>
     <div className="ad-forms">
-      <form className="pr-card pr-form" onSubmit={create}>
+      {canManage && <form className="pr-card pr-form" onSubmit={create}>
         <div className="pr-card-head"><h2>Nova despesa</h2></div>
         <label className="pr-field">Categoria<input value={category} onChange={(event) => setCategory(event.target.value)} placeholder="Ex.: embalagem" required minLength={2} maxLength={60} /></label>
         <label className="pr-field">Descrição<input value={description} onChange={(event) => setDescription(event.target.value)} maxLength={255} /></label>
@@ -86,13 +88,13 @@ function ExpensesTab({ onMessage }: { onMessage: (m: string) => void }) {
           <label className="pr-field">Data<input type="date" value={incurredAt} onChange={(event) => setIncurredAt(event.target.value)} required /></label>
         </div>
         <div className="ad-form-foot"><button className="pr-btn pr-btn--primary" disabled={busy}>Lançar despesa</button></div>
-      </form>
+      </form>}
       <section className="pr-card pr-card--flush ad-flush">
         <div className="pr-card-head"><h2>Despesas</h2><span className="ad-total">Total no período<strong>{money(data?.totalCents ?? 0)}</strong></span></div>
         {data?.items.length ? <ul className="pr-list">{data.items.map((item) => <li className="pr-row ad-keep" key={item.id}>
           <div className="pr-row-main"><strong>{item.category}</strong><span>{[item.description, new Date(item.incurred_at).toLocaleDateString('pt-BR'), item.created_by_name].filter(Boolean).join(' · ')}</span></div>
           <span className="pr-row-value pr-num">{money(item.amount_cents)}</span>
-          <button type="button" className="pr-icon-button ad-remove" aria-label={`Excluir despesa ${item.category}`} title="Excluir" disabled={busy} onClick={() => void remove(item)}><Icon name="trash" size={17} /></button>
+          {canManage && <button type="button" className="pr-icon-button ad-remove" aria-label={`Excluir despesa ${item.category}`} title="Excluir" disabled={busy} onClick={() => void remove(item)}><Icon name="trash" size={17} /></button>}
         </li>)}</ul> : <Empty icon="wallet">Sem despesas no período.</Empty>}
       </section>
     </div>
