@@ -4,7 +4,7 @@
 > documentos datados mantêm o nome antigo, e os identificadores técnicos também (lista no `.hermes.md`).
 
 Documento vivo. Última atualização: **23/12/2026** (§0, §0.4 e §5: telas da loja com assinatura expirada
-corrigidas e conferidas no staging). Em 22/12: marca Feastly e schema `082` no staging, Tomcat corrigido,
+corrigidas, e recusa de pedido e de recorrência nessa loja conferida no staging). Em 22/12: marca Feastly e schema `082` no staging, Tomcat corrigido,
 dependências em dia e alertas da VPS recuperados. O que entrou entre 16/11 e 09/12 **não foi
 revisado item a item** aqui: a fonte é o `git log` e o `CHECKLIST_LANCAMENTO.md`.
 Atualização anterior: **16/11/2026, noite** (§0, §0.3 e §5: árvore e segredos da produção
@@ -45,18 +45,18 @@ Mantenha curto. Se crescer, corte.
 
 | Item | Valor |
 | --- | --- |
-| `origin/main` | **`db32ae8`** — merge da PR #181 (telas da loja com assinatura expirada), 23/12 00:25 UTC. Depois dele, só entra esta atualização de documentação. A numeração **reiniciou** na migração do repositório (06/10): as PRs a partir de #1 são as do `axyonsoftwarehouse` |
+| `origin/main` | **`4f24798`** — merge da PR #183 (recorrência em loja com assinatura expirada), 23/12 16:12 UTC. Depois dele, só entra esta atualização de documentação. A numeração **reiniciou** na migração do repositório (06/10): as PRs a partir de #1 são as do `axyonsoftwarehouse` |
 | Em revisão | só a PR desta atualização de documentação (23/12) |
-| **Código na VPS** | **`db32ae8`** — publicado pelo **botão do GitHub** em **23/12 00:33 UTC** (run `51208432004`, sucesso). `.deployed` conferido: `sha=db32ae8`, `ambiente=staging`, `schema=082`, `previous=5143bb2` |
+| **Código na VPS** | **`4f24798`** — publicado pelo **botão do GitHub** em **23/12 16:21 UTC** (run `51379348098`, sucesso). `.deployed` conferido: `sha=4f24798`, `ambiente=staging`, `schema=082`, `previous=db32ae8` |
 | Schema (`/ready`) | **`082`** na VPS e no `main` (`{"schemaVersion":"082","status":"ready"}` em 23/12). Última migration: `V082__rename_brand_to_feastly` |
 | Distância | só documentação (a PR desta atualização), que não precisa de deploy. O código da VPS é o mesmo da `main` |
 | Ambientes na VPS | **só o staging** (`foodie-staging`) roda, reconferido em 22/12: nenhum contêiner nem `.deployed` da produção. As pendências a seguir são de 16/11 e não foram reconferidas `(a confirmar)`. A **árvore da produção existe** (`/home/deploy/foodie-production`, com `.env` e segredos gerados lá), mas **nada subiu**: faltam o domínio, a aplicação de produção do Mercado Pago, as credenciais da assinatura, o e-mail real e o `WEBPUSH_SUBJECT` (§0.3) |
 | Registro de deploy | `/home/deploy/foodie-platform/.deployed` (sha, ambiente, sha256, schema, data); a produção terá o seu em `/home/deploy/foodie-production/.deployed` |
-| Testes | `Verificação` e `Auditoria Java (crítica)` verdes no **`db32ae8`**. No PC, em 22/12, sobre a branch da PR #181: **998 testes Java** sem falhas (28 pulados por precisarem de banco), os de MariaDB rodados à parte, 90 testes do site e oito smokes em banco efêmero (sem o da implantação inicial). Os testes da cozinha, das ferramentas e do deploy rodaram no PC pela última vez na branch da marca |
+| Testes | `Verificação` e `Auditoria Java (crítica)` verdes na PR #183, e a `Verificação` verde no **`4f24798`**. No PC, em 23/12, sobre a branch da PR #183: **1.000 testes Java** sem falhas nem pulados (com os de MariaDB) e oito smokes em banco efêmero (sem o da implantação inicial). Os 90 testes do site rodaram no PC pela última vez em 22/12 (PR #181); os da cozinha, das ferramentas e do deploy, na branch da marca |
 | Verificação canônica | `VERIFY_INTEGRATION=1 pnpm verify` |
-| Disco da VPS | **69%** (12 GB livres) em 23/12, logo depois da quinta publicação em dois dias. O timer limpa a cada 2 dias (04:30 UTC) quando o disco passa de 60% |
-| Memória da VPS | em 23/12: 2,0 GB disponíveis e **1,1 GB de swap em uso**. Contêineres do staging logo depois da publicação: api 312 de 640 MB, web 100 de 256 MB, db 27 de 256 MB. Kernel `6.8.0-151` com **reinício pendente** (B12 do checklist) |
-| Árvore de trabalho | branch **`docs/estado-atual-2026-12-23`** (esta atualização). Não versionados: `.claude/` e `platform/.m2-cache/` |
+| Disco da VPS | **61%** (14 GB livres) em 23/12 às 16:23 UTC, logo depois da publicação. O timer limpa a cada 2 dias (04:30 UTC) quando o disco passa de 60% |
+| Memória da VPS | em 23/12 às 16:23 UTC: 1,9 GB disponíveis e **1,1 GB de swap em uso**. Contêineres do staging logo depois da publicação: api 309 de 640 MB, web 78 de 256 MB, db 20 de 256 MB. Kernel `6.8.0-151` com **reinício pendente** (B12 do checklist) |
+| Árvore de trabalho | branch **`docs/estado-atual-2026-12-23-recorrencia`** (esta atualização). Não versionados: `.claude/` e `platform/.m2-cache/` |
 
 Como o deploy é confirmado: não há `.git` na VPS (é cópia, não clone), então o
 `.deployed` é a fonte (sha, sha256, schema, data). Quando ele é dúvida, o commit
@@ -78,7 +78,7 @@ existir, os dois só servem para isso no futuro.
 ### 0.4 Marca Feastly, assinatura expirada, dependências e alertas (22 e 23/12/2026)
 
 **No staging:** quatro publicações em 22/12 (`8ca54bc`, `59737e0`, `b89b878` e `5143bb2`), todas com
-backup antes, e uma em 23/12 (`db32ae8`).
+backup antes, e duas em 23/12 (`db32ae8` e `4f24798`).
 - **Marca (PR #176, `V082`):** textos, logo, PWA, e-mails e páginas legais. As seis páginas do banco foram
   comparadas com uma cópia de antes da migração: mudou só o nome. Os painéis da loja, do administrador, do
   entregador e do cliente foram conferidos com login em 22/12. Faltam um e-mail real e o app da cozinha num aparelho.
@@ -92,7 +92,12 @@ backup antes, e uma em 23/12 (`db32ae8`).
   dessas lojas **continua bloqueado** (decisão do Werner em 22/12), agora com aviso. A PR #181 corrigiu as telas:
   o `/catalog` passou a considerar quem está logado, então a loja vê os próprios pratos e o administrador volta a
   ver a loja nos seletores, com o selo "Bloqueada". Conferido com login no staging em 23/12, como loja e como
-  administrador. Falta testar a recusa de um pedido novo.
+  administrador.
+- **Pedido na loja expirada (A6):** conferido no staging em 23/12, como cliente. Nenhum prato dessas lojas entra no
+  carrinho ("Produto indisponível") e nenhum pedido foi criado. O cadastro de **pedido recorrente** só olhava se a
+  loja estava ativa; a PR #183 corrigiu, e as lojas 1, 3 e 4 agora respondem "Restaurante indisponível". O caso do
+  prato que já estava no carrinho quando a assinatura venceu está coberto por teste com banco, não no staging.
+  Retomar uma recorrência pausada ainda não confere a loja: na data, o pedido é recusado e ela pausa de novo.
 - **Risco aceito (PR #181):** a GHSA-qrf8-rpgm-gx6r (CVE-2026-59414, Spring Boot 3.5.16) passou a crítica em 22/12
   e só tem correção no Spring Boot 4. O dono aceitou como risco documentado: a API não usa o Spring Security.
   São três críticas aceitas no `ci.yml`, a rever na migração.
@@ -639,7 +644,7 @@ O que documentos anteriores traziam sem lastro, agora checado na VPS:
 staging. O e-mail real (C1), o `MAIL_FROM`, a aplicação de produção do Mercado Pago (B3) e a produção no ar (B6)
 esperam o domínio. A ordem completa está no plano de ataque do `CHECKLIST_LANCAMENTO.md`.
 Rápidos, em paralelo: ligar os alertas de segurança no GitHub (G1, G2), reiniciar a VPS (B12), terminar de
-conferir a marca (B14: e-mail real e app da cozinha) e testar a recusa de um pedido na loja expirada (A6).
+conferir a marca (B14: e-mail real e app da cozinha) e decidir se a assinatura `cancelled` bloqueia a loja (A6).
 
 **(Histórico) Deploy de 03/11** (`f4dd4c8`, schema `077`, 21:10 UTC, pelo
 **botão do GitHub**). De 23/10 a 03/11 entraram as correções do **webhook** (ts em segundos e diagnóstico,
