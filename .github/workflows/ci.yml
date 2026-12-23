@@ -112,7 +112,11 @@ jobs:
           # Rever ao migrar para o Spring Boot 4 ou se sair correção na linha 6.2.
           #   GHSA-j9f9-w8pj-32f8: corrupção do stream SSE com fragmentos de view
           #   GHSA-pc63-qcmh-9cmg: XsltView com mapeamento /** (SSRF e RCE)
-          CRITICAS_ACEITAS: '["GHSA-j9f9-w8pj-32f8","GHSA-pc63-qcmh-9cmg"]'
+          # Aceita em 22/12/2026 (decisão do dono), do Spring Boot 3.5.16, também só com
+          # correção no Spring Boot 4. A API não usa Spring Security. Rever ao migrar para o
+          # Spring Boot 4 ou se o Spring Security entrar no projeto.
+          #   GHSA-qrf8-rpgm-gx6r: EndpointRequest/PathRequest e barra no fim do caminho
+          CRITICAS_ACEITAS: '["GHSA-j9f9-w8pj-32f8","GHSA-pc63-qcmh-9cmg","GHSA-qrf8-rpgm-gx6r"]'
         run: |
           set -u
           rc=0
