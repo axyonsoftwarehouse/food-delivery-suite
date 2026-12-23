@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { chargeStatus, deliverableEmail, hasPix, methodLabel, period, subscriptionBanner, subscriptionStatus } from './subscription-format.ts';
+import { chargeStatus, deliverableEmail, hasPix, idleChargeText, isStoreBlocked, methodLabel, nextChargeDay, period, storeStatus, subscriptionBanner, subscriptionStatus } from './subscription-format.ts';
 
 test('status da assinatura tem rótulo em português e desconhecido não quebra', () => {
   assert.equal(subscriptionStatus('active')?.label, 'Ativa');
@@ -55,4 +55,29 @@ test('faixa do painel avisa a assinatura em atraso e a expirada', () => {
 
 test('faixa do painel não aparece com a assinatura em dia ou sem assinatura', () => {
   for (const status of ['active', 'trial', 'cancelled', null, undefined]) assert.equal(subscriptionBanner(status), null);
+});
+
+test('só a loja que a API marca como fora da venda fica bloqueada', () => {
+  const stores = [{ id: 1, selling: false }, { id: 2, selling: true }, { id: 3 }];
+  assert.equal(isStoreBlocked(stores, 1), true);
+  assert.equal(isStoreBlocked(stores, 2), false);
+  assert.equal(isStoreBlocked(stores, 3), false);
+  assert.equal(isStoreBlocked(stores, 9), false);
+  assert.equal(isStoreBlocked([], null), false);
+});
+
+test('selo da loja: assinatura expirada vence pausa e horário', () => {
+  assert.deepEqual(storeStatus({ subscriptionStatus: 'expired', open: true, paused: true }), { label: 'Bloqueada', tone: 'danger' });
+  assert.deepEqual(storeStatus({ subscriptionStatus: 'suspended', open: true, paused: true }), { label: 'Pausada', tone: 'warning' });
+  assert.deepEqual(storeStatus({ subscriptionStatus: 'active', open: true }), { label: 'Aberta', tone: 'brand' });
+  assert.deepEqual(storeStatus({ subscriptionStatus: null, open: false }), { label: 'Fechada', tone: 'neutral' });
+});
+
+test('assinatura que não cobra mais não promete próxima cobrança', () => {
+  assert.equal(nextChargeDay('expired', '2026-12-04T12:00:00Z'), '—');
+  assert.equal(nextChargeDay('cancelled', '2026-12-04T12:00:00Z'), '—');
+  assert.equal(nextChargeDay('active', '2026-12-04T12:00:00Z'), '04/12/2026');
+  assert.match(idleChargeText('active'), /gerada automaticamente/);
+  assert.match(idleChargeText('expired'), /suporte Feastly/);
+  assert.doesNotMatch(idleChargeText('expired'), /gerada automaticamente/);
 });

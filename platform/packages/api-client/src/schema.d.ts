@@ -14838,7 +14838,9 @@ export interface operations {
             query?: never;
             header?: never;
             path?: never;
-            cookie?: never;
+            cookie?: {
+                foodie_session?: string;
+            };
         };
         requestBody?: never;
         responses: {

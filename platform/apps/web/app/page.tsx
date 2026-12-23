@@ -14,7 +14,7 @@ const STEPS: { icon: IconName; title: string; text: string }[] = [
 
 export default function Home() {
   const { catalog, user } = useApp();
-  const restaurants = catalog.restaurants.filter((restaurant) => restaurant.active);
+  const restaurants = catalog.restaurants.filter((restaurant) => restaurant.active && restaurant.selling !== false);
   const destination = user ? (user.role === 'customer' ? '/loja' : '/painel') : '/entrar';
 
   return <main className="home">

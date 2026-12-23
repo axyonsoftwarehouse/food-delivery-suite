@@ -8,7 +8,8 @@ import CardPaymentForm from '../CardPaymentForm';
 import { Icon } from '../icons';
 import PixPayment from '../PixPayment';
 import {
-  badgeClass, chargeStatus, dateTime, day, daysUntil, deliverableEmail, hasPix, methodLabel, period,
+  badgeClass, CHARGEABLE, chargeStatus, dateTime, day, daysUntil, deliverableEmail, hasPix, idleChargeText, methodLabel,
+  nextChargeDay, period,
   subscriptionStatus, type SubscriptionCharge,
 } from '../subscription-format';
 import { Alert } from '../ui';
@@ -34,7 +35,6 @@ type Snapshot = {
   cardEnabled?: boolean;
 };
 
-const CHARGEABLE = ['trial', 'active', 'suspended'];
 
 export default function SubscriptionPanel() {
   const { user, setMessage } = useApp();
@@ -229,7 +229,7 @@ export default function SubscriptionPanel() {
             <ul className="pr-list">
               <li className="pr-row"><div className="pr-row-main"><span>Período atual</span></div><span className="pr-row-value">{period(subscription.starts_at, subscription.ends_at)}</span></li>
               {subscription.trial_ends_at && <li className="pr-row"><div className="pr-row-main"><span>Fim do teste</span></div><span className="pr-row-value">{day(subscription.trial_ends_at)}</span></li>}
-              <li className="pr-row"><div className="pr-row-main"><span>Próxima cobrança</span></div><span className="pr-row-value">{day(subscription.next_charge_at)}</span></li>
+              <li className="pr-row"><div className="pr-row-main"><span>Próxima cobrança</span></div><span className="pr-row-value">{nextChargeDay(subscription.status, subscription.next_charge_at)}</span></li>
               {subscription.delinquent_since && <li className="pr-row"><div className="pr-row-main"><span>Em atraso desde</span></div><span className="pr-row-value">{day(subscription.delinquent_since)}</span></li>}
             </ul>
 
@@ -243,7 +243,7 @@ export default function SubscriptionPanel() {
                       : `Cobrança de ${money(charge.amount_cents)} em processamento. Atualize em instantes.`
                   : due && CHARGEABLE.includes(subscription.status)
                     ? `A cobrança deste ciclo está disponível. O Pix é gerado automaticamente; no cartão, ${money(subscription.price_cents)}.`
-                    : 'Nenhuma cobrança em aberto. A próxima é gerada automaticamente antes do vencimento.'}
+                    : idleChargeText(subscription.status)}
               </small>
               <span className="as-actions">
                 {charge && hasPix(charge) && <button type="button" className="pr-btn pr-btn--primary" onClick={openPix}>

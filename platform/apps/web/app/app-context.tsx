@@ -11,7 +11,7 @@ export { roleHome };
 
 export type Role = 'admin' | 'restaurant' | 'kitchen' | 'courier' | 'customer';
 export type User = { id: number; name: string; email: string; role: Role; restaurantId: number | null };
-export type Restaurant = { id: number; name: string; slug: string; active: boolean; open: boolean; timezone: string; service_fee_percent?: number; cover_url?: string | null; cuisines?: string | null; prep_minutes?: number };
+export type Restaurant = { id: number; name: string; slug: string; active: boolean; selling?: boolean; open: boolean; timezone: string; service_fee_percent?: number; cover_url?: string | null; cuisines?: string | null; prep_minutes?: number };
 export type Category = { id: number; restaurant_id: number; name: string };
 export type Product = { id: number; restaurant_id: number; category_id: number; name: string; description: string; price_cents: number; image_url?: string | null; variation_count?: number; from_price_cents?: number | null; tags?: string | null; is_combo?: boolean };
 /** Onde a loja entrega e quanto cobra em cada bairro: a taxa é da loja, não do bairro. */

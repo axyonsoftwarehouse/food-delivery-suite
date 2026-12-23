@@ -1,8 +1,10 @@
 'use client';
 
+import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
 import { api, money, useApp } from '../../app-context';
 import { Icon } from '../../icons';
+import { isStoreBlocked } from '../../subscription-format';
 import { Alert } from '../../ui';
 import { Drawer, Empty } from '../kit';
 
@@ -10,7 +12,7 @@ type TicketLine = { productId: number; name: string; priceCents: number; quantit
 type Sale = { id: number; totalCents: number; changeCents: number; customerName: string };
 
 export default function PosPanel() {
-  const { user, catalog, busy, message, run, setMessage } = useApp();
+  const { user, catalog, permissions, busy, message, run, setMessage } = useApp();
   const [search, setSearch] = useState('');
   const [ticket, setTicket] = useState<TicketLine[]>([]);
   const [orderType, setOrderType] = useState<'take_away' | 'dine_in'>('take_away');
@@ -156,6 +158,16 @@ export default function PosPanel() {
       {!inSheet && finishButton}
       {sale && <p className="pdv-last-sale">Última venda #{sale.id} · {money(sale.totalCents)}{sale.changeCents > 0 ? ` · troco ${money(sale.changeCents)}` : ''}</p>}
     </div>;
+  }
+
+  // A API recusa a venda da loja com a assinatura expirada: melhor avisar aqui do que montar a comanda à toa.
+  if (isStoreBlocked(catalog.restaurants, user?.restaurantId)) {
+    const canSeeSubscription = permissions.includes('payments.manage');
+    return <section className="pr-card" role="status">
+      <Empty icon="lock" action={canSeeSubscription ? <Link className="pr-btn pr-btn--primary" href="/painel/assinatura">Ver assinatura</Link> : undefined}>
+        O PDV está bloqueado porque a assinatura da loja expirou. {canSeeSubscription ? 'Fale com o suporte Feastly para reativar o plano e voltar a vender.' : 'Avise a pessoa responsável pela loja.'}
+      </Empty>
+    </section>;
   }
 
   return (

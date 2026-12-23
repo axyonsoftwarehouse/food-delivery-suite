@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { api, money, useApp } from './app-context';
+import { couponStatus } from './coupon-format';
 import { Icon } from './icons';
 import { AdminPage } from './painel/admin-kit';
 import { Empty } from './painel/kit';
@@ -37,14 +38,14 @@ export default function CouponsPanel() {
   return <AdminPage>
     <p className="pr-hint">Cupons são criados pela própria loja, que banca o desconto. Aqui você acompanha os cupons de todas as lojas.</p>
     <section className="pr-card pr-card--flush ad-flush">
-      {loading ? <p className="pr-muted ad-loading">Carregando...</p> : coupons.length ? <ul className="pr-list">{coupons.map((coupon) => <li className="pr-row ad-keep" key={coupon.id}>
-        <span className={`pr-thumb pm-icon${coupon.active ? '' : ' is-off'}`} aria-hidden="true"><Icon name="ticket" size={20} /></span>
+      {loading ? <p className="pr-muted ad-loading">Carregando...</p> : coupons.length ? <ul className="pr-list">{coupons.map((coupon) => ({ ...coupon, status: couponStatus(coupon) })).map((coupon) => <li className="pr-row ad-keep" key={coupon.id}>
+        <span className={`pr-thumb pm-icon${coupon.status.usable ? '' : ' is-off'}`} aria-hidden="true"><Icon name="ticket" size={20} /></span>
         <div className="pr-row-main">
           <strong className="pm-code">{coupon.code}</strong>
           <span>{coupon.restaurant_name} · mínimo {money(coupon.min_order_cents)} · usos {coupon.used_count}{coupon.max_uses ? `/${coupon.max_uses}` : ''}{coupon.expires_at ? ` · até ${new Date(coupon.expires_at).toLocaleDateString('pt-BR')}` : ''}</span>
         </div>
         <div className="ad-row-side">
-          <span className={`pr-badge${coupon.active ? ' is-brand' : ''}`}>{coupon.active ? 'ativo' : 'inativo'}</span>
+          <span className={`pr-badge${coupon.status.usable ? ' is-brand' : ''}`}>{coupon.status.label}</span>
           <span className="pr-row-value pr-num">{coupon.discount_type === 'percent' ? `${coupon.discount_value}%` : money(coupon.discount_value)}</span>
         </div>
       </li>)}</ul> : <Empty icon="ticket">Nenhum cupom cadastrado.</Empty>}

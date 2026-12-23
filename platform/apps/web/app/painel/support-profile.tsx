@@ -6,7 +6,7 @@ import RestaurantHours from '../RestaurantHours';
 import { useSupportReason } from '../SupportReasonDialog';
 import { api, money, useApp } from '../app-context';
 import { Icon } from '../icons';
-import { badgeClass, chargeStatus, dateTime, methodLabel, period, type SubscriptionCharge } from '../subscription-format';
+import { badgeClass, chargeStatus, dateTime, methodLabel, period, storeStatus, subscriptionStatus, type SubscriptionCharge } from '../subscription-format';
 import { AdminPage } from './admin-kit';
 import { Card, Empty, Stat, Tabs } from './kit';
 import OrdersPanel from './orders-panel';
@@ -81,9 +81,9 @@ export default function SupportProfile({ restaurantId }: { restaurantId: number 
     {tab === 'summary' && <>
       <section className="pr-stats ad-kpis--5">
         <Stat label={'Cadastro'} value={APPROVAL_LABELS[profile.approval] ?? profile.approval} hint={profile.active ? 'Ativa' : 'Desativada'} />
-        <Stat label={'Agora'} value={profile.pause ? 'Pausada' : profile.open ? 'Aberta' : 'Fechada'} hint={profile.timezone ?? 'sem fuso'} />
+        <Stat label={'Agora'} value={storeStatus({ subscriptionStatus: profile.subscriptionStatus, open: profile.open, paused: Boolean(profile.pause) }).label} hint={profile.timezone ?? 'sem fuso'} />
         <Stat label={'Pedidos ativos'} tone="brand" value={profile.activeOrders} hint={`${profile.lateOrders} atrasado(s)`} />
-        <Stat label={'Cancelados (7 dias)'} value={profile.canceled7d} hint={`Assinatura: ${profile.subscriptionStatus ?? '—'}`} />
+        <Stat label={'Cancelados (7 dias)'} value={profile.canceled7d} hint={`Assinatura: ${subscriptionStatus(profile.subscriptionStatus)?.label ?? '—'}`} />
         <Stat label={'Mercado Pago'} value={paymentAccount ? (PAYMENT_ACCOUNT_LABELS[paymentAccount.status] ?? paymentAccount.status) : '—'} hint={paymentAccount?.status === 'connected' ? `${paymentAccount.nickname ?? '—'} · desde ${paymentAccount.connectedAt ? new Date(paymentAccount.connectedAt).toLocaleDateString(timeLocale) : '—'}` : '—'} />
       </section>
       <Card>

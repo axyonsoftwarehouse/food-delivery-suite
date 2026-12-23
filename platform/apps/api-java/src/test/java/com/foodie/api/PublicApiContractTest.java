@@ -9,11 +9,15 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.foodie.api.auth.AuthService;
+import com.foodie.api.auth.User;
 import com.foodie.api.catalog.CatalogController;
 import com.foodie.api.catalog.CatalogRepository;
 import com.foodie.api.catalog.PostalCoverageService;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
+import jakarta.servlet.http.Cookie;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
@@ -32,13 +36,16 @@ class PublicApiContractTest {
     private PostalCoverageService postalCoverage;
 
     @MockitoBean
+    private AuthService auth;
+
+    @MockitoBean
     private org.springframework.jdbc.core.JdbcTemplate jdbc;
 
     @Test
     void publicCatalogKeepsPrototypeResponseShape() throws Exception {
-        when(catalog.restaurants()).thenReturn(List.of(Map.of("id", 1, "name", "Cozinha Demo", "slug", "cozinha-demo")));
-        when(catalog.categories()).thenReturn(List.of(Map.of("id", 2, "restaurant_id", 1, "name", "Pratos")));
-        when(catalog.products()).thenReturn(List.of(Map.of("id", 3, "restaurant_id", 1, "category_id", 2, "name", "Prato", "description", "", "price_cents", 2990)));
+        when(catalog.restaurants(null)).thenReturn(List.of(Map.of("id", 1, "name", "Cozinha Demo", "slug", "cozinha-demo")));
+        when(catalog.categories(null)).thenReturn(List.of(Map.of("id", 2, "restaurant_id", 1, "name", "Pratos")));
+        when(catalog.products(null)).thenReturn(List.of(Map.of("id", 3, "restaurant_id", 1, "category_id", 2, "name", "Prato", "description", "", "price_cents", 2990)));
         // A taxa, o mínimo e o tempo são da loja em cada bairro (taxa por bairro, 09/11).
         when(catalog.coverage()).thenReturn(List.of(Map.of("restaurant_id", 1, "zone_id", 4, "fee_cents", 599, "minimum_order_cents", 1500, "delivery_minutes", 25)));
 
@@ -51,6 +58,20 @@ class PublicApiContractTest {
             .andExpect(jsonPath("$.coverage[0].fee_cents").value(599))
             .andExpect(jsonPath("$.coverage[0].minimum_order_cents").value(1500))
             .andExpect(jsonPath("$.coverage[0].delivery_minutes").value(25));
+    }
+
+    @Test
+    void panelCatalogIsBuiltForWhoIsSignedIn() throws Exception {
+        User owner = new User(2, "Dona da loja", "dona@loja.test", "restaurant", 1L);
+        when(auth.currentUser("sessao")).thenReturn(Optional.of(owner));
+        when(catalog.restaurants(owner)).thenReturn(List.of(Map.of("id", 1, "selling", false)));
+        when(catalog.categories(owner)).thenReturn(List.of());
+        when(catalog.products(owner)).thenReturn(List.of(Map.of("id", 3, "restaurant_id", 1)));
+
+        mvc.perform(get("/catalog").cookie(new Cookie("foodie_session", "sessao")))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.restaurants[0].selling").value(false))
+            .andExpect(jsonPath("$.products[0].id").value(3));
     }
 
     @Test
@@ -80,8 +101,8 @@ class PublicApiContractTest {
 
     @Test
     void customerCatalogUsesPagedSearchAndRejectsInvalidLimits() throws Exception {
-        when(catalog.restaurants()).thenReturn(List.of());
-        when(catalog.categories()).thenReturn(List.of());
+        when(catalog.restaurants(null)).thenReturn(List.of());
+        when(catalog.categories(null)).thenReturn(List.of());
         when(catalog.coverage()).thenReturn(List.of());
         when(catalog.search(eq(4L), eq("pizza"), eq(2L), eq(null), eq(null), eq(null), eq(1)))
             .thenReturn(new CatalogRepository.SearchPage(List.of(Map.of("id", 9, "name", "Pizza")), 9L));

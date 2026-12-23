@@ -1,5 +1,6 @@
 package com.foodie.api.catalog;
 
+import com.foodie.api.auth.User;
 import com.foodie.api.restaurant.RestaurantVisibility;
 import com.foodie.api.hours.RestaurantHoursService;
 import java.util.List;
@@ -22,22 +23,27 @@ public class CatalogRepository {
         this.hours = hours;
     }
 
-    public List<Map<String, Object>> restaurants() {
+    /** {@code selling} diz ao painel se a loja está vendendo: a expirada aparece para ela e para o admin. */
+    public List<Map<String, Object>> restaurants(User viewer) {
         // Capa da página publicada da loja e cozinhas: a vitrine do cliente mostra a foto e o tipo de comida.
-        List<Map<String, Object>> restaurants = jdbc.queryForList("SELECT r.id, r.name, r.slug, r.active, r.timezone, r.service_fee_percent, r.prep_minutes, "
+        List<Map<String, Object>> restaurants = jdbc.queryForList("SELECT r.id, r.name, r.slug, r.active, r.timezone, r.service_fee_percent, r.prep_minutes, " + RestaurantVisibility.SELLING + " AS selling, "
             + "(SELECT NULLIF(s.cover_url, '') FROM storefronts s WHERE s.restaurant_id = r.id AND s.published = TRUE) AS cover_url, "
             + "(SELECT GROUP_CONCAT(c.name ORDER BY c.name SEPARATOR ', ') FROM cuisine_restaurants cr JOIN cuisines c ON c.id = cr.cuisine_id AND c.active = TRUE "
             + "WHERE cr.restaurant_id = r.id) AS cuisines "
-            + "FROM restaurants r WHERE " + RestaurantVisibility.SELLING + " ORDER BY r.name");
-        for (Map<String, Object> restaurant : restaurants) restaurant.put("open", hours.isOpen(((Number) restaurant.get("id")).longValue(), (String) restaurant.get("timezone")));
+            + "FROM restaurants r WHERE " + RestaurantVisibility.visibleTo(viewer) + " ORDER BY r.name");
+        for (Map<String, Object> restaurant : restaurants) {
+            restaurant.put("open", hours.isOpen(((Number) restaurant.get("id")).longValue(), (String) restaurant.get("timezone")));
+            Object selling = restaurant.get("selling");
+            restaurant.put("selling", selling instanceof Number number ? number.intValue() != 0 : Boolean.TRUE.equals(selling));
+        }
         return restaurants;
     }
 
-    public List<Map<String, Object>> categories() {
-        return jdbc.queryForList("SELECT c.id, c.restaurant_id, c.name FROM categories c JOIN restaurants r ON r.id = c.restaurant_id WHERE " + RestaurantVisibility.SELLING + " ORDER BY c.name");
+    public List<Map<String, Object>> categories(User viewer) {
+        return jdbc.queryForList("SELECT c.id, c.restaurant_id, c.name FROM categories c JOIN restaurants r ON r.id = c.restaurant_id WHERE " + RestaurantVisibility.visibleTo(viewer) + " ORDER BY c.name");
     }
 
-    public List<Map<String, Object>> products() {
+    public List<Map<String, Object>> products(User viewer) {
         List<Object> args = new java.util.ArrayList<>();
         String localTime = hours.localTimeSql("r.timezone", value -> { args.add(value); return "?"; });
         return jdbc.queryForList("SELECT p.id, p.restaurant_id, p.category_id, p.name, p.description, p.price_cents, p.is_combo, "
@@ -45,7 +51,7 @@ public class CatalogRepository {
             + "(SELECT COUNT(*) FROM product_variations v WHERE v.product_id = p.id AND v.available = TRUE) AS variation_count, "
             + "(SELECT MIN(p.price_cents + v.price_delta_cents) FROM product_variations v WHERE v.product_id = p.id AND v.available = TRUE) AS from_price_cents, "
             + "(SELECT GROUP_CONCAT(t.name SEPARATOR ',') FROM tags t JOIN product_tags pt ON pt.tag_id = t.id WHERE pt.product_id = p.id) AS tags "
-            + "FROM products p JOIN restaurants r ON r.id = p.restaurant_id WHERE " + RestaurantVisibility.SELLING + " AND p.available = TRUE "
+            + "FROM products p JOIN restaurants r ON r.id = p.restaurant_id WHERE " + RestaurantVisibility.visibleTo(viewer) + " AND p.available = TRUE "
             + "AND (p.available_from IS NULL OR p.available_until IS NULL OR (" + localTime + ") BETWEEN p.available_from AND p.available_until) "
             + "AND (p.stock IS NULL OR p.stock > 0) ORDER BY p.name", args.toArray());
     }

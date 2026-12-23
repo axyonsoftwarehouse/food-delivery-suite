@@ -2,13 +2,13 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { api, money, useApp } from '../app-context';
+import { badgeClass, storeStatus, subscriptionStatus } from '../subscription-format';
 import { AdminPage, DateRange } from './admin-kit';
 import { Card, Empty, Stat } from './kit';
 
 type Tenant = { id: number; name: string; active: boolean; approval: string; orders: number; gmvCents: number; averageTicketCents: number; cancelRatePercent: number; lastOrderAt: string | null; subscriptionStatus: string | null; alert: string | null };
 type Health = { from: string; to: string; totals: { restaurants: number; orders: number; gmvCents: number }; tenants: Tenant[] };
 
-const SUBSCRIPTION_LABELS: Record<string, string> = { trial: 'em teste', active: 'ativa', suspended: 'suspensa', cancelled: 'cancelada' };
 const ordersLabel = (count: number) => `${count} ${count === 1 ? 'pedido' : 'pedidos'}`;
 
 function isoDaysAgo(days: number) {
@@ -37,15 +37,15 @@ export default function TenantHealthPanel() {
       <Stat label="GMV da plataforma" tone="brand" value={money(data?.totals.gmvCents ?? 0)} />
     </section>
     <Card title="Saúde das lojas" className="pr-card--flush ad-flush">
-      {data?.tenants.length ? <ul className="pr-list">{data.tenants.map((tenant) => <li className="pr-row" key={tenant.id}>
+      {data?.tenants.length ? <ul className="pr-list">{data.tenants.map((tenant) => ({ ...tenant, status: storeStatus({ subscriptionStatus: tenant.subscriptionStatus, open: tenant.active }) })).map((tenant) => <li className="pr-row" key={tenant.id}>
         <span className={`pr-thumb${tenant.active ? '' : ' is-off'}`} aria-hidden="true">{tenant.name.charAt(0)}</span>
         <div className="pr-row-main">
           <strong>{tenant.name}</strong>
-          <span>{[ordersLabel(tenant.orders), `ticket ${money(tenant.averageTicketCents)}`, tenant.cancelRatePercent > 0 ? `cancel. ${tenant.cancelRatePercent.toLocaleString('pt-BR', { maximumFractionDigits: 1 })}%` : '', tenant.subscriptionStatus ? `assinatura ${SUBSCRIPTION_LABELS[tenant.subscriptionStatus] ?? tenant.subscriptionStatus}` : '', tenant.lastOrderAt ? `último ${new Date(tenant.lastOrderAt).toLocaleDateString('pt-BR')}` : ''].filter(Boolean).join(' · ')}</span>
+          <span>{[ordersLabel(tenant.orders), `ticket ${money(tenant.averageTicketCents)}`, tenant.cancelRatePercent > 0 ? `cancel. ${tenant.cancelRatePercent.toLocaleString('pt-BR', { maximumFractionDigits: 1 })}%` : '', tenant.subscriptionStatus ? `assinatura ${subscriptionStatus(tenant.subscriptionStatus)?.label.toLowerCase()}` : '', tenant.lastOrderAt ? `último ${new Date(tenant.lastOrderAt).toLocaleDateString('pt-BR')}` : ''].filter(Boolean).join(' · ')}</span>
           {tenant.alert && <span className="ad-badges"><span className="pr-badge is-warning">{tenant.alert}</span></span>}
         </div>
         <div className="ad-row-side">
-          <span className={`pr-badge${tenant.active ? ' is-brand' : ''}`}>{tenant.active ? 'aberta' : 'fechada'}</span>
+          <span className={badgeClass(tenant.status.tone)}>{tenant.status.label.toLowerCase()}</span>
           <span className="pr-row-value pr-num">{money(tenant.gmvCents)}</span>
         </div>
       </li>)}</ul> : <Empty icon="store">Nenhuma loja cadastrada.</Empty>}
