@@ -9,6 +9,7 @@ import NotificationsBell from '../NotificationsBell';
 import ThemeToggle from '../ThemeToggle';
 import { Icon, type IconName } from '../icons';
 import { SETTINGS_GROUP_SECTIONS } from './configuracoes/sections';
+import { canOpenStorePage } from './store-access';
 
 const ROLE_LABELS: Record<string, string> = { admin: 'Administração', restaurant: 'Restaurante', kitchen: 'Cozinha', courier: 'Entregas', customer: 'Cliente' };
 
@@ -45,10 +46,11 @@ const menuFor: Record<string, Item[]> = {
     { href: '/painel/equipe', label: 'Equipe e acessos', icon: 'shield' },
     { href: '/painel/configuracoes', label: 'Configurações', icon: 'settings', children: CONFIG_CHILDREN.admin },
   ],
+  // A permissão de cada item da loja fica em store-access.ts, a mesma que a página usa.
   restaurant: [
     { href: '/painel', label: 'Visão geral', icon: 'home' },
     { href: '/painel/pedidos', label: 'Pedidos', icon: 'receipt' },
-    { href: '/painel/entregadores', label: 'Entregadores', icon: 'map-pin', permission: 'orders.dispatch' },
+    { href: '/painel/entregadores', label: 'Entregadores', icon: 'map-pin' },
     { href: '/cozinha', label: 'Cozinha (KDS)', icon: 'utensils' },
     { href: '/painel/catalogo', label: 'Catálogo', icon: 'book' },
     { href: '/painel/horarios', label: 'Horários', icon: 'clock' },
@@ -58,7 +60,8 @@ const menuFor: Record<string, Item[]> = {
     { href: '/painel/promocoes', label: 'Promoções', icon: 'megaphone', module: 'marketing' },
     { href: '/painel/financeiro', label: 'Financeiro', icon: 'wallet', module: 'finance' },
     { href: '/painel/minha-pagina', label: 'Minha página', icon: 'store', module: 'storefront' },
-    { href: '/painel/assinatura', label: 'Assinatura', icon: 'card', permission: 'payments.manage' },
+    { href: '/painel/assinatura', label: 'Assinatura', icon: 'card' },
+    { href: '/painel/equipe', label: 'Equipe e acessos', icon: 'shield' },
     { href: '/painel/configuracoes', label: 'Configurações', icon: 'settings', children: CONFIG_CHILDREN.restaurant },
   ],
 };
@@ -110,13 +113,10 @@ export default function PainelLayout({ children }: { children: React.ReactNode }
     return <main className="app-loading" role="status"><span className="app-loading-brand"><span className="app-loading-mark"><Icon name="sparkle" /></span>feastly<span>.</span></span><p>{'Carregando painel...'}</p></main>;
   }
 
-  const menu = [...(menuFor[user.role] ?? [])]
+  const menu = (menuFor[user.role] ?? [])
     .filter((item) => !item.module || user.role !== 'restaurant' || modules.includes(item.module))
-    .filter((item) => !item.permission || permissions.includes(item.permission))
+    .filter((item) => user.role === 'restaurant' ? canOpenStorePage(item.href, permissions) : !item.permission || permissions.includes(item.permission))
     .map((item) => item.children ? { ...item, children: item.children.filter((child) => !child.permission || permissions.includes(child.permission)) } : item);
-  if ((user.role === 'restaurant' || user.role === 'admin') && permissions.includes('staff.manage') && !menu.some((item) => item.href === '/painel/equipe')) {
-    menu.splice(Math.max(menu.length - 1, 0), 0, { href: '/painel/equipe', label: 'Equipe e acessos', icon: 'shield' });
-  }
 
   const timeLocale = 'pt-BR';
   const syncedAt = lastSync ? lastSync.toLocaleTimeString(timeLocale) : '';

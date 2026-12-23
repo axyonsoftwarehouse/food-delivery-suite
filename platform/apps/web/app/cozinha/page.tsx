@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { api, minutesSince, money, roleHome, useApp } from '../app-context';
+import { canOpenStorePage } from '../painel/store-access';
 import { Button, StatusBadge } from '../ui';
 import { COLUMN_ORDER, COLUMN_TITLES, actionsForStatus, awaitsCompletion, canComplete, canServe, groupByColumn, isLate } from './board';
 
@@ -39,7 +40,7 @@ function typeLabel(order: { order_type?: string | null; table_number?: string | 
 
 export default function CozinhaPage() {
   const router = useRouter();
-  const { user, initializing, orders, busy, message, setMessage, run, connection, lastSync, logout } = useApp();
+  const { user, initializing, permissions, orders, busy, message, setMessage, run, connection, lastSync, logout } = useApp();
   const [now, setNow] = useState(() => Date.now());
   const [ticketId, setTicketId] = useState<number | null>(null);
   const [ticket, setTicket] = useState<Ticket | null>(null);
@@ -102,6 +103,8 @@ export default function CozinhaPage() {
   }
 
   const syncedAt = lastSync ? lastSync.toLocaleTimeString('pt-BR') : '';
+  // Sem "Ver pedidos" a lista vem vazia: o quadro diria "Nenhum pedido" com pedido esperando.
+  const canSeeOrders = canOpenStorePage('/cozinha', permissions);
   const ticketCustomer = orders.find((order) => order.id === ticketId)?.customer_name;
 
   return (
@@ -110,7 +113,7 @@ export default function CozinhaPage() {
         <div className="kds-bar-info">
           <h1>{'Cozinha'}</h1>
           <span className="kds-sync" title={syncedAt ? `Última sincronização às ${syncedAt}` : ''}>
-            {user.name} · {connection === 'online' ? `ao vivo${syncedAt ? ` · ${syncedAt}` : ''}` : 'sem conexão'} · {total} pedido{total === 1 ? '' : 's'} no quadro
+            {user.name} · {connection === 'online' ? `ao vivo${syncedAt ? ` · ${syncedAt}` : ''}` : 'sem conexão'}{canSeeOrders ? ` · ${total} pedido${total === 1 ? '' : 's'} no quadro` : ''}
           </span>
         </div>
         <div className="kds-bar-actions">
@@ -124,7 +127,9 @@ export default function CozinhaPage() {
 
       {message && <div className="kds-notice" role="status">{message}</div>}
 
-      <div className="kds-board">
+      {!canSeeOrders && <div className="kds-notice" role="alert">{'Esta conta não tem permissão para ver os pedidos. Avise a pessoa responsável pela loja.'}</div>}
+
+      {canSeeOrders && <div className="kds-board">
         {COLUMN_ORDER.map((key) => (
           <section className="kds-column" key={key} aria-label={COLUMN_TITLES[key]}>
             <header className="kds-column-head">
@@ -185,7 +190,7 @@ export default function CozinhaPage() {
             </div>
           </section>
         ))}
-      </div>
+      </div>}
 
       {ticketId !== null && (
         <aside className="kds-ticket" aria-label={`Pedido ${ticketId}`}>

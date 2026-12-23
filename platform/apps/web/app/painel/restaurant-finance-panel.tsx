@@ -14,7 +14,13 @@ type Expense = { id: number; category: string; description: string; amount_cents
 type Tab = 'summary' | 'earnings' | 'reports' | 'expenses';
 type GroupBy = 'day' | 'week' | 'month';
 
-const TABS: { id: Tab; label: string }[] = [{ id: 'summary', label: 'Resumo' }, { id: 'earnings', label: 'Ganhos' }, { id: 'reports', label: 'Relatórios' }, { id: 'expenses', label: 'Despesas' }];
+// A API cobra reports.view nos números de venda e payments.manage nas despesas: cada conta vê só as abas dela.
+const TABS: { id: Tab; label: string; permission: string }[] = [
+  { id: 'summary', label: 'Resumo', permission: 'reports.view' },
+  { id: 'earnings', label: 'Ganhos', permission: 'reports.view' },
+  { id: 'reports', label: 'Relatórios', permission: 'reports.view' },
+  { id: 'expenses', label: 'Despesas', permission: 'payments.manage' },
+];
 const PRESETS = [7, 30, 90];
 const GROUPS: [GroupBy, string][] = [['day', 'Dia'], ['week', 'Semana'], ['month', 'Mês']];
 const MONTHS = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
@@ -41,8 +47,10 @@ function periodLabel(period: string) {
 }
 
 export default function RestaurantFinancePanel() {
-  const { setMessage } = useApp();
-  const [tab, setTab] = useState<Tab>('summary');
+  const { setMessage, permissions } = useApp();
+  const tabs = TABS.filter((item) => permissions.includes(item.permission));
+  const [chosenTab, setTab] = useState<Tab>('summary');
+  const tab = tabs.some((item) => item.id === chosenTab) ? chosenTab : tabs[0]?.id;
   const [from, setFrom] = useState(isoDaysAgo(29));
   const [to, setTo] = useState(isoDaysAgo(0));
   const [custom, setCustom] = useState(false);
@@ -58,7 +66,7 @@ export default function RestaurantFinancePanel() {
   }
 
   return <>
-    <Tabs label="Seções do financeiro" tabs={TABS} value={tab} onChange={setTab} />
+    {tab && tabs.length > 1 && <Tabs label="Seções do financeiro" tabs={tabs} value={tab} onChange={setTab} />}
     <div className="pr-toolbar pf-toolbar">
       <div className="pf-period">
         <div className="pr-seg" role="group" aria-label="Período">
