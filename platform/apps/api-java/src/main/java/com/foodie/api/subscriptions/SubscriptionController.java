@@ -10,6 +10,7 @@ import com.foodie.api.auth.EmailVerificationGuard;
 import com.foodie.api.auth.User;
 import com.foodie.api.permissions.PermissionService;
 import com.foodie.api.permissions.Permissions;
+import com.foodie.api.restaurant.RestaurantVisibility;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
@@ -292,7 +293,7 @@ public class SubscriptionController {
                                                                   @Valid @RequestBody SubscriptionRequest body) {
         User customer = auth.requireUser(token, "customer");
         verification.requireVerified(customer);
-        List<String> restaurant = jdbc.query("SELECT timezone FROM restaurants WHERE id = ? AND active = TRUE", (rs, row) -> rs.getString(1), body.restaurantId());
+        List<String> restaurant = jdbc.query("SELECT r.timezone FROM restaurants r WHERE r.id = ? AND " + RestaurantVisibility.SELLING, (rs, row) -> rs.getString(1), body.restaurantId());
         if (restaurant.isEmpty()) throw new ApiException(400, "Restaurante indisponível");
         Integer address = jdbc.query("SELECT 1 FROM addresses WHERE id = ? AND user_id = ?", rs -> rs.next() ? 1 : null, body.addressId(), customer.id());
         if (address == null) throw new ApiException(400, "Endereço não encontrado");
