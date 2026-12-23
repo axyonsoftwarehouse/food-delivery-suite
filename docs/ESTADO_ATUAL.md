@@ -4,7 +4,8 @@
 > documentos datados mantêm o nome antigo, e os identificadores técnicos também (lista no `.hermes.md`).
 
 Documento vivo. Última atualização: **23/12/2026** (§0, §0.4 e §5: telas da loja com assinatura expirada
-corrigidas, recusa de pedido e de recorrência nessa loja, e menu do painel conforme a permissão da conta). Em 22/12: marca Feastly e schema `082` no staging, Tomcat corrigido,
+corrigidas, recusa de pedido e de recorrência nessa loja, e menu do painel, da loja e da administração, conforme
+a permissão da conta). Em 22/12: marca Feastly e schema `082` no staging, Tomcat corrigido,
 dependências em dia e alertas da VPS recuperados. O que entrou entre 16/11 e 09/12 **não foi
 revisado item a item** aqui: a fonte é o `git log` e o `CHECKLIST_LANCAMENTO.md`.
 Atualização anterior: **16/11/2026, noite** (§0, §0.3 e §5: árvore e segredos da produção
@@ -45,18 +46,18 @@ Mantenha curto. Se crescer, corte.
 
 | Item | Valor |
 | --- | --- |
-| `origin/main` | **`69acf25`** — merge da PR #185 (menu e telas do painel conforme a permissão da conta), 23/12 17:25 UTC. Depois dele, só entra esta atualização de documentação. A numeração **reiniciou** na migração do repositório (06/10): as PRs a partir de #1 são as do `axyonsoftwarehouse` |
-| Em revisão | só a PR desta atualização de documentação (23/12) |
+| `origin/main` | **`1c3f2c2`** — merge da PR #186 (só documentação), 23/12, com a `Verificação` verde. O último commit de código antes dele é o `69acf25` (PR #185). Depois entra a PR do menu do administrador (branch `fix/menu-permissoes-admin`), que já traz esta atualização. A numeração **reiniciou** na migração do repositório (06/10): as PRs a partir de #1 são as do `axyonsoftwarehouse` |
+| Em revisão | a PR do menu do administrador com papel restrito (23/12), com esta documentação junto |
 | **Código na VPS** | **`69acf25`** — publicado pelo **botão do GitHub** em **23/12 17:33 UTC** (run `51394523963`, sucesso). `.deployed` conferido: `sha=69acf25`, `ambiente=staging`, `schema=082`, `previous=4f24798` |
 | Schema (`/ready`) | **`082`** na VPS e no `main` (`{"schemaVersion":"082","status":"ready"}` em 23/12). Última migration: `V082__rename_brand_to_feastly` |
-| Distância | só documentação (a PR desta atualização), que não precisa de deploy. O código da VPS é o mesmo da `main` |
+| Distância | o menu do administrador conforme a permissão (§0.4), só no site, sem migration nem mudança na API. **Precisa de deploy** depois do merge; até lá, a VPS continua no `69acf25` |
 | Ambientes na VPS | **só o staging** (`foodie-staging`) roda, reconferido em 22/12: nenhum contêiner nem `.deployed` da produção. As pendências a seguir são de 16/11 e não foram reconferidas `(a confirmar)`. A **árvore da produção existe** (`/home/deploy/foodie-production`, com `.env` e segredos gerados lá), mas **nada subiu**: faltam o domínio, a aplicação de produção do Mercado Pago, as credenciais da assinatura, o e-mail real e o `WEBPUSH_SUBJECT` (§0.3) |
 | Registro de deploy | `/home/deploy/foodie-platform/.deployed` (sha, ambiente, sha256, schema, data); a produção terá o seu em `/home/deploy/foodie-production/.deployed` |
-| Testes | `Verificação` e `Auditoria Java (crítica)` verdes na PR #185, e a `Verificação` verde no **`69acf25`**. No PC, em 23/12, sobre a branch da PR #185: **101 testes do site**, tipos e build. Os Java e os smokes rodaram no PC pela última vez no mesmo dia, na branch da PR #183 (a #185 não muda a API): **1.000 testes Java** sem falhas nem pulados (com os de MariaDB) e oito smokes em banco efêmero (sem o da implantação inicial). Os da cozinha, das ferramentas e do deploy, na branch da marca |
+| Testes | `Verificação` e `Auditoria Java (crítica)` verdes na PR #185, e a `Verificação` verde no **`69acf25`**. No PC, em 23/12, sobre a branch do menu do administrador: **111 testes do site**, tipos e build. Os Java e os smokes rodaram no PC pela última vez no mesmo dia, na branch da PR #183 (a #185 e o menu do administrador não mudam a API): **1.000 testes Java** sem falhas nem pulados (com os de MariaDB) e oito smokes em banco efêmero (sem o da implantação inicial). Os da cozinha, das ferramentas e do deploy, na branch da marca |
 | Verificação canônica | `VERIFY_INTEGRATION=1 pnpm verify` |
 | Disco da VPS | **62%** (14 GB livres) em 23/12 às 17:34 UTC, logo depois da publicação. O timer limpa a cada 2 dias (04:30 UTC) quando o disco passa de 60% |
 | Memória da VPS | em 23/12 às 17:34 UTC: 2,0 GB disponíveis e **1,1 GB de swap em uso**. Contêineres do staging logo depois da publicação: api 315 de 640 MB, web 117 de 256 MB, db 27 de 256 MB. Kernel `6.8.0-151` com **reinício pendente** (B12 do checklist) |
-| Árvore de trabalho | branch **`docs/estado-atual-2026-12-23-menu`** (esta atualização). Não versionados: `.claude/` e `platform/.m2-cache/` |
+| Árvore de trabalho | branch **`fix/menu-permissoes-admin`** (esta atualização). Não versionados: `.claude/` e `platform/.m2-cache/` |
 
 Como o deploy é confirmado: não há `.git` na VPS (é cópia, não clone), então o
 `.deployed` é a fonte (sha, sha256, schema, data). Quando ele é dúvida, o commit
@@ -101,8 +102,17 @@ backup antes, e três em 23/12 (`db32ae8`, `4f24798` e `69acf25`).
 - **Painel conforme a permissão (PR #185):** o menu da loja oferecia telas que a API recusa, e algumas mostravam
   vazio enganoso. Agora o menu e as páginas seguem a mesma regra (`painel/store-access.ts`). Conferido no staging em
   23/12 com uma conta só de pedidos e PDV, que também mostrou o aviso do PDV sem `payments.manage` (A6). A mesma PR
-  faz entrar a conta sem "Ver pedidos" (loja, cozinha e administrador restrito), que voltava para `/entrar`: isso
-  foi conferido só no PC, com API simulada. O menu do administrador com papel restrito não foi revisado.
+  faz entrar a conta sem "Ver pedidos", que voltava para `/entrar`: conferido no staging em 23/12 com uma conta da
+  loja só de catálogo; cozinha e administrador restrito, só no PC, com API simulada.
+- **Menu do administrador com papel restrito:** tinha o mesmo defeito, com nove telas do menu abertas a quem a API
+  recusa. O menu, as páginas e as abas de Promoções e Financeiro passam a seguir `painel/admin-access.ts`, com teste
+  que compara a regra da maioria das telas com os controladores da API; tela nova precisa entrar nessa lista ou fica
+  fechada. Conferido no PC, com API simulada: acesso total, nenhum acesso e 15 permissões, uma de cada vez. Depois do
+  deploy, conferir no staging com um administrador de teste com papel restrito. Pedidos e Operação continuam fora do
+  menu da administração, como já estavam, e abrem pelo endereço.
+- **Data das despesas `(a confirmar)`:** com a API simulada, uma despesa de 01/12 apareceu como 30/11 no Financeiro
+  do administrador: o site lê a data sem hora como UTC. O Financeiro da loja usa o mesmo cálculo. Para confirmar,
+  lançar uma despesa no staging e comparar a data. Não corrigido.
 - **Risco aceito (PR #181):** a GHSA-qrf8-rpgm-gx6r (CVE-2026-59414, Spring Boot 3.5.16) passou a crítica em 22/12
   e só tem correção no Spring Boot 4. O dono aceitou como risco documentado: a API não usa o Spring Security.
   São três críticas aceitas no `ci.yml`, a rever na migração.

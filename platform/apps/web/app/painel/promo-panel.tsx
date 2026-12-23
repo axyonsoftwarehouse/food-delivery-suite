@@ -5,32 +5,19 @@ import { api, money, useApp } from '../app-context';
 import { uploadFile } from '../files';
 import { type IconName } from '../icons';
 import { badgeClass, subscriptionStatus } from '../subscription-format';
+import { ADMIN_PROMO_TABS, openTabs } from './admin-access';
 import { AdminPage } from './admin-kit';
 import { Card, Empty, Tabs } from './kit';
 
-type Tab = { id: string; label: string };
-const TABS: Tab[] = [
-  { id: 'campaigns', label: 'Campanhas' },
-  { id: 'banners', label: 'Banners' },
-  { id: 'ads', label: 'Anúncios' },
-  { id: 'cuisines', label: 'Cozinhas' },
-  { id: 'subscriptions', label: 'Assinaturas' },
-  { id: 'reviews', label: 'Avaliações' },
-  { id: 'cashback', label: 'Cashback' },
-  { id: 'reasons', label: 'Motivos' },
-  { id: 'refunds', label: 'Reembolsos' },
-  { id: 'messages', label: 'Mensagens' },
-  { id: 'loyalty', label: 'Fidelidade' },
-  { id: 'referrals', label: 'Indicações' },
-];
-
 export default function PromoPanel() {
   const { setMessage, permissions } = useApp();
-  const [tab, setTab] = useState('campaigns');
+  const tabs = openTabs(ADMIN_PROMO_TABS, permissions);
+  const [chosen, setTab] = useState('');
+  const tab = tabs.some((item) => item.id === chosen) ? chosen : tabs[0]?.id ?? '';
   return <AdminPage>
-    <Tabs label="Seções de promoções" tabs={TABS} value={tab} onChange={setTab} />
+    <Tabs label="Seções de promoções" tabs={tabs} value={tab} onChange={setTab} />
     {tab === 'campaigns' && <Campaigns onMessage={setMessage} />}
-    {tab === 'banners' && <Banners onMessage={setMessage} />}
+    {tab === 'banners' && <Banners onMessage={setMessage} canUpload={permissions.includes('catalog.manage')} />}
     {tab === 'ads' && <Ads onMessage={setMessage} />}
     {tab === 'cuisines' && <Cuisines onMessage={setMessage} />}
     {tab === 'subscriptions' && <Subscriptions onMessage={setMessage} />}
@@ -92,7 +79,7 @@ function Campaigns({ onMessage }: { onMessage: (m: string) => void }) {
   </>;
 }
 
-function Banners({ onMessage }: { onMessage: (m: string) => void }) {
+function Banners({ onMessage, canUpload }: { onMessage: (m: string) => void; canUpload: boolean }) {
   const { rows, reload } = useJsonArray<{ id: number; title: string; image_url: string; link_url: string | null; active: boolean }>('/admin/commerce/banners', onMessage);
   const [title, setTitle] = useState('');
   const [imageUrl, setImageUrl] = useState('');
@@ -110,7 +97,8 @@ function Banners({ onMessage }: { onMessage: (m: string) => void }) {
       <div className="pr-card-head"><h2>Novo banner</h2></div>
       <label className="pr-field">Título<input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={160} /></label>
       <label className="pr-field">Imagem (URL)<input value={imageUrl} onChange={(e) => setImageUrl(e.target.value)} required maxLength={512} /></label>
-      <label className="pr-field">Ou envie a imagem<input className="ad-upload" type="file" accept="image/png,image/jpeg,image/webp,image/gif" disabled={uploading} onChange={(e) => { const file = e.target.files?.[0]; if (file) void uploadImage(file); e.target.value = ''; }} /></label>
+      {/* O envio de imagem pública pede catalog.manage na API; sem ela, só a URL. */}
+      {canUpload && <label className="pr-field">Ou envie a imagem<input className="ad-upload" type="file" accept="image/png,image/jpeg,image/webp,image/gif" disabled={uploading} onChange={(e) => { const file = e.target.files?.[0]; if (file) void uploadImage(file); e.target.value = ''; }} /></label>}
       {imageUrl && <img className="ad-preview" src={imageUrl} alt="Prévia do banner" />}
       <label className="pr-field">Link (opcional)<input value={linkUrl} onChange={(e) => setLinkUrl(e.target.value)} maxLength={512} /></label>
       <div className="ad-form-foot"><button className="pr-btn pr-btn--primary">Criar banner</button></div>

@@ -6,6 +6,7 @@ import AdminAuditPanel from '../../admin-audit-panel';
 import PaymentAccountCard from '../../payment-account-card';
 import StoreContactCard from '../../store-contact-card';
 import { Empty } from '../../kit';
+import { settingsGroupFromSlug } from '../sections';
 import { useApp } from '../../../app-context';
 
 /** Sem a permissão da seção, avisa em vez de deixar a página em branco (a regra continua a mesma). */
@@ -31,6 +32,11 @@ export default function ConfiguracoesSectionPage() {
   if (section === 'auditoria') {
     if (!user) return null;
     return user.role === 'admin' && permissions.includes('audit.view') ? <AdminAuditPanel /> : <NoAccess />;
+  }
+
+  if (section && settingsGroupFromSlug(section)) {
+    if (!user) return null;
+    if (user.role !== 'admin' || !permissions.includes('settings.manage')) return <NoAccess />;
   }
 
   return <SettingsPanel section={section ?? 'conta'} />;

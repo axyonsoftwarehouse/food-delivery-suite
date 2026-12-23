@@ -6,7 +6,8 @@ import { AdminPage } from './admin-kit';
 import { Card, Empty, Switch } from './kit';
 
 export default function AdminOperationPanel() {
-  const { catalog, couriers, busy, run, askReason } = useApp();
+  const { catalog, couriers, busy, run, askReason, permissions } = useApp();
+  const canManageStores = permissions.includes('restaurants.manage');
   // Entregador sem loja (migração de 08/10/2026): o suporte liga a uma loja, com motivo na trilha dela.
   const linkToStore = async (courierId: number) => {
     const restaurantId = Number(linkTarget[courierId] || 0);
@@ -29,7 +30,7 @@ export default function AdminOperationPanel() {
       <p className="ad-help">Pausar a loja, editar cardápio, preços e horários é feito no <a href="/painel/suporte">modo suporte</a>, com motivo e trilha visível para a loja.</p>
     </Card>
 
-    <form className="pr-card pr-form" onSubmit={(event) => { event.preventDefault(); const id = Number(locationRestaurantId || catalog.restaurants[0]?.id || 0); const latitude = locationLat.trim() ? Number(locationLat.replace(',', '.')) : undefined; const longitude = locationLng.trim() ? Number(locationLng.replace(',', '.')) : undefined; run(() => api(`/admin/restaurants/${id}/location`, { method: 'PATCH', body: JSON.stringify({ addressText: locationAddress, latitude, longitude }) }), 'Localização atualizada.'); }}>
+    {canManageStores && <form className="pr-card pr-form" onSubmit={(event) => { event.preventDefault(); const id = Number(locationRestaurantId || catalog.restaurants[0]?.id || 0); const latitude = locationLat.trim() ? Number(locationLat.replace(',', '.')) : undefined; const longitude = locationLng.trim() ? Number(locationLng.replace(',', '.')) : undefined; run(() => api(`/admin/restaurants/${id}/location`, { method: 'PATCH', body: JSON.stringify({ addressText: locationAddress, latitude, longitude }) }), 'Localização atualizada.'); }}>
       <div className="pr-card-head"><h2>Origem da entrega</h2></div>
       <p className="ad-help">Usada para calcular distância e tempo. Com token do Mapbox, basta o endereço.</p>
       <div className="pr-form-row">
@@ -41,18 +42,18 @@ export default function AdminOperationPanel() {
         <label className="pr-field">Longitude<input inputMode="decimal" value={locationLng} onChange={(event) => setLocationLng(event.target.value)} placeholder="Ex.: -38.5267" /></label>
       </div>
       <div className="ad-form-foot"><button className="pr-btn pr-btn--primary" disabled={busy || !catalog.restaurants.length}>Salvar localização</button></div>
-    </form>
+    </form>}
 
-    <div className="ad-forms">
+    {canManageStores && <div className="ad-forms">
       <form className="pr-card pr-form" onSubmit={(event) => { event.preventDefault(); const id = Number(approvalRestaurantId || catalog.restaurants[0]?.id || 0); run(() => api(`/admin/restaurants/${id}/approval`, { method: 'PATCH', body: JSON.stringify({ approval }) }), 'Aprovação atualizada.'); }}>
         <div className="pr-card-head"><h2>Aprovação</h2></div>
         <label className="pr-field">Restaurante<select value={approvalRestaurantId} onChange={(event) => setApprovalRestaurantId(event.target.value)}>{restaurantOptions}</select></label>
         <label className="pr-field">Situação<select value={approval} onChange={(event) => setApproval(event.target.value)}><option value="approved">Aprovado</option><option value="pending">Pendente</option><option value="denied">Negado</option></select></label>
         <div className="ad-form-foot"><button className="pr-btn pr-btn--primary" disabled={busy || !catalog.restaurants.length}>Salvar aprovação</button></div>
       </form>
-    </div>
+    </div>}
 
-    <Card title="Entregadores" className="pr-card--flush ad-flush">
+    {permissions.includes('couriers.manage') && <Card title="Entregadores" className="pr-card--flush ad-flush">
       <p className="ad-help">Cada entregador é de uma loja, que o cadastra, aprova e opera. Aqui o suporte só liga a uma loja quem ficou sem loja e suspende o acesso; veículo, turnos e incentivos são da operação da loja.</p>
       {couriers.length ? <ul className="pr-list">{couriers.map((courier) => <li className="pr-row" key={courier.id}>
         <span className={`pr-thumb${courier.suspended ? ' is-off' : ''}`} aria-hidden="true">{courier.name.charAt(0)}</span>
@@ -62,16 +63,16 @@ export default function AdminOperationPanel() {
           <span className="ad-badges"><span className={`pr-badge${courier.restaurant_id && courier.approved ? ' is-brand' : ' is-warning'}`}>{courier.restaurant_id ? `${courier.restaurant_name ?? `Loja #${courier.restaurant_id}`} · ${courier.approved ? 'aprovado' : 'aguardando aprovação da loja'}` : 'Sem loja: não recebe pedidos'}</span></span>
         </div>
         <div className="pr-row-actions">
-          {!courier.restaurant_id && <>
+          {!courier.restaurant_id && permissions.includes('support.act') && <>
             <select className="ad-row-select" value={linkTarget[courier.id] ?? ''} aria-label={`Loja de ${courier.name}`} onChange={(event) => setLinkTarget({ ...linkTarget, [courier.id]: event.target.value })}><option value="">Loja</option>{catalog.restaurants.map((restaurant) => <option key={restaurant.id} value={restaurant.id}>{restaurant.name}</option>)}</select>
             <button type="button" className="pr-btn pr-btn--sm pr-btn--soft" disabled={busy || !linkTarget[courier.id]} onClick={() => void linkToStore(courier.id)}>Ligar à loja</button>
           </>}
           <button type="button" className={`pr-btn pr-btn--sm${courier.suspended ? ' pr-btn--soft' : ' pr-btn--danger'}`} disabled={busy} onClick={() => run(() => api(`/admin/couriers/${courier.id}/suspension`, { method: 'PATCH', body: JSON.stringify({ suspended: !courier.suspended }) }), courier.suspended ? 'Entregador reativado.' : 'Entregador suspenso e sessões encerradas.')}>{courier.suspended ? 'Reativar' : 'Suspender'}</button>
         </div>
       </li>)}</ul> : <Empty icon="bike">Nenhum entregador cadastrado.</Empty>}
-    </Card>
+    </Card>}
 
-    <ModuleToggles />
+    {permissions.includes('settings.manage') && <ModuleToggles />}
   </AdminPage>;
 }
 

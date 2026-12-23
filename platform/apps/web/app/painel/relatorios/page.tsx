@@ -1,10 +1,8 @@
 'use client';
 
+import AdminGate from '../admin-gate';
 import ReportsPanel from '../reports-panel';
-import { useApp } from '../../app-context';
 
 export default function RelatoriosPage() {
-  const { user } = useApp();
-  if (!user || user.role !== 'admin') return <section className="panel"><div className="empty-state">Relatórios disponíveis para a administração.</div></section>;
-  return <ReportsPanel />;
+  return <AdminGate href="/painel/relatorios"><ReportsPanel /></AdminGate>;
 }
