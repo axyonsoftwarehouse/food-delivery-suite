@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { api, money, useApp } from '../app-context';
 import PaymentsPanel from '../PaymentsPanel';
+import { dayLabel, localToday } from '../date-only';
 import { Icon } from '../icons';
 import { ADMIN_FINANCE_TABS, openTabs } from './admin-access';
 import { AdminPage, DateRange } from './admin-kit';
@@ -12,8 +13,6 @@ type Expense = { id: number; category: string; description: string; amount_cents
 type LedgerEntry = { id: number; party: string; party_id: number | null; order_id: number | null; kind: string; amount_cents: number; description: string; created_at: string };
 
 const KIND_LABEL: Record<string, string> = { sale: 'Venda', commission: 'Comissão', delivery_fee: 'Entrega', tip: 'Gorjeta', refund: 'Estorno', payout: 'Repasse', adjustment: 'Ajuste' };
-
-function today() { return new Date().toISOString().slice(0, 10); }
 
 function isoDaysAgo(days: number) {
   const date = new Date();
@@ -41,13 +40,13 @@ export default function FinancePanel() {
 
 
 function ExpensesTab({ onMessage, canManage }: { onMessage: (m: string) => void; canManage: boolean }) {
-  const [from, setFrom] = useState(today().slice(0, 8) + '01');
-  const [to, setTo] = useState(today());
+  const [from, setFrom] = useState(localToday().slice(0, 8) + '01');
+  const [to, setTo] = useState(localToday());
   const [data, setData] = useState<{ items: Expense[]; totalCents: number } | null>(null);
   const [category, setCategory] = useState('');
   const [description, setDescription] = useState('');
   const [amount, setAmount] = useState('');
-  const [incurredAt, setIncurredAt] = useState(today());
+  const [incurredAt, setIncurredAt] = useState(localToday());
   const [busy, setBusy] = useState(false);
 
   const load = useCallback(async () => {
@@ -92,7 +91,7 @@ function ExpensesTab({ onMessage, canManage }: { onMessage: (m: string) => void;
       <section className="pr-card pr-card--flush ad-flush">
         <div className="pr-card-head"><h2>Despesas</h2><span className="ad-total">Total no período<strong>{money(data?.totalCents ?? 0)}</strong></span></div>
         {data?.items.length ? <ul className="pr-list">{data.items.map((item) => <li className="pr-row ad-keep" key={item.id}>
-          <div className="pr-row-main"><strong>{item.category}</strong><span>{[item.description, new Date(item.incurred_at).toLocaleDateString('pt-BR'), item.created_by_name].filter(Boolean).join(' · ')}</span></div>
+          <div className="pr-row-main"><strong>{item.category}</strong><span>{[item.description, dayLabel(item.incurred_at), item.created_by_name].filter(Boolean).join(' · ')}</span></div>
           <span className="pr-row-value pr-num">{money(item.amount_cents)}</span>
           {canManage && <button type="button" className="pr-icon-button ad-remove" aria-label={`Excluir despesa ${item.category}`} title="Excluir" disabled={busy} onClick={() => void remove(item)}><Icon name="trash" size={17} /></button>}
         </li>)}</ul> : <Empty icon="wallet">Sem despesas no período.</Empty>}

@@ -4,8 +4,8 @@
 > documentos datados mantêm o nome antigo, e os identificadores técnicos também (lista no `.hermes.md`).
 
 Documento vivo. Última atualização: **23/12/2026** (§0, §0.4 e §5: telas da loja com assinatura expirada
-corrigidas, recusa de pedido e de recorrência nessa loja, e menu do painel, da loja e da administração, conforme
-a permissão da conta). Em 22/12: marca Feastly e schema `082` no staging, Tomcat corrigido,
+corrigidas, recusa de pedido e de recorrência nessa loja, menu do painel, da loja e da administração, conforme
+a permissão da conta, e datas sem hora). Em 22/12: marca Feastly e schema `082` no staging, Tomcat corrigido,
 dependências em dia e alertas da VPS recuperados. O que entrou entre 16/11 e 09/12 **não foi
 revisado item a item** aqui: a fonte é o `git log` e o `CHECKLIST_LANCAMENTO.md`.
 Atualização anterior: **16/11/2026, noite** (§0, §0.3 e §5: árvore e segredos da produção
@@ -46,18 +46,18 @@ Mantenha curto. Se crescer, corte.
 
 | Item | Valor |
 | --- | --- |
-| `origin/main` | **`1c3f2c2`** — merge da PR #186 (só documentação), 23/12, com a `Verificação` verde. O último commit de código antes dele é o `69acf25` (PR #185). Depois entra a PR do menu do administrador (branch `fix/menu-permissoes-admin`), que já traz esta atualização. A numeração **reiniciou** na migração do repositório (06/10): as PRs a partir de #1 são as do `axyonsoftwarehouse` |
-| Em revisão | a PR do menu do administrador com papel restrito (23/12), com esta documentação junto |
-| **Código na VPS** | **`69acf25`** — publicado pelo **botão do GitHub** em **23/12 17:33 UTC** (run `51394523963`, sucesso). `.deployed` conferido: `sha=69acf25`, `ambiente=staging`, `schema=082`, `previous=4f24798` |
+| `origin/main` | **`e8de63b`** — merge da PR #187 (menu do administrador), 23/12. A `Verificação` falhou na primeira vez porque o Maven Central recusou um download (erro 429) e passou ao ser refeita, no mesmo commit. Depois entra a PR das datas sem hora (branch `fix/data-sem-hora`), que já traz esta atualização. A numeração **reiniciou** na migração do repositório (06/10): as PRs a partir de #1 são as do `axyonsoftwarehouse` |
+| Em revisão | a PR das datas sem hora (23/12), com esta documentação junto |
+| **Código na VPS** | **`e8de63b`** — publicado pelo **botão do GitHub** em **23/12 18:45 UTC** (run `51409341722`, sucesso). `.deployed` conferido: `sha=e8de63b`, `ambiente=staging`, `schema=082`, `previous=69acf25` |
 | Schema (`/ready`) | **`082`** na VPS e no `main` (`{"schemaVersion":"082","status":"ready"}` em 23/12). Última migration: `V082__rename_brand_to_feastly` |
-| Distância | o menu do administrador conforme a permissão (§0.4), só no site, sem migration nem mudança na API. **Precisa de deploy** depois do merge; até lá, a VPS continua no `69acf25` |
+| Distância | a correção das datas sem hora (§0.4), só no site, sem migration nem mudança na API. **Precisa de deploy** depois do merge; até lá, a VPS continua no `e8de63b` |
 | Ambientes na VPS | **só o staging** (`foodie-staging`) roda, reconferido em 22/12: nenhum contêiner nem `.deployed` da produção. As pendências a seguir são de 16/11 e não foram reconferidas `(a confirmar)`. A **árvore da produção existe** (`/home/deploy/foodie-production`, com `.env` e segredos gerados lá), mas **nada subiu**: faltam o domínio, a aplicação de produção do Mercado Pago, as credenciais da assinatura, o e-mail real e o `WEBPUSH_SUBJECT` (§0.3) |
 | Registro de deploy | `/home/deploy/foodie-platform/.deployed` (sha, ambiente, sha256, schema, data); a produção terá o seu em `/home/deploy/foodie-production/.deployed` |
-| Testes | `Verificação` e `Auditoria Java (crítica)` verdes na PR #185, e a `Verificação` verde no **`69acf25`**. No PC, em 23/12, sobre a branch do menu do administrador: **111 testes do site**, tipos e build. Os Java e os smokes rodaram no PC pela última vez no mesmo dia, na branch da PR #183 (a #185 e o menu do administrador não mudam a API): **1.000 testes Java** sem falhas nem pulados (com os de MariaDB) e oito smokes em banco efêmero (sem o da implantação inicial). Os da cozinha, das ferramentas e do deploy, na branch da marca |
+| Testes | `Verificação` e `Auditoria Java (crítica)` verdes no **`e8de63b`**. No PC, em 23/12, sobre a branch das datas: **113 testes do site**, tipos e build, e os 5 testes Java do Financeiro. Os Java e os smokes rodaram no PC pela última vez no mesmo dia, na branch da PR #183 (as mudanças seguintes não alteram a API): **1.000 testes Java** sem falhas nem pulados (com os de MariaDB) e oito smokes em banco efêmero (sem o da implantação inicial). Os da cozinha, das ferramentas e do deploy, na branch da marca |
 | Verificação canônica | `VERIFY_INTEGRATION=1 pnpm verify` |
-| Disco da VPS | **62%** (14 GB livres) em 23/12 às 17:34 UTC, logo depois da publicação. O timer limpa a cada 2 dias (04:30 UTC) quando o disco passa de 60% |
-| Memória da VPS | em 23/12 às 17:34 UTC: 2,0 GB disponíveis e **1,1 GB de swap em uso**. Contêineres do staging logo depois da publicação: api 315 de 640 MB, web 117 de 256 MB, db 27 de 256 MB. Kernel `6.8.0-151` com **reinício pendente** (B12 do checklist) |
-| Árvore de trabalho | branch **`fix/menu-permissoes-admin`** (esta atualização). Não versionados: `.claude/` e `platform/.m2-cache/` |
+| Disco da VPS | **62%** (14 GB livres) em 23/12 às 18:46 UTC, logo depois da publicação. O timer limpa a cada 2 dias (04:30 UTC) quando o disco passa de 60% |
+| Memória da VPS | em 23/12 às 18:46 UTC: 1,9 GB disponíveis e **1,2 GB de swap em uso**. Contêineres do staging às 17:34 UTC: api 315 de 640 MB, web 117 de 256 MB, db 27 de 256 MB. Kernel `6.8.0-151` com **reinício pendente** (B12 do checklist) |
+| Árvore de trabalho | branch **`fix/data-sem-hora`** (esta atualização). Não versionados: `.claude/` e `platform/.m2-cache/` |
 
 Como o deploy é confirmado: não há `.git` na VPS (é cópia, não clone), então o
 `.deployed` é a fonte (sha, sha256, schema, data). Quando ele é dúvida, o commit
@@ -79,7 +79,7 @@ existir, os dois só servem para isso no futuro.
 ### 0.4 Marca Feastly, assinatura expirada, dependências e alertas (22 e 23/12/2026)
 
 **No staging:** quatro publicações em 22/12 (`8ca54bc`, `59737e0`, `b89b878` e `5143bb2`), todas com
-backup antes, e três em 23/12 (`db32ae8`, `4f24798` e `69acf25`).
+backup antes, e quatro em 23/12 (`db32ae8`, `4f24798`, `69acf25` e `e8de63b`).
 - **Marca (PR #176, `V082`):** textos, logo, PWA, e-mails e páginas legais. As seis páginas do banco foram
   comparadas com uma cópia de antes da migração: mudou só o nome. Os painéis da loja, do administrador, do
   entregador e do cliente foram conferidos com login em 22/12. Faltam um e-mail real e o app da cozinha num aparelho.
@@ -103,19 +103,28 @@ backup antes, e três em 23/12 (`db32ae8`, `4f24798` e `69acf25`).
   vazio enganoso. Agora o menu e as páginas seguem a mesma regra (`painel/store-access.ts`). Conferido no staging em
   23/12 com uma conta só de pedidos e PDV, que também mostrou o aviso do PDV sem `payments.manage` (A6). A mesma PR
   faz entrar a conta sem "Ver pedidos", que voltava para `/entrar`: conferido no staging em 23/12 com uma conta da
-  loja só de catálogo; cozinha e administrador restrito, só no PC, com API simulada.
-- **Menu do administrador com papel restrito:** tinha o mesmo defeito, com nove telas do menu abertas a quem a API
+  loja só de catálogo e outra de administrador restrito; cozinha, só no PC, com API simulada.
+- **Menu do administrador com papel restrito (PR #187):** tinha o mesmo defeito, com nove telas do menu abertas a quem a API
   recusa. O menu, as páginas e as abas de Promoções e Financeiro passam a seguir `painel/admin-access.ts`, com teste
   que compara a regra da maioria das telas com os controladores da API; tela nova precisa entrar nessa lista ou fica
-  fechada. Conferido no PC, com API simulada: acesso total, nenhum acesso e 15 permissões, uma de cada vez. Depois do
-  deploy, conferir no staging com um administrador de teste com papel restrito. Pedidos e Operação continuam fora do
+  fechada. Conferido no PC, com API simulada: acesso total, nenhum acesso e 15 permissões, uma de cada vez.
+  Conferido no staging em 23/12 com um administrador só de clientes e de ver o financeiro: menu com cinco itens, abas
+  certas e aviso nas oito telas fechadas testadas pelo endereço. O botão de excluir despesa só foi conferido no PC,
+  porque o staging não tem despesas. Pedidos e Operação continuam fora do
   menu da administração, como já estavam, e abrem pelo endereço.
-- **Data das despesas `(a confirmar)`:** com a API simulada, uma despesa de 01/12 apareceu como 30/11 no Financeiro
-  do administrador: o site lê a data sem hora como UTC. O Financeiro da loja usa o mesmo cálculo. Para confirmar,
-  lançar uma despesa no staging e comparar a data. Não corrigido.
+- **Datas sem hora:** o defeito era real. A API manda só o dia (`2026-12-23`), o site lia como meia-noite em UTC e
+  mostrava **um dia antes** no Brasil. Atingia as despesas e o relatório diário, na administração e na loja. O dia
+  gravado era o escolhido; só a exibição errava. No formulário de despesa, a data sugerida também passava para o dia
+  seguinte depois das 21h, e essa **ia para o banco** se ninguém a trocasse. As telas passam a usar `app/date-only.ts`.
+  Conferido no PC, com API simulada; falta conferir no staging depois do deploy.
+- **Dia dos relatórios em UTC (achado, não corrigido):** a API e o banco usam UTC, e os relatórios agrupam por
+  `DATE(created_at)`. Pelo código, um pedido feito depois das 21h no Brasil conta no dia seguinte, no relatório
+  diário, nos ganhos por dia e no painel de indicadores. Ainda não reproduzido com um pedido real `(a confirmar)`.
 - **Risco aceito (PR #181):** a GHSA-qrf8-rpgm-gx6r (CVE-2026-59414, Spring Boot 3.5.16) passou a crítica em 22/12
   e só tem correção no Spring Boot 4. O dono aceitou como risco documentado: a API não usa o Spring Security.
-  São três críticas aceitas no `ci.yml`, a rever na migração.
+- **Risco aceito (PR #188):** a GHSA-cqhh-73qg-8434 (CVE-2026-59313, `spring-webmvc` 6.2.19) passou a crítica em
+  23/12. A correção aberta só existe no Spring Boot 4; a 6.2.20 exige suporte pago. O dono aceitou: a API não usa
+  rotas funcionais nem SSE. São quatro críticas aceitas no `ci.yml`, a rever na migração.
 
 **Alertas que ficaram desligados de 09/12 a 22/12.** O alerta de disco (`DiscoBaixo`) e os dois da Easy Prospect
 tinham sido criados direto na VPS em 01/12 e só estavam na PR #160, ainda aberta. O deploy de 09/12
