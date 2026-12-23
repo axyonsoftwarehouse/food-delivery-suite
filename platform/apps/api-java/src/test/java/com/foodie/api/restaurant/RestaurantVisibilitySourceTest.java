@@ -19,14 +19,15 @@ import org.junit.jupiter.api.Test;
 class RestaurantVisibilitySourceTest {
     private static final Path SOURCES = Path.of("src/main/java/com/foodie/api");
 
-    /** Caminhos do cliente: catálogo, cobertura por CEP, carrinho, pedido, vitrine e cotação de entrega. */
+    /** Caminhos do cliente: catálogo, cobertura por CEP, carrinho, pedido, vitrine, cotação de entrega e recorrência. */
     private static final List<String> CUSTOMER_FACING = List.of(
         "catalog/CatalogRepository.java",
         "catalog/PostalCoverageService.java",
         "orders/CartService.java",
         "orders/OrderService.java",
         "restaurant/StorefrontController.java",
-        "routing/DeliveryController.java");
+        "routing/DeliveryController.java",
+        "subscriptions/SubscriptionController.java");
 
     private static final Pattern BARE_ACTIVE = Pattern.compile("r\\.active\\s*=\\s*TRUE", Pattern.CASE_INSENSITIVE);
     private static final Pattern BARE_ACTIVE_COLUMN = Pattern.compile("r\\.active\\s+AS\\s+restaurant_active", Pattern.CASE_INSENSITIVE);

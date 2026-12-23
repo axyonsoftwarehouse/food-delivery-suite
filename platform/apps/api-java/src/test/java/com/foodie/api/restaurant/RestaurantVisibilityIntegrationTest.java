@@ -1,10 +1,39 @@
 package com.foodie.api.restaurant;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.foodie.api.ApiException;
+import com.foodie.api.admin.AdminAuditService;
+import com.foodie.api.admin.AdminPermissionService;
+import com.foodie.api.auth.AuthRepository;
+import com.foodie.api.auth.AuthService;
+import com.foodie.api.auth.EmailVerificationGuard;
 import com.foodie.api.auth.User;
+import com.foodie.api.catalog.AddonService;
 import com.foodie.api.catalog.CatalogRepository;
+import com.foodie.api.catalog.PostalCoverageService;
+import com.foodie.api.finance.LedgerService;
 import com.foodie.api.hours.RestaurantHoursService;
+import com.foodie.api.notifications.NotificationService;
+import com.foodie.api.orders.CampaignService;
+import com.foodie.api.orders.CartService;
+import com.foodie.api.orders.CouponService;
+import com.foodie.api.orders.OrderService;
+import com.foodie.api.orders.PaymentService;
+import com.foodie.api.permissions.PermissionService;
+import com.foodie.api.rewards.RewardsService;
+import com.foodie.api.routing.DeliveryService;
+import com.foodie.api.settings.SettingsService;
+import com.foodie.api.subscriptions.SubscriptionBillingAccount;
+import com.foodie.api.subscriptions.SubscriptionBillingService;
+import com.foodie.api.subscriptions.SubscriptionChargeRepository;
+import com.foodie.api.subscriptions.SubscriptionController;
+import com.foodie.api.support.SupportActionService;
 import com.foodie.api.support.SupportQueryService;
 import java.sql.PreparedStatement;
 import java.sql.Statement;
@@ -17,7 +46,9 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.springframework.jdbc.support.GeneratedKeyHolder;
 
@@ -31,6 +62,9 @@ class RestaurantVisibilityIntegrationTest {
     private JdbcTemplate jdbc;
     private long packageId;
     private final List<Long> restaurants = new ArrayList<>();
+    private User customer;
+    private long zoneId;
+    private long addressId;
 
     @BeforeEach
     void setUp() {
@@ -43,6 +77,14 @@ class RestaurantVisibilityIntegrationTest {
     @AfterEach
     void cleanUp() {
         if (jdbc == null) return;
+        if (customer != null) {
+            jdbc.update("DELETE FROM subscriptions WHERE customer_id = ?", customer.id());
+            jdbc.update("DELETE FROM cart_items WHERE user_id = ?", customer.id());
+            jdbc.update("DELETE FROM restaurant_zones WHERE zone_id = ?", zoneId);
+            jdbc.update("DELETE FROM addresses WHERE user_id = ?", customer.id());
+            jdbc.update("DELETE FROM users WHERE id = ?", customer.id());
+            jdbc.update("DELETE FROM zones WHERE id = ?", zoneId);
+        }
         for (long id : restaurants) {
             jdbc.update("DELETE FROM products WHERE restaurant_id = ?", id);
             jdbc.update("DELETE FROM categories WHERE restaurant_id = ?", id);
@@ -111,8 +153,8 @@ class RestaurantVisibilityIntegrationTest {
     @Test
     void osProdutosDaLojaExpiradaAparecemSoParaEla() {
         long own = store("expired");
-        long category = insert("INSERT INTO categories (restaurant_id, name) VALUES (?, 'Pratos')", own);
-        long product = insert("INSERT INTO products (restaurant_id, category_id, name, description, price_cents) VALUES (?, ?, 'Prato A6', '', 1000)", own, category);
+        long product = product(own);
+        long category = jdbc.queryForObject("SELECT category_id FROM products WHERE id = ?", Long.class, product);
         var catalog = new CatalogRepository(jdbc, new RestaurantHoursService(jdbc));
         User owner = new User(1, "Dona", "dona@loja.test", "restaurant", own);
         assertEquals(List.of(product), idsOf(catalog.products(owner), own));
@@ -126,6 +168,90 @@ class RestaurantVisibilityIntegrationTest {
         long expired = store("active", "expired");
         var rows = new SupportQueryService(jdbc, new RestaurantHoursService(jdbc)).search(String.valueOf(expired), 5);
         assertEquals("expired", rows.getFirst().get("subscriptionStatus"));
+    }
+
+    @Test
+    void aRecorrenciaSoECadastradaEmLojaVendendo() {
+        long expired = store("expired");
+        long active = store("active");
+        customerNear(expired, active);
+
+        ApiException refused = assertThrows(ApiException.class, () -> subscribe(expired));
+        assertEquals("400 Restaurante indisponível", refused.status() + " " + refused.getMessage());
+        assertEquals(List.of(), jdbc.queryForList("SELECT id FROM subscriptions WHERE restaurant_id = ?", Long.class, expired));
+
+        assertEquals(201, subscribe(active));
+    }
+
+    /** O prato entrou no carrinho com a loja vendendo; a assinatura venceu antes de o cliente finalizar. */
+    @Test
+    void oCarrinhoMontadoAntesDeVencerNaoViraPedido() {
+        for (String orderType : List.of("take_away", "delivery")) {
+            long store = store("active");
+            customerNear(store);
+            long product = product(store);
+            CartService cart = closedStoreCart();
+            cart.change(customer, product, 0, null, null, 1);
+            // Vendendo, o pedido passa pela regra da loja e só para no horário (o teste deixa a loja fechada).
+            assertEquals("409 Restaurante está fora do horário de funcionamento", checkoutError(cart, orderType));
+
+            jdbc.update("UPDATE restaurant_subscriptions SET status = 'expired' WHERE restaurant_id = ?", store);
+
+            assertEquals("delivery".equals(orderType) ? "400 Restaurante não atende este endereço ou está fechado" : "400 Restaurante indisponível",
+                checkoutError(cart, orderType));
+            assertEquals(0, jdbc.queryForObject("SELECT COUNT(*) FROM orders WHERE restaurant_id = ?", Integer.class, store));
+        }
+    }
+
+    private int subscribe(long restaurantId) {
+        AuthService auth = mock(AuthService.class);
+        when(auth.requireUser("t", "customer")).thenReturn(customer);
+        var controller = new SubscriptionController(auth, mock(EmailVerificationGuard.class), mock(AdminPermissionService.class),
+            mock(AdminAuditService.class), jdbc, mock(SubscriptionChargeRepository.class), mock(PermissionService.class),
+            mock(SubscriptionBillingService.class), mock(SubscriptionBillingAccount.class), 15);
+        return controller.createSubscription("t", new SubscriptionController.SubscriptionRequest(restaurantId, addressId, 7, null,
+            List.of(new SubscriptionController.Item(product(restaurantId), null, 1)), "cash", null)).getStatusCode().value();
+    }
+
+    private String checkoutError(CartService cart, String orderType) {
+        ApiException error = assertThrows(ApiException.class, () -> cart.checkout(customer, "delivery".equals(orderType) ? addressId : null, 1000, null, null,
+            "cash", null, null, null, null, orderType, null, null, null, "85999990000", null));
+        return error.status() + " " + error.getMessage();
+    }
+
+    /** Carrinho e pedido de verdade no banco; o horário é falso e deixa toda loja fechada. */
+    @SuppressWarnings("unchecked")
+    private CartService closedStoreCart() {
+        RestaurantHoursService closed = mock(RestaurantHoursService.class);
+        AddonService addons = new AddonService(jdbc);
+        SettingsService settings = mock(SettingsService.class);
+        when(settings.bool(any())).thenReturn(true);
+        OrderService orders = new OrderService(jdbc, new NamedParameterJdbcTemplate(jdbc), mock(PostalCoverageService.class), closed,
+            mock(PaymentService.class), mock(DeliveryService.class), mock(NotificationService.class), addons, mock(CouponService.class),
+            mock(CampaignService.class), mock(LedgerService.class), mock(RewardsService.class), mock(SupportActionService.class),
+            mock(ObjectProvider.class));
+        return new CartService(jdbc, orders, addons, new ObjectMapper(), settings, mock(CampaignService.class), new RestaurantHoursService(jdbc));
+    }
+
+    /** Cliente novo com endereço num bairro que as lojas atendem. */
+    private void customerNear(long... stores) {
+        String suffix = UUID.randomUUID().toString();
+        if (customer == null) {
+            zoneId = insert("INSERT INTO zones (name, neighborhood_key, slug, city, city_key, state) VALUES ('A6', ?, ?, 'Fortaleza', 'fortaleza', 'CE')",
+                "a6 " + suffix, "a6-" + suffix);
+            customer = new AuthRepository(jdbc).createCustomer("Cliente A6", "a6-" + suffix + "@demo.local", "hash");
+            addressId = insert("INSERT INTO addresses (user_id, zone_id, label, street, number, neighborhood, postal_code) "
+                + "VALUES (?, ?, 'Casa', 'Rua A', '1', 'A6', '60000001')", customer.id(), zoneId);
+        }
+        jdbc.update("DELETE FROM cart_items WHERE user_id = ?", customer.id());
+        for (long store : stores) {
+            jdbc.update("INSERT INTO restaurant_zones (restaurant_id, zone_id, fee_cents, minimum_order_cents, delivery_minutes) VALUES (?, ?, 0, 0, 20)", store, zoneId);
+        }
+    }
+
+    private long product(long restaurantId) {
+        long category = insert("INSERT INTO categories (restaurant_id, name) VALUES (?, 'Pratos')", restaurantId);
+        return insert("INSERT INTO products (restaurant_id, category_id, name, description, price_cents) VALUES (?, ?, 'Prato A6', '', 1000)", restaurantId, category);
     }
 
     /** O que `/catalog` responde a quem está no painel: id da loja → está vendendo. */
