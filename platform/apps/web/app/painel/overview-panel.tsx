@@ -6,12 +6,13 @@ import { labels, minutesSince, money, useApp } from '../app-context';
 import AdminDashboard from './admin-dashboard';
 import { Card, Empty, Stat } from './kit';
 import RestaurantSupportPanel from './restaurant-support-panel';
+import { canOpenStorePage } from './store-access';
 
 const ACTIVE = ['placed', 'accepted', 'ready', 'assigned', 'picked_up'];
 const TONE: Record<string, string> = { placed: 'is-warning', accepted: 'is-info', ready: 'is-brand', assigned: 'is-info', picked_up: 'is-info' };
 
 export default function OverviewPanel() {
-  const { user, catalog, orders } = useApp();
+  const { user, catalog, orders, permissions } = useApp();
   const placed = useMemo(() => orders.filter((order) => order.status === 'placed').length, [orders]);
   const active = useMemo(() => orders.filter((order) => ['accepted', 'ready', 'assigned', 'picked_up'].includes(order.status)).length, [orders]);
   // A lista traz só os pedidos recentes: a receita fica limitada a hoje, para o número ter período claro.
@@ -22,6 +23,13 @@ export default function OverviewPanel() {
   const current = useMemo(() => orders.filter((order) => ACTIVE.includes(order.status)), [orders]);
 
   if (user?.role === 'admin') return <AdminDashboard />;
+  // Sem "Ver pedidos" a lista vem vazia: zero aqui seria lido como "nenhum pedido".
+  if (!canOpenStorePage('/painel/pedidos', permissions)) {
+    return <div className="vp-overview">
+      <section className="pr-card"><Empty icon="lock">Você não tem permissão para ver os pedidos. Use o menu para abrir as suas telas.</Empty></section>
+      <RestaurantSupportPanel />
+    </div>;
+  }
 
   return <div className="vp-overview">
     <div className="pr-stats">

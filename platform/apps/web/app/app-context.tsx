@@ -4,6 +4,7 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState } f
 import { useReasonDialog, type ReasonOptions } from './ReasonDialog';
 import { useConfirmDialog, type ConfirmOptions } from './ConfirmDialog';
 import { useCashDialog } from './CashDialog';
+import { emptyWhenForbidden } from './empty-when-forbidden';
 import { roleHome } from './return-path';
 import { FAST_POLL_MS, needsFullRefresh, pollIntervalMs } from './poll-plan';
 
@@ -215,8 +216,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       if (options.full === false && activeUser) {
         const me = activeUser;
         const [orderData, courierData] = await Promise.all([
-          api<Order[]>('/orders'),
-          me.role === 'admin' ? api<Courier[]>('/admin/couriers')
+          emptyWhenForbidden(api<Order[]>('/orders')),
+          me.role === 'admin' ? emptyWhenForbidden(api<Courier[]>('/admin/couriers'))
             : me.role === 'restaurant' || me.role === 'kitchen' ? api<Courier[]>('/restaurant/couriers').catch(() => [] as Courier[]) : Promise.resolve(null),
         ]);
         if (version !== refreshVersion.current) return;
@@ -231,9 +232,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       const me = activeUser === undefined ? (await api<{ user: User | null }>('/me')).user : activeUser;
       const [catalogData, orderData, courierData, zoneData, addressData, permissionData, moduleData] = await Promise.all([
         api<Catalog>(me?.role === 'customer' ? '/catalog/meta' : '/catalog'),
-        me ? api<Order[]>('/orders') : Promise.resolve([]),
+        me ? emptyWhenForbidden(api<Order[]>('/orders')) : Promise.resolve([]),
         // O entregador é da loja (decisão de 08/10/2026): a loja vê os dela; sem permissão de despacho a lista fica vazia.
-        me?.role === 'admin' ? api<Courier[]>('/admin/couriers')
+        me?.role === 'admin' ? emptyWhenForbidden(api<Courier[]>('/admin/couriers'))
           : me?.role === 'restaurant' || me?.role === 'kitchen' ? api<Courier[]>('/restaurant/couriers').catch(() => [] as Courier[]) : Promise.resolve([] as Courier[]),
         api<Zone[]>('/zones'),
         me?.role === 'customer' ? api<Address[]>('/addresses') : Promise.resolve([]),
