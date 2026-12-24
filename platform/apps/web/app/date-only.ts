@@ -13,3 +13,8 @@ export function localToday(now = new Date()) {
   const pad = (part: number) => String(part).padStart(2, '0');
   return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
 }
+
+/** O dia de `days` dias atrás (0 é hoje), para os filtros de período: a API conta cada dia no fuso local, não em UTC. */
+export function localDaysAgo(days: number, now = new Date()) {
+  return localToday(new Date(now.getFullYear(), now.getMonth(), now.getDate() - days));
+}

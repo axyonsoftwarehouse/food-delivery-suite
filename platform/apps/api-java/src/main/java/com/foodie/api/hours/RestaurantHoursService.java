@@ -90,6 +90,12 @@ public class RestaurantHoursService {
         catch (RuntimeException error) { return DEFAULT_ZONE; }
     }
 
+    /** Fuso da loja do entregador, que define o dia dele nos ganhos e no histórico. */
+    public static ZoneId courierZone(JdbcTemplate jdbc, long courierId) {
+        return zone(jdbc.query("SELECT r.timezone FROM users u LEFT JOIN restaurants r ON r.id = u.restaurant_id WHERE u.id = ?",
+            rs -> rs.next() ? rs.getString(1) : null, courierId));
+    }
+
     /**
      * Expressão SQL com a hora local de cada loja, para comparar com {@code available_from/until}.
      * {@code CURTIME()} é a hora do banco (UTC), não a da loja; e o MariaDB do Docker não traz as tabelas

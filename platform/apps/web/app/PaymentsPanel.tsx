@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { DateRange } from './painel/admin-kit';
 import { Empty, Switch } from './painel/kit';
+import { localToday } from './date-only';
 
 type Payment = { id: number; order_id: number; method: string; status: string; amount_due_cents: number; amount_received_cents: number | null; change_cents: number | null; confirmed_at: string | null; confirmed_by_name: string | null };
 type Total = { method: string; status: string; count: number; received_cents: number };
@@ -16,13 +17,9 @@ function money(cents: number) {
   return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format((cents ?? 0) / 100);
 }
 
-function today() {
-  return new Date().toISOString().slice(0, 10);
-}
-
 export default function PaymentsPanel({ onMessage, canManageMethods }: { onMessage: (message: string) => void; canManageMethods: boolean }) {
-  const [from, setFrom] = useState(today());
-  const [to, setTo] = useState(today());
+  const [from, setFrom] = useState(localToday());
+  const [to, setTo] = useState(localToday());
   const [data, setData] = useState<Reconciliation | null>(null);
   const [loading, setLoading] = useState(false);
   const [methods, setMethods] = useState<OfflineMethod[]>([]);

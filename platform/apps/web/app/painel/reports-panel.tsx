@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { api, labels, money, useApp } from '../app-context';
-import { dayLabel } from '../date-only';
+import { dayLabel, localDaysAgo } from '../date-only';
 import { Icon } from '../icons';
 import { AdminPage, DateRange } from './admin-kit';
 import { Card, Empty, Stat, Tabs } from './kit';
@@ -23,17 +23,11 @@ const TABS: Meta[] = [
   { id: 'customers', label: 'Clientes', exportable: false },
 ];
 
-function isoDaysAgo(days: number) {
-  const date = new Date();
-  date.setDate(date.getDate() - days);
-  return date.toISOString().slice(0, 10);
-}
-
 export default function ReportsPanel() {
   const { setMessage } = useApp();
   const [tab, setTab] = useState('orders');
-  const [from, setFrom] = useState(isoDaysAgo(29));
-  const [to, setTo] = useState(isoDaysAgo(0));
+  const [from, setFrom] = useState(localDaysAgo(29));
+  const [to, setTo] = useState(localDaysAgo(0));
   const query = `from=${from}&to=${to}`;
 
   const exportable = TABS.find((item) => item.id === tab)?.exportable;

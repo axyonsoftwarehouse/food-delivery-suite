@@ -1,7 +1,11 @@
 package com.foodie.api.routing;
 
 import com.foodie.api.ApiException;
+import com.foodie.api.admin.ReportPeriod;
+import com.foodie.api.hours.RestaurantHoursService;
 import com.foodie.api.orders.DeliveryCode;
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -47,16 +51,17 @@ public class CourierDeliveryService {
     }
 
     public List<Map<String, Object>> history(long courierId, String period) {
-        String since = switch (period == null ? "today" : period) {
-            case "today" -> "CURDATE()";
-            case "week" -> "(CURDATE() - INTERVAL 6 DAY)";
+        int daysBack = switch (period == null ? "today" : period) {
+            case "today" -> 0;
+            case "week" -> 6;
             default -> throw new ApiException(400, "Período inválido");
         };
+        ZoneId zone = RestaurantHoursService.courierZone(jdbc, courierId);
         return jdbc.queryForList(
             "SELECT o.id, o.status, o.created_at, r.name AS restaurant_name, o.delivery_address_text, o.delivery_fee_cents, o.tip_cents "
                 + "FROM orders o JOIN restaurants r ON r.id = o.restaurant_id "
-                + "WHERE o.courier_id = ? AND o.status NOT IN ('assigned','picked_up') AND o.created_at >= " + since + " ORDER BY o.id DESC LIMIT 200",
-            courierId);
+                + "WHERE o.courier_id = ? AND o.status NOT IN ('assigned','picked_up') AND o.created_at >= ? ORDER BY o.id DESC LIMIT 200",
+            courierId, ReportPeriod.startOf(LocalDate.now(zone).minusDays(daysBack), zone));
     }
 
     /** Dados do Perfil: a loja à qual o entregador está ligado e o veículo cadastrado. */

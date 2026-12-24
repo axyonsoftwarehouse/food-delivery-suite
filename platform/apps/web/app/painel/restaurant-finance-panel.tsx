@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { api, labels, money, useApp } from '../app-context';
-import { dayLabel, localToday } from '../date-only';
+import { dayLabel, localDaysAgo, localToday } from '../date-only';
 import { Icon } from '../icons';
 import { Card, Drawer, Empty, Stat, Tabs } from './kit';
 
@@ -26,12 +26,6 @@ const PRESETS = [7, 30, 90];
 const GROUPS: [GroupBy, string][] = [['day', 'Dia'], ['week', 'Semana'], ['month', 'Mês']];
 const MONTHS = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
 
-function isoDaysAgo(days: number) {
-  const date = new Date();
-  date.setDate(date.getDate() - days);
-  return date.toISOString().slice(0, 10);
-}
-
 /** Período como a API devolve (2026-10-03, 2026-W41, 2026-10) em texto de gente. */
 function periodLabel(period: string) {
   const week = /^(\d{4})-W(\d{1,2})$/.exec(period);
@@ -48,18 +42,18 @@ export default function RestaurantFinancePanel() {
   const tabs = TABS.filter((item) => permissions.includes(item.permission));
   const [chosenTab, setTab] = useState<Tab>('summary');
   const tab = tabs.some((item) => item.id === chosenTab) ? chosenTab : tabs[0]?.id;
-  const [from, setFrom] = useState(isoDaysAgo(29));
-  const [to, setTo] = useState(isoDaysAgo(0));
+  const [from, setFrom] = useState(localDaysAgo(29));
+  const [to, setTo] = useState(localDaysAgo(0));
   const [custom, setCustom] = useState(false);
   const [groupBy, setGroupBy] = useState<GroupBy>('day');
   const [expenseOpen, setExpenseOpen] = useState(false);
   const query = `from=${from}&to=${to}`;
-  const preset = custom ? null : PRESETS.find((days) => from === isoDaysAgo(days - 1) && to === isoDaysAgo(0)) ?? null;
+  const preset = custom ? null : PRESETS.find((days) => from === localDaysAgo(days - 1) && to === localDaysAgo(0)) ?? null;
 
   function pickPreset(days: number) {
     setCustom(false);
-    setFrom(isoDaysAgo(days - 1));
-    setTo(isoDaysAgo(0));
+    setFrom(localDaysAgo(days - 1));
+    setTo(localDaysAgo(0));
   }
 
   return <>
