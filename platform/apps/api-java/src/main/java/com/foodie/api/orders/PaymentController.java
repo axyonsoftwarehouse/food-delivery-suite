@@ -4,6 +4,7 @@ import com.foodie.api.ApiException;
 import com.foodie.api.admin.AdminAuditService;
 import com.foodie.api.admin.AdminPermissionService;
 import com.foodie.api.admin.AdminPermissions;
+import com.foodie.api.admin.ReportPeriod;
 import com.foodie.api.permissions.PermissionService;
 import com.foodie.api.permissions.Permissions;
 import com.foodie.api.support.SupportActionService;
@@ -142,7 +143,7 @@ public class PaymentController {
                                               @RequestParam(required = false) String from,
                                               @RequestParam(required = false) String to) {
         adminPermissions.require(auth.requireUser(token, "admin"), AdminPermissions.FINANCE_VIEW);
-        String end = parseDate(to == null || to.isBlank() ? LocalDate.now().toString() : to);
+        String end = parseDate(to == null || to.isBlank() ? LocalDate.now(ReportPeriod.PLATFORM_ZONE).toString() : to);
         String start = parseDate(from == null || from.isBlank() ? end : from);
         if (start.compareTo(end) > 0) throw new ApiException(400, "Período inválido");
         return payments.reconciliation(start, end);

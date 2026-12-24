@@ -1,6 +1,7 @@
 package com.foodie.api.finance;
 
 import com.foodie.api.ApiException;
+import com.foodie.api.admin.ReportPeriod;
 import com.foodie.api.courier.DailySeries;
 import com.foodie.api.hours.RestaurantHoursService;
 import java.sql.Timestamp;
@@ -40,9 +41,7 @@ public class CourierEarningsService {
     /** Série diária (7 ou 30 dias) de frete e gorjeta de entregas pagas, agrupada pelo dia local da loja. */
     public List<Map<String, Object>> daily(long courierId, int days) {
         if (days != 7 && days != 30) throw new ApiException(400, "Período inválido");
-        String timezone = jdbc.query("SELECT r.timezone FROM users u LEFT JOIN restaurants r ON r.id = u.restaurant_id WHERE u.id = ?",
-            rs -> rs.next() ? rs.getString(1) : null, courierId);
-        ZoneId zone = RestaurantHoursService.zone(timezone);
+        ZoneId zone = RestaurantHoursService.courierZone(jdbc, courierId);
         LocalDate today = Instant.now(clock).atZone(zone).toLocalDate();
         Instant from = DailySeries.windowStart(today, days, zone);
         List<DailySeries.Row> rows = jdbc.query(
@@ -74,13 +73,16 @@ public class CourierEarningsService {
     }
 
     public List<Map<String, Object>> statement(long courierId, String from, String to, int limit) {
+        ZoneId zone = RestaurantHoursService.courierZone(jdbc, courierId);
+        String start = ReportPeriod.startOrNull(from, zone);
+        String end = ReportPeriod.endOrNull(to, zone);
         return jdbc.queryForList(
             "SELECT o.id AS order_id, o.delivery_fee_cents, o.tip_cents, o.created_at, r.name AS restaurant_name "
                 + "FROM orders o JOIN order_payments p ON p.order_id = o.id LEFT JOIN restaurants r ON r.id = o.restaurant_id "
                 + "WHERE o.courier_id = ? AND p.status = 'paid' AND o.status IN " + COMPLETED + " "
-                + "AND (? IS NULL OR o.created_at >= ?) AND (? IS NULL OR o.created_at < DATE_ADD(?, INTERVAL 1 DAY)) "
+                + "AND (? IS NULL OR o.created_at >= ?) AND (? IS NULL OR o.created_at < ?) "
                 + "ORDER BY o.id DESC LIMIT ?",
-            courierId, from, from, to, to, limit);
+            courierId, start, start, end, end, limit);
     }
 
     private static long number(Map<String, Object> row, String key) {

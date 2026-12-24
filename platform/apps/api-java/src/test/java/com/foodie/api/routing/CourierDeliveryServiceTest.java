@@ -34,12 +34,15 @@ class CourierDeliveryServiceTest {
     @Test
     void historyNeverCarriesPhones() {
         ArgumentCaptor<String> sql = ArgumentCaptor.forClass(String.class);
-        when(jdbc.queryForList(sql.capture(), eq(9L))).thenReturn(List.of());
+        ArgumentCaptor<Object> since = ArgumentCaptor.forClass(Object.class);
+        when(jdbc.queryForList(sql.capture(), eq(9L), since.capture())).thenReturn(List.of());
 
         service.history(9, "week");
 
         assertThat(sql.getValue()).doesNotContain("contact_phone").doesNotContain("phone")
-            .contains("o.courier_id = ?").contains("INTERVAL 6 DAY");
+            .contains("o.courier_id = ?").contains("o.created_at >= ?");
+        // Meia-noite da loja (Fortaleza, sem fuso cadastrado) é 03h em UTC, e não a meia-noite do banco.
+        assertThat((String) since.getValue()).endsWith(" 03:00:00");
     }
 
     @Test

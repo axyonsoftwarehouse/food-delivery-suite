@@ -37,16 +37,16 @@ public class TenantHealthController {
                                       @RequestParam(required = false) String to) {
         User user = auth.requireUser(token, "admin");
         permissions.require(user, AdminPermissions.REPORTS_VIEW);
-        DashboardService.DateRange range = DashboardService.resolveRange(from, to);
-        String f = range.from().toString();
-        String t = range.to().toString();
+        ReportPeriod range = ReportPeriod.resolve(from, to, ReportPeriod.PLATFORM_ZONE);
+        String f = range.start();
+        String t = range.end();
 
         List<Map<String, Object>> rows = jdbc.queryForList(
             "SELECT r.id, r.name, r.active, r.approval, "
-                + "(SELECT COUNT(*) FROM orders o WHERE o.restaurant_id = r.id AND o.created_at >= ? AND o.created_at < DATE_ADD(?, INTERVAL 1 DAY)) AS orders, "
-                + "(SELECT COUNT(*) FROM orders o WHERE o.restaurant_id = r.id AND o.status IN " + COMPLETED + " AND o.created_at >= ? AND o.created_at < DATE_ADD(?, INTERVAL 1 DAY)) AS completed, "
-                + "(SELECT COALESCE(SUM(CASE WHEN o.status IN " + COMPLETED + " THEN o.total_cents ELSE 0 END),0) FROM orders o WHERE o.restaurant_id = r.id AND o.created_at >= ? AND o.created_at < DATE_ADD(?, INTERVAL 1 DAY)) AS gmv, "
-                + "(SELECT COUNT(*) FROM orders o WHERE o.restaurant_id = r.id AND o.status IN " + CANCELED + " AND o.created_at >= ? AND o.created_at < DATE_ADD(?, INTERVAL 1 DAY)) AS canceled, "
+                + "(SELECT COUNT(*) FROM orders o WHERE o.restaurant_id = r.id AND o.created_at >= ? AND o.created_at < ?) AS orders, "
+                + "(SELECT COUNT(*) FROM orders o WHERE o.restaurant_id = r.id AND o.status IN " + COMPLETED + " AND o.created_at >= ? AND o.created_at < ?) AS completed, "
+                + "(SELECT COALESCE(SUM(CASE WHEN o.status IN " + COMPLETED + " THEN o.total_cents ELSE 0 END),0) FROM orders o WHERE o.restaurant_id = r.id AND o.created_at >= ? AND o.created_at < ?) AS gmv, "
+                + "(SELECT COUNT(*) FROM orders o WHERE o.restaurant_id = r.id AND o.status IN " + CANCELED + " AND o.created_at >= ? AND o.created_at < ?) AS canceled, "
                 + "(SELECT MAX(o.created_at) FROM orders o WHERE o.restaurant_id = r.id) AS last_order_at, "
                 + "(SELECT status FROM restaurant_subscriptions rs WHERE rs.restaurant_id = r.id ORDER BY rs.id DESC LIMIT 1) AS subscription_status "
                 + "FROM restaurants r ORDER BY r.name",
@@ -81,8 +81,8 @@ public class TenantHealthController {
         totals.put("orders", totalOrders);
         totals.put("gmvCents", totalGmv);
         Map<String, Object> result = new LinkedHashMap<>();
-        result.put("from", f);
-        result.put("to", t);
+        result.put("from", range.from().toString());
+        result.put("to", range.to().toString());
         result.put("totals", totals);
         result.put("tenants", entries);
         return result;

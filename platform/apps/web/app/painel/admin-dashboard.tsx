@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { api, labels, money, useApp } from '../app-context';
+import { localDaysAgo } from '../date-only';
 import { AdminPage, DateRange } from './admin-kit';
 import { Card, Empty, Stat } from './kit';
 
@@ -28,12 +29,6 @@ type Dashboard = {
 const STATUS_LABELS: Record<string, string> = { served: 'Servido', completed: 'Concluído' };
 const ordersLabel = (count: number) => `${count} ${count === 1 ? 'pedido' : 'pedidos'}`;
 
-function isoDaysAgo(days: number) {
-  const date = new Date();
-  date.setDate(date.getDate() - days);
-  return date.toISOString().slice(0, 10);
-}
-
 function shortDay(value: string) {
   const [, month, day] = value.split('-');
   return `${day}/${month}`;
@@ -41,8 +36,8 @@ function shortDay(value: string) {
 
 export default function AdminDashboard() {
   const { setMessage } = useApp();
-  const [from, setFrom] = useState(isoDaysAgo(29));
-  const [to, setTo] = useState(isoDaysAgo(0));
+  const [from, setFrom] = useState(localDaysAgo(29));
+  const [to, setTo] = useState(localDaysAgo(0));
   const [data, setData] = useState<Dashboard | null>(null);
   const [loading, setLoading] = useState(false);
 
@@ -81,7 +76,7 @@ export default function AdminDashboard() {
   return <AdminPage>
     <div className="pr-toolbar ad-period">
       <div className="pr-seg" role="group" aria-label="Período">
-        {presets.map(([label, days]) => <button key={days} type="button" aria-pressed={from === isoDaysAgo(days)} onClick={() => { setFrom(isoDaysAgo(days)); setTo(isoDaysAgo(0)); }}>{label}</button>)}
+        {presets.map(([label, days]) => <button key={days} type="button" aria-pressed={from === localDaysAgo(days)} onClick={() => { setFrom(localDaysAgo(days)); setTo(localDaysAgo(0)); }}>{label}</button>)}
       </div>
       <DateRange from={from} to={to} onFrom={setFrom} onTo={setTo} bounded />
     </div>

@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { api, money, useApp } from '../app-context';
 import PaymentsPanel from '../PaymentsPanel';
-import { dayLabel, localToday } from '../date-only';
+import { dayLabel, localDaysAgo, localToday } from '../date-only';
 import { Icon } from '../icons';
 import { ADMIN_FINANCE_TABS, openTabs } from './admin-access';
 import { AdminPage, DateRange } from './admin-kit';
@@ -13,12 +13,6 @@ type Expense = { id: number; category: string; description: string; amount_cents
 type LedgerEntry = { id: number; party: string; party_id: number | null; order_id: number | null; kind: string; amount_cents: number; description: string; created_at: string };
 
 const KIND_LABEL: Record<string, string> = { sale: 'Venda', commission: 'Comissão', delivery_fee: 'Entrega', tip: 'Gorjeta', refund: 'Estorno', payout: 'Repasse', adjustment: 'Ajuste' };
-
-function isoDaysAgo(days: number) {
-  const date = new Date();
-  date.setDate(date.getDate() - days);
-  return date.toISOString().slice(0, 10);
-}
 
 type EarnBucket = { period: string; saleCents: number; commissionCents: number; delivery_feeCents: number; refundCents: number; payoutCents: number; netCents: number };
 type Earn = { totals: Record<string, number>; buckets: EarnBucket[] };
@@ -136,8 +130,8 @@ function LedgerTab({ onMessage }: { onMessage: (m: string) => void }) {
 function EarningsTab({ onMessage }: { onMessage: (m: string) => void }) {
   const [scope, setScope] = useState('admin');
   const [groupBy, setGroupBy] = useState('day');
-  const [from, setFrom] = useState(isoDaysAgo(29));
-  const [to, setTo] = useState(isoDaysAgo(0));
+  const [from, setFrom] = useState(localDaysAgo(29));
+  const [to, setTo] = useState(localDaysAgo(0));
   const [data, setData] = useState<Earn | null>(null);
 
   const load = useCallback(async () => {

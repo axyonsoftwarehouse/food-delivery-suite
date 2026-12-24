@@ -3,9 +3,10 @@
 > Marca trocada de **Foodie** para **Feastly** em 22/12/2026 (D9 e B14 do `CHECKLIST_LANCAMENTO.md`). Os
 > documentos datados mantêm o nome antigo, e os identificadores técnicos também (lista no `.hermes.md`).
 
-Documento vivo. Última atualização: **23/12/2026** (§0, §0.4 e §5: telas da loja com assinatura expirada
-corrigidas, recusa de pedido e de recorrência nessa loja, menu do painel, da loja e da administração, conforme
-a permissão da conta, e datas sem hora). Em 22/12: marca Feastly e schema `082` no staging, Tomcat corrigido,
+Documento vivo. Última atualização: **24/12/2026** (§0 e §0.4: datas sem hora publicadas e
+conferidas no staging, e dia dos relatórios no fuso do Brasil). Em 23/12: telas da loja com assinatura expirada
+corrigidas, recusa de pedido e de recorrência nessa loja, e menu do painel, da loja e da administração, conforme
+a permissão da conta. Em 22/12: marca Feastly e schema `082` no staging, Tomcat corrigido,
 dependências em dia e alertas da VPS recuperados. O que entrou entre 16/11 e 09/12 **não foi
 revisado item a item** aqui: a fonte é o `git log` e o `CHECKLIST_LANCAMENTO.md`.
 Atualização anterior: **16/11/2026, noite** (§0, §0.3 e §5: árvore e segredos da produção
@@ -46,18 +47,18 @@ Mantenha curto. Se crescer, corte.
 
 | Item | Valor |
 | --- | --- |
-| `origin/main` | **`e8de63b`** — merge da PR #187 (menu do administrador), 23/12. A `Verificação` falhou na primeira vez porque o Maven Central recusou um download (erro 429) e passou ao ser refeita, no mesmo commit. Depois entra a PR das datas sem hora (branch `fix/data-sem-hora`), que já traz esta atualização. A numeração **reiniciou** na migração do repositório (06/10): as PRs a partir de #1 são as do `axyonsoftwarehouse` |
-| Em revisão | a PR das datas sem hora (23/12), com esta documentação junto |
-| **Código na VPS** | **`e8de63b`** — publicado pelo **botão do GitHub** em **23/12 18:45 UTC** (run `51409341722`, sucesso). `.deployed` conferido: `sha=e8de63b`, `ambiente=staging`, `schema=082`, `previous=69acf25` |
-| Schema (`/ready`) | **`082`** na VPS e no `main` (`{"schemaVersion":"082","status":"ready"}` em 23/12). Última migration: `V082__rename_brand_to_feastly` |
-| Distância | a correção das datas sem hora (§0.4), só no site, sem migration nem mudança na API. **Precisa de deploy** depois do merge; até lá, a VPS continua no `e8de63b` |
+| `origin/main` | **`5b9ffd3`** — merge da PR #188 (datas sem hora), 23/12 23:35 UTC, com a `Verificação` verde. Depois entra a PR do dia dos relatórios, que já traz esta atualização. A numeração **reiniciou** na migração do repositório (06/10): as PRs a partir de #1 são as do `axyonsoftwarehouse` |
+| Em revisão | a correção do dia dos relatórios (24/12), com esta documentação junto |
+| **Código na VPS** | **`5b9ffd3`** — publicado pelo **botão do GitHub** em **24/12 13:50 UTC** (run `51597633817`, sucesso). `.deployed` conferido: `sha=5b9ffd3`, `ambiente=staging`, `schema=082`, `previous=e8de63b`. Logo depois: páginas principais em 200, vitrine com as lojas 5, 6 e 7, nenhum erro nos registros, 12 regras de alerta inativas e 7 alvos no ar |
+| Schema (`/ready`) | **`082`** na VPS e no `main` (`{"schemaVersion":"082","status":"ready"}` em 24/12). Última migration: `V082__rename_brand_to_feastly` |
+| Distância | a correção do dia dos relatórios (§0.4), **na API e no site**, sem migration. **Precisa de deploy** depois do merge, com os dois juntos; até lá, a VPS continua no `5b9ffd3` |
 | Ambientes na VPS | **só o staging** (`foodie-staging`) roda, reconferido em 22/12: nenhum contêiner nem `.deployed` da produção. As pendências a seguir são de 16/11 e não foram reconferidas `(a confirmar)`. A **árvore da produção existe** (`/home/deploy/foodie-production`, com `.env` e segredos gerados lá), mas **nada subiu**: faltam o domínio, a aplicação de produção do Mercado Pago, as credenciais da assinatura, o e-mail real e o `WEBPUSH_SUBJECT` (§0.3) |
 | Registro de deploy | `/home/deploy/foodie-platform/.deployed` (sha, ambiente, sha256, schema, data); a produção terá o seu em `/home/deploy/foodie-production/.deployed` |
-| Testes | `Verificação` e `Auditoria Java (crítica)` verdes no **`e8de63b`**. No PC, em 23/12, sobre a branch das datas: **113 testes do site**, tipos e build, e os 5 testes Java do Financeiro. Os Java e os smokes rodaram no PC pela última vez no mesmo dia, na branch da PR #183 (as mudanças seguintes não alteram a API): **1.000 testes Java** sem falhas nem pulados (com os de MariaDB) e oito smokes em banco efêmero (sem o da implantação inicial). Os da cozinha, das ferramentas e do deploy, na branch da marca |
+| Testes | `Verificação` verde no **`5b9ffd3`**. No PC, em 24/12, sobre a correção do dia dos relatórios: **1.010 testes Java** sem falhas nem pulados (com os de MariaDB), **114 testes do site**, tipos e build. Os oito smokes em banco efêmero (sem o da implantação inicial) rodaram no PC pela última vez em 23/12, na branch da PR #183. Os testes da cozinha, das ferramentas e do deploy, na branch da marca |
 | Verificação canônica | `VERIFY_INTEGRATION=1 pnpm verify` |
-| Disco da VPS | **62%** (14 GB livres) em 23/12 às 18:46 UTC, logo depois da publicação. O timer limpa a cada 2 dias (04:30 UTC) quando o disco passa de 60% |
-| Memória da VPS | em 23/12 às 18:46 UTC: 1,9 GB disponíveis e **1,2 GB de swap em uso**. Contêineres do staging às 17:34 UTC: api 315 de 640 MB, web 117 de 256 MB, db 27 de 256 MB. Kernel `6.8.0-151` com **reinício pendente** (B12 do checklist) |
-| Árvore de trabalho | branch **`fix/data-sem-hora`** (esta atualização). Não versionados: `.claude/` e `platform/.m2-cache/` |
+| Disco da VPS | **64%** (14 GB livres) em 24/12, logo depois da publicação. O timer limpa a cada 2 dias (04:30 UTC) quando o disco passa de 60% |
+| Memória da VPS | em 24/12, logo depois da publicação: 1,9 GB disponíveis e **1,2 GB de swap em uso**. Contêineres do staging: api 291 de 640 MB, web 100 de 256 MB, db 17 de 256 MB. Kernel `6.8.0-151` com **reinício pendente** (B12 do checklist) |
+| Árvore de trabalho | branch da correção do dia dos relatórios (esta atualização). Não versionados: `.claude/` e `platform/.m2-cache/` |
 
 Como o deploy é confirmado: não há `.git` na VPS (é cópia, não clone), então o
 `.deployed` é a fonte (sha, sha256, schema, data). Quando ele é dúvida, o commit
@@ -76,10 +77,10 @@ Desde 16/11 há também o botão **Deploy - Foodie (produção)** e `release.ps1
 produção só aceita o commit que já está no staging (`RUNBOOK_VPS.md` §13). Enquanto a produção não
 existir, os dois só servem para isso no futuro.
 
-### 0.4 Marca Feastly, assinatura expirada, dependências e alertas (22 e 23/12/2026)
+### 0.4 Marca Feastly, assinatura expirada, dependências e alertas (22 a 24/12/2026)
 
 **No staging:** quatro publicações em 22/12 (`8ca54bc`, `59737e0`, `b89b878` e `5143bb2`), todas com
-backup antes, e quatro em 23/12 (`db32ae8`, `4f24798`, `69acf25` e `e8de63b`).
+backup antes, quatro em 23/12 (`db32ae8`, `4f24798`, `69acf25` e `e8de63b`) e uma em 24/12 (`5b9ffd3`).
 - **Marca (PR #176, `V082`):** textos, logo, PWA, e-mails e páginas legais. As seis páginas do banco foram
   comparadas com uma cópia de antes da migração: mudou só o nome. Os painéis da loja, do administrador, do
   entregador e do cliente foram conferidos com login em 22/12. Faltam um e-mail real e o app da cozinha num aparelho.
@@ -109,17 +110,30 @@ backup antes, e quatro em 23/12 (`db32ae8`, `4f24798`, `69acf25` e `e8de63b`).
   que compara a regra da maioria das telas com os controladores da API; tela nova precisa entrar nessa lista ou fica
   fechada. Conferido no PC, com API simulada: acesso total, nenhum acesso e 15 permissões, uma de cada vez.
   Conferido no staging em 23/12 com um administrador só de clientes e de ver o financeiro: menu com cinco itens, abas
-  certas e aviso nas oito telas fechadas testadas pelo endereço. O botão de excluir despesa só foi conferido no PC,
-  porque o staging não tem despesas. Pedidos e Operação continuam fora do
+  certas e aviso nas oito telas fechadas testadas pelo endereço. O botão de excluir despesa foi
+  conferido no staging em 24/12, com uma despesa de teste. Pedidos e Operação continuam fora do
   menu da administração, como já estavam, e abrem pelo endereço.
-- **Datas sem hora:** o defeito era real. A API manda só o dia (`2026-12-23`), o site lia como meia-noite em UTC e
+- **Datas sem hora (PR #188):** o defeito era real. A API manda só o dia (`2026-12-23`), o site lia como meia-noite em UTC e
   mostrava **um dia antes** no Brasil. Atingia as despesas e o relatório diário, na administração e na loja. O dia
   gravado era o escolhido; só a exibição errava. No formulário de despesa, a data sugerida também passava para o dia
   seguinte depois das 21h, e essa **ia para o banco** se ninguém a trocasse. As telas passam a usar `app/date-only.ts`.
-  Conferido no PC, com API simulada; falta conferir no staging depois do deploy.
-- **Dia dos relatórios em UTC (achado, não corrigido):** a API e o banco usam UTC, e os relatórios agrupam por
-  `DATE(created_at)`. Pelo código, um pedido feito depois das 21h no Brasil conta no dia seguinte, no relatório
-  diário, nos ganhos por dia e no painel de indicadores. Ainda não reproduzido com um pedido real `(a confirmar)`.
+  Conferido no staging em 24/12, como administrador: uma despesa de teste lançada com a data sugerida apareceu como
+  24/12/2026 (e foi excluída), e os 20 dias do relatório diário bateram com os da API. O Financeiro da loja só foi
+  conferido no PC, com API simulada.
+- **Dia dos relatórios em UTC (corrigido, a publicar):** o defeito era real. A API e o banco usam UTC, e um pedido das
+  21h30 em Brasília contava no dia seguinte; provado com um teste no MariaDB, que falhava antes da correção. Agora o
+  dia começa e termina à meia-noite local: na **loja**, no fuso dela (`restaurants.timezone`); na **administração**, em
+  Brasília (`America/Sao_Paulo`) para todas as lojas, decisão do Werner em 23/12. Uma loja de Manaus pode ver um pedido
+  das 23h30 no dia dela, e a administração, no dia seguinte.
+  - **API:** `ReportPeriod` vale no painel de indicadores, nos relatórios e CSVs, na saúde das lojas, na conciliação de
+    pagamentos, no extrato, na trilha de auditoria e no Financeiro da loja. O histórico do entregador ("Hoje" e
+    semana) usa o fuso da loja dele. As horas dos CSVs da administração também saem em Brasília, e não mais em UTC.
+  - **Site:** os filtros usam `localDaysAgo` (`app/date-only.ts`), o dia do aparelho de quem usa a tela.
+  - **Sem `CONVERT_TZ` por nome:** a imagem `mariadb:11.4` nova traz as tabelas de fuso, mas o banco da VPS não foi
+    conferido `(a confirmar)`; por isso a diferença de horas vem do Java. Vale uma diferença só por período: serve para
+    os fusos do Brasil, sem horário de verão desde 2019.
+  - **Falta:** publicar e conferir no staging. **Continuam em UTC, a decidir:** início e fim de campanhas e anúncios,
+    pausas de pedido recorrente e a data impressa na fatura.
 - **Risco aceito (PR #181):** a GHSA-qrf8-rpgm-gx6r (CVE-2026-59414, Spring Boot 3.5.16) passou a crítica em 22/12
   e só tem correção no Spring Boot 4. O dono aceitou como risco documentado: a API não usa o Spring Security.
 - **Risco aceito (PR #188):** a GHSA-cqhh-73qg-8434 (CVE-2026-59313, `spring-webmvc` 6.2.19) passou a crítica em

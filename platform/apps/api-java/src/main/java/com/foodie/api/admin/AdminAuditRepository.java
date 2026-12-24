@@ -79,6 +79,8 @@ public class AdminAuditRepository {
     }
 
     public List<Entry> list(String entity, Long actorUserId, String from, String to, Long beforeId, int limit) {
+        String start = ReportPeriod.startOrNull(from, ReportPeriod.PLATFORM_ZONE);
+        String end = ReportPeriod.endOrNull(to, ReportPeriod.PLATFORM_ZONE);
         return jdbc.query(
             """
             SELECT id, actor_user_id, actor_name, action, entity, entity_id, summary, created_at
@@ -86,7 +88,7 @@ public class AdminAuditRepository {
             WHERE (? IS NULL OR entity = ?)
               AND (? IS NULL OR actor_user_id = ?)
               AND (? IS NULL OR created_at >= ?)
-              AND (? IS NULL OR created_at < DATE_ADD(?, INTERVAL 1 DAY))
+              AND (? IS NULL OR created_at < ?)
               AND (? IS NULL OR id < ?)
             ORDER BY id DESC
             LIMIT ?
@@ -107,7 +109,7 @@ public class AdminAuditRepository {
                     rs.getTimestamp("created_at").toInstant().toString()
                 );
             },
-            entity, entity, actorUserId, actorUserId, from, from, to, to, beforeId, beforeId, limit
+            entity, entity, actorUserId, actorUserId, start, start, end, end, beforeId, beforeId, limit
         );
     }
 }
