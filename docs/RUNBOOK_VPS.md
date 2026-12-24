@@ -457,7 +457,7 @@ docker compose up -d api
 docker compose logs --since 2m api | grep "Cobrança real da assinatura"
 ```
 
-Assinatura **expirada** não volta sozinha: a loja vê “fale com o suporte”. O admin reativa em
+Assinatura **expirada** ou **cancelada** bloqueia a loja e não volta sozinha: a loja vê “fale com o suporte”. O admin reativa em
 **Painel → Promoções → Assinaturas → Reativar**. A reativação limpa `delinquent_since`, agenda
 `next_charge_at = NOW()` e a próxima rodada do job (até 6 h) gera a cobrança Pix. Para conferir:
 

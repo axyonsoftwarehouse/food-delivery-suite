@@ -8,7 +8,7 @@ import CardPaymentForm from '../CardPaymentForm';
 import { Icon } from '../icons';
 import PixPayment from '../PixPayment';
 import {
-  badgeClass, CHARGEABLE, chargeStatus, dateTime, day, daysUntil, deliverableEmail, hasPix, idleChargeText, methodLabel,
+  badgeClass, blockedText, CHARGEABLE, chargeStatus, dateTime, day, daysUntil, deliverableEmail, hasPix, idleChargeText, methodLabel,
   nextChargeDay, period,
   subscriptionStatus, type SubscriptionCharge,
 } from '../subscription-format';
@@ -222,8 +222,8 @@ export default function SubscriptionPanel() {
             {subscription.status === 'suspended' && <div className="eq-pay-alerts">
               <Alert tone="warning">A assinatura está em atraso. Pague a cobrança em aberto para voltar a ficar em dia.</Alert>
             </div>}
-            {subscription.status === 'expired' && <div className="eq-pay-alerts">
-              <Alert tone="error">A assinatura expirou: a loja não aparece para os clientes e não recebe pedidos novos. Fale com o suporte Feastly para reativar o plano.</Alert>
+            {blockedText(subscription.status) && <div className="eq-pay-alerts">
+              <Alert tone="error">{blockedText(subscription.status)}</Alert>
             </div>}
 
             <ul className="pr-list">

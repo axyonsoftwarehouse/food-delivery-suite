@@ -129,7 +129,9 @@ public class SubscriptionController {
                 + "ORDER BY rs.id DESC LIMIT 200");
     }
 
+    /** Troca o plano: cancela a assinatura atual e cria a nova juntas, porque a cancelada sozinha bloqueia a loja. */
     @PostMapping("/admin/restaurant-subscriptions")
+    @Transactional
     public ResponseEntity<Map<String, Object>> assign(@CookieValue(value = "foodie_session", required = false) String token,
                                                       @Valid @RequestBody AssignRequest body) {
         User actor = admin(token);
