@@ -109,8 +109,8 @@ if (integration) {
       run('Seed demonstrativo no banco de teste', 'pnpm', ['--filter', '@foodie/tools', 'seed'], {
         env: { DB_HOST: '127.0.0.1', DB_PORT: '3308', DB_USER: 'foodie', DB_PASSWORD: dbPassword, DB_NAME: 'foodie_platform', DEMO_PASSWORD: demoPassword },
       });
-      run('Regressões no MariaDB (concorrência, equipe, chat, exclusão de conta, índice dos pedidos, loja expirada e dia dos relatórios)', 'mvn',
-        [...mvnOffline, '-q', '-Dmaven.repo.local=.m2-cache', '-Dtest=SecurityDatabaseIntegrationTest,PrivacyDatabaseIntegrationTest,OrderListIndexIntegrationTest,RestaurantVisibilityIntegrationTest,ReportDayIntegrationTest', 'test'], {
+      run('Regressões no MariaDB (concorrência, equipe, chat, exclusão de conta, índice dos pedidos, loja expirada, dia dos relatórios e dia local)', 'mvn',
+        [...mvnOffline, '-q', '-Dmaven.repo.local=.m2-cache', '-Dtest=SecurityDatabaseIntegrationTest,PrivacyDatabaseIntegrationTest,OrderListIndexIntegrationTest,RestaurantVisibilityIntegrationTest,ReportDayIntegrationTest,LocalDayIntegrationTest', 'test'], {
           cwd: join(root, 'apps/api-java'),
           env: { JAVA_HOME: defaultJavaHome, FOODIE_INTEGRATION_DB: '1', DB_PASSWORD: dbPassword },
         });

@@ -1,5 +1,6 @@
 package com.foodie.api.orders;
 
+import com.foodie.api.hours.RestaurantHoursService;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.List;
@@ -18,11 +19,12 @@ public class CampaignService {
     public Applied best(long restaurantId, List<Line> lines) {
         long subtotal = lines.stream().mapToLong(Line::totalCents).sum();
         if (subtotal <= 0) return null;
+        String today = RestaurantHoursService.todaySql(RestaurantHoursService.restaurantZone(jdbc, restaurantId));
         List<Map<String, Object>> campaigns = jdbc.queryForList(
             "SELECT id, name, type, percent, product_id FROM campaigns WHERE active = TRUE "
                 + "AND restaurant_id = ? "
-                + "AND (starts_at IS NULL OR starts_at <= CURRENT_DATE()) "
-                + "AND (ends_at IS NULL OR ends_at >= CURRENT_DATE()) ORDER BY id",
+                + "AND (starts_at IS NULL OR starts_at <= " + today + ") "
+                + "AND (ends_at IS NULL OR ends_at >= " + today + ") ORDER BY id",
             restaurantId);
         Applied best = null;
         for (Map<String, Object> campaign : campaigns) {

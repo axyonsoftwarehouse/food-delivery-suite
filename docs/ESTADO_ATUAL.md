@@ -132,8 +132,17 @@ backup antes, quatro em 23/12 (`db32ae8`, `4f24798`, `69acf25` e `e8de63b`) e um
   - **Sem `CONVERT_TZ` por nome:** a imagem `mariadb:11.4` nova traz as tabelas de fuso, mas o banco da VPS não foi
     conferido `(a confirmar)`; por isso a diferença de horas vem do Java. Vale uma diferença só por período: serve para
     os fusos do Brasil, sem horário de verão desde 2019.
-  - **Falta:** publicar e conferir no staging. **Continuam em UTC, a decidir:** início e fim de campanhas e anúncios,
-    pausas de pedido recorrente e a data impressa na fatura.
+  - **Falta:** publicar e conferir no staging.
+- **Dia local fora dos relatórios (corrigido, a publicar):** o mesmo defeito atingia desconto e fatura, provado com
+  testes no MariaDB com o relógio às 21h30 de Brasília, que falhavam antes da correção. Vale o fuso da loja, ou
+  Brasília quando não há loja.
+  - **Campanhas:** o desconto começava e acabava às 21h da véspera; agora vale do início do primeiro dia ao fim do último.
+  - **Anúncios:** a mesma regra, no fuso da loja do anúncio; os da plataforma seguem Brasília.
+  - **Pedido recorrente:** a pausa é comparada com o dia da entrega na loja, e não com a data em UTC.
+  - **Fatura:** a data e a hora saem no fuso da loja; saíam em UTC, 3 horas adiantadas em relação a Brasília.
+  - **Cupom da loja:** com validade, perdia o último dia inteiro; agora vale até 23:59:59 dele, e uma data inexistente
+    responde 400. A tela de cupons ainda não envia a validade: só a API aceita. Cupons já gravados não mudam.
+  - **Falta:** publicar e conferir no staging.
 - **Risco aceito (PR #181):** a GHSA-qrf8-rpgm-gx6r (CVE-2026-59414, Spring Boot 3.5.16) passou a crítica em 22/12
   e só tem correção no Spring Boot 4. O dono aceitou como risco documentado: a API não usa o Spring Security.
 - **Risco aceito (PR #188):** a GHSA-cqhh-73qg-8434 (CVE-2026-59313, `spring-webmvc` 6.2.19) passou a crítica em

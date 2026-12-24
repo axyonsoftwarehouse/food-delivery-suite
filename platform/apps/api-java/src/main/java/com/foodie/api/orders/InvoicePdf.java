@@ -16,6 +16,8 @@ import java.awt.Color;
 import java.io.ByteArrayOutputStream;
 import java.sql.Timestamp;
 import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Locale;
@@ -26,7 +28,7 @@ import java.util.Map;
  * ({@link OrderService#detail}), o mesmo mapa que alimentava o HTML imprimível antigo.
  *
  * <p>Os valores saem em reais no formato brasileiro ({@code R$ 1.234,56}). O PDF não tem valor
- * fiscal — é o comprovante do pedido.
+ * fiscal — é o comprovante do pedido. A data vem do banco em UTC e sai no fuso informado, o da loja.
  */
 public final class InvoicePdf {
     private static final Color INK = new Color(0x1F, 0x1F, 0x1F);
@@ -60,13 +62,13 @@ public final class InvoicePdf {
 
     private InvoicePdf() {}
 
-    public static byte[] build(Map<String, Object> order) {
+    public static byte[] build(Map<String, Object> order, ZoneId zone) {
         ByteArrayOutputStream out = new ByteArrayOutputStream();
         Document document = new Document(PageSize.A4, 48, 48, 54, 48);
         try {
             PdfWriter.getInstance(document, out);
             document.open();
-            document.add(header(order));
+            document.add(header(order, zone));
             document.add(items(order));
             document.add(totals(order));
             Paragraph footer = new Paragraph("Documento sem valor fiscal.", SMALL);
@@ -79,13 +81,13 @@ public final class InvoicePdf {
         return out.toByteArray();
     }
 
-    private static Paragraph header(Map<String, Object> order) {
+    private static Paragraph header(Map<String, Object> order, ZoneId zone) {
         Paragraph block = new Paragraph();
         Paragraph title = new Paragraph("Feastly · Fatura #" + order.get("id"), TITLE);
         title.setSpacingAfter(10);
         block.add(title);
         block.add(line("Restaurante", text(order.get("restaurant_name"))));
-        block.add(line("Data", date(order.get("created_at"))));
+        block.add(line("Data", date(order.get("created_at"), zone)));
         block.add(line("Status", STATUS.getOrDefault(String.valueOf(order.get("status")), text(order.get("status")))));
         String type = orderType(order.get("order_type"));
         if (type != null) block.add(line("Tipo", type));
@@ -190,9 +192,9 @@ public final class InvoicePdf {
         };
     }
 
-    private static String date(Object value) {
-        if (value instanceof Timestamp timestamp) return timestamp.toLocalDateTime().format(DATE);
-        if (value instanceof LocalDateTime local) return local.format(DATE);
+    private static String date(Object value, ZoneId zone) {
+        if (value instanceof Timestamp timestamp) return date(timestamp.toLocalDateTime(), zone);
+        if (value instanceof LocalDateTime utc) return utc.atOffset(ZoneOffset.UTC).atZoneSameInstant(zone).format(DATE);
         return value == null ? "—" : String.valueOf(value);
     }
 

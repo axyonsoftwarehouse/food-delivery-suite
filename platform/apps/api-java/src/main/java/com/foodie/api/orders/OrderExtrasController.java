@@ -6,6 +6,7 @@ import com.foodie.api.admin.AdminPermissionService;
 import com.foodie.api.admin.AdminPermissions;
 import com.foodie.api.auth.AuthService;
 import com.foodie.api.auth.User;
+import com.foodie.api.hours.RestaurantHoursService;
 import com.foodie.api.permissions.PermissionService;
 import com.foodie.api.permissions.Permissions;
 import com.foodie.api.support.SupportActionService;
@@ -70,7 +71,8 @@ public class OrderExtrasController {
         if ("restaurant".equals(user.role()) || "kitchen".equals(user.role())) {
             restaurantPermissions.require(user, Permissions.ORDERS_VIEW);
         }
-        byte[] pdf = InvoicePdf.build(orders.detail(user, id));
+        Map<String, Object> order = orders.detail(user, id);
+        byte[] pdf = InvoicePdf.build(order, RestaurantHoursService.restaurantZone(jdbc, ((Number) order.get("restaurant_id")).longValue()));
         return ResponseEntity.ok()
             .contentType(MediaType.APPLICATION_PDF)
             .header(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=\"fatura-" + id + ".pdf\"")

@@ -90,6 +90,19 @@ public class RestaurantHoursService {
         catch (RuntimeException error) { return DEFAULT_ZONE; }
     }
 
+    /** Fuso da loja, que define o dia dela em campanhas, cupons, pausas e fatura. */
+    public static ZoneId restaurantZone(JdbcTemplate jdbc, long restaurantId) {
+        return zone(jdbc.query("SELECT timezone FROM restaurants WHERE id = ?", rs -> rs.next() ? rs.getString(1) : null, restaurantId));
+    }
+
+    /**
+     * Expressão SQL com o dia de hoje no fuso, para comparar com colunas {@code DATE}. {@code CURRENT_DATE()} é o
+     * dia do banco (UTC), que vira às 21h em Brasília. A diferença de horas vem do Java, sem {@code CONVERT_TZ}.
+     */
+    public static String todaySql(ZoneId zone) {
+        return "DATE(DATE_ADD(UTC_TIMESTAMP(), INTERVAL " + zone.getRules().getOffset(Instant.now()).getTotalSeconds() + " SECOND))";
+    }
+
     /** Fuso da loja do entregador, que define o dia dele nos ganhos e no histórico. */
     public static ZoneId courierZone(JdbcTemplate jdbc, long courierId) {
         return zone(jdbc.query("SELECT r.timezone FROM users u LEFT JOIN restaurants r ON r.id = u.restaurant_id WHERE u.id = ?",
