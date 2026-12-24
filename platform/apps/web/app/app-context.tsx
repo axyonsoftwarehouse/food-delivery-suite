@@ -28,11 +28,7 @@ export type Courier = { id: number; name: string; email: string; suspended: bool
 export const POLL_INTERVAL_MS = FAST_POLL_MS;
 export const LATE_ORDER_MINUTES = 10;
 
-export const labels: Record<string, string> = {
-  admin: 'Administração', restaurant: 'Restaurante', kitchen: 'Cozinha', courier: 'Entregas', customer: 'Cliente',
-  placed: 'Novo pedido', accepted: 'Aceito', ready: 'Pronto', assigned: 'Atribuído', picked_up: 'Em entrega', served: 'Servido', delivered: 'Entregue',
-  rejected: 'Recusado', cancelled: 'Cancelado', expired: 'Expirado', failed: 'Falha na entrega',
-};
+export { labels } from './labels';
 export const paymentMethods: Record<string, string> = { cash: 'Dinheiro', card: 'Cartão', pix: 'Pix' };
 export const paymentStatuses: Record<string, string> = { pending: 'a receber', paid: 'pago', cancelled: 'cancelado', refunded: 'estornado', rejected: 'recusado', expired: 'expirado' };
 
