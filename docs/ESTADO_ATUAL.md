@@ -332,6 +332,9 @@ pendente** — não há código Apple no backend).
 - Smokes: pedido, carrinho, exceções, contas e cobertura por CEP (`pnpm smoke:cart`,
   `smoke:exceptions`, `smoke:auth`)
 - Teste de carga: `pnpm load`
+- **Maven Central com 429** (derrubou o CI duas vezes em 23/12, sem defeito no código): desde 24/12 a `Auditoria Java`
+  repete o scanner até 3 vezes (30, 60 e 120 s), só em erro dele, e o Maven do `Dockerfile` da API, também usado no
+  deploy, insiste por ~3 min em vez de ~30 s. Erro que persiste e crítica nova continuam falhando
 - Monitoramento: Prometheus + Alertmanager + Blackbox em `platform/monitoring`,
   alertas no Telegram (`.hermes.md`)
 

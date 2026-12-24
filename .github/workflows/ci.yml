@@ -123,11 +123,18 @@ jobs:
           CRITICAS_ACEITAS: '["GHSA-j9f9-w8pj-32f8","GHSA-pc63-qcmh-9cmg","GHSA-qrf8-rpgm-gx6r","GHSA-cqhh-73qg-8434"]'
         run: |
           set -u
-          rc=0
-          docker run --rm -v "$PWD/platform/apps/api-java/pom.xml:/src/pom.xml:ro" \
-            ghcr.io/google/osv-scanner:v2.7.1 \
-            scan source --format json --lockfile=/src/pom.xml > osv.json || rc=$?
           # 0 = limpo, 1 = achou vulnerabilidades (avaliadas abaixo); >=2 = erro do scanner.
+          # O erro é repetido porque o Maven Central às vezes recusa o POM pai (429, 23/12/2026) e o
+          # scanner não insiste sozinho. Se persistir, o job falha. Teste: tests/deploy/ci-auditoria-java.
+          for espera in 30 60 120 fim; do
+            rc=0
+            docker run --rm -v "$PWD/platform/apps/api-java/pom.xml:/src/pom.xml:ro" \
+              ghcr.io/google/osv-scanner:v2.7.1 \
+              scan source --format json --lockfile=/src/pom.xml > osv.json || rc=$?
+            if [ "$rc" -lt 2 ] || [ "$espera" = fim ]; then break; fi
+            echo "::warning::osv-scanner falhou (código $rc); nova tentativa em ${espera}s"
+            sleep "$espera"
+          done
           if [ "$rc" -ge 2 ]; then
             echo "::error::osv-scanner falhou (código $rc)"
             exit "$rc"

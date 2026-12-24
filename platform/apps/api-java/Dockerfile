@@ -2,7 +2,9 @@ FROM maven:3.10.0-eclipse-temurin-27 AS build
 WORKDIR /app
 COPY pom.xml .
 COPY src ./src
-RUN mvn -B -ntp package -DskipTests
+# O Maven Central às vezes responde 429 (pedidos demais). Por padrão o Maven desiste de cada arquivo em
+# ~30 s, e em 23/12/2026 isso não bastou; com 8 tentativas (esperas de 5, 10, 15… s) ele insiste por ~3 min.
+RUN mvn -B -ntp -Daether.transport.http.retryHandler.count=8 package -DskipTests
 
 FROM eclipse-temurin:25-jre
 WORKDIR /app
