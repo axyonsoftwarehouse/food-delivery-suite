@@ -26,7 +26,6 @@ type Dashboard = {
   topCustomers: RankCustomer[];
 };
 
-const STATUS_LABELS: Record<string, string> = { served: 'Servido', completed: 'Concluído' };
 const ordersLabel = (count: number) => `${count} ${count === 1 ? 'pedido' : 'pedidos'}`;
 
 function shortDay(value: string) {
@@ -109,7 +108,7 @@ export default function AdminDashboard() {
 
     {cards && Object.keys(cards.byStatus).length > 0 && <Card title="Pedidos por status">
       <ul className="ad-statuses">
-        {Object.entries(cards.byStatus).map(([status, count]) => <li key={status}><span className={`dash-dot ${status}`} /><span>{labels[status] ?? STATUS_LABELS[status] ?? status}</span><strong>{count}</strong></li>)}
+        {Object.entries(cards.byStatus).map(([status, count]) => <li key={status}><span className={`dash-dot ${status}`} /><span>{labels[status] ?? status}</span><strong>{count}</strong></li>)}
       </ul>
     </Card>}
   </AdminPage>;
