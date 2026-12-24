@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
 import { api, money, useApp } from '../../app-context';
 import { Icon } from '../../icons';
-import { isStoreBlocked } from '../../subscription-format';
+import { approvalText, isStoreBlocked } from '../../subscription-format';
 import { Alert } from '../../ui';
 import { Drawer, Empty } from '../kit';
 
@@ -158,6 +158,11 @@ export default function PosPanel() {
       {!inSheet && finishButton}
       {sale && <p className="pdv-last-sale">Última venda #{sale.id} · {money(sale.totalCents)}{sale.changeCents > 0 ? ` · troco ${money(sale.changeCents)}` : ''}</p>}
     </div>;
+  }
+
+  const notApproved = approvalText(catalog.restaurants.find((store) => store.id === user?.restaurantId)?.approval);
+  if (notApproved) {
+    return <section className="pr-card" role="status"><Empty icon="lock">O PDV está bloqueado. {notApproved}</Empty></section>;
   }
 
   // A API recusa a venda da loja com a assinatura expirada ou cancelada: melhor avisar aqui do que montar a comanda à toa.

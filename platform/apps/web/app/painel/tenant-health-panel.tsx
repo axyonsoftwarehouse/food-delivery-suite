@@ -32,7 +32,7 @@ export default function TenantHealthPanel() {
       <Stat label="GMV da plataforma" tone="brand" value={money(data?.totals.gmvCents ?? 0)} />
     </section>
     <Card title="Saúde das lojas" className="pr-card--flush ad-flush">
-      {data?.tenants.length ? <ul className="pr-list">{data.tenants.map((tenant) => ({ ...tenant, status: storeStatus({ subscriptionStatus: tenant.subscriptionStatus, open: tenant.active }) })).map((tenant) => <li className="pr-row" key={tenant.id}>
+      {data?.tenants.length ? <ul className="pr-list">{data.tenants.map((tenant) => ({ ...tenant, status: storeStatus({ subscriptionStatus: tenant.subscriptionStatus, open: tenant.active, approval: tenant.approval }) })).map((tenant) => <li className="pr-row" key={tenant.id}>
         <span className={`pr-thumb${tenant.active ? '' : ' is-off'}`} aria-hidden="true">{tenant.name.charAt(0)}</span>
         <div className="pr-row-main">
           <strong>{tenant.name}</strong>

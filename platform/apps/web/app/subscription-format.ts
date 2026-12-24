@@ -42,14 +42,14 @@ export function subscriptionStatus(status: string | null | undefined) {
   return status ? SUBSCRIPTION_STATUS[status] ?? { label: status, tone: 'neutral' as BadgeTone } : null;
 }
 
-/** A loja que o painel mostra, mas que não vende (assinatura expirada ou cancelada): `selling` vem de `/catalog`. */
+/** A loja que o painel mostra, mas que não vende (assinatura expirada ou cancelada, ou cadastro não aprovado): `selling` vem de `/catalog`. */
 export function isStoreBlocked(stores: { id: number; selling?: boolean }[], storeId: number | null | undefined) {
   return stores.some((store) => store.id === storeId && store.selling === false);
 }
 
-/** Selo da loja nas telas do administrador. Com a assinatura expirada ou cancelada ela não vende, seja qual for o horário. */
-export function storeStatus(store: { subscriptionStatus: string | null; open: boolean; paused?: boolean }): { label: string; tone: BadgeTone } {
-  if (blockedText(store.subscriptionStatus)) return { label: 'Bloqueada', tone: 'danger' };
+/** Selo da loja nas telas do administrador. Bloqueada pela assinatura ou pelo cadastro, ela não vende em horário nenhum. */
+export function storeStatus(store: { subscriptionStatus: string | null; open: boolean; paused?: boolean; approval?: string | null }): { label: string; tone: BadgeTone } {
+  if (approvalText(store.approval) || blockedText(store.subscriptionStatus)) return { label: 'Bloqueada', tone: 'danger' };
   if (store.paused) return { label: 'Pausada', tone: 'warning' };
   return store.open ? { label: 'Aberta', tone: 'brand' } : { label: 'Fechada', tone: 'neutral' };
 }
@@ -78,6 +78,14 @@ export function blockedText(status: string | null | undefined) {
     : null;
 }
 
+const NOT_APPROVED: Record<string, string> = { pending: 'O cadastro da loja está em análise', denied: 'O cadastro da loja foi recusado' };
+
+/** O aviso da loja que não vende porque o administrador ainda não aprovou, ou recusou, o cadastro; `null` se aprovada. */
+export function approvalText(approval: string | null | undefined) {
+  const reason = approval ? NOT_APPROVED[approval] : undefined;
+  return reason ? `${reason}: ela não aparece para os clientes e não recebe pedidos novos. Fale com o suporte Feastly.` : null;
+}
+
 /**
  * O administrador pode reativar a assinatura parada. A cancelada, só se for a mais recente da loja: trocar
  * de plano também cancela a antiga, e reativá-la deixaria a loja com duas cobranças.
@@ -87,13 +95,16 @@ export function canReactivate(rows: { id: number; restaurant_id: number }[], row
   return !rows.some((other) => other.restaurant_id === row.restaurant_id && other.id > row.id);
 }
 
-export type SubscriptionBanner = { tone: 'warning' | 'danger'; text: string; href: string; action: string };
+export type SubscriptionBanner = { tone: 'warning' | 'danger'; text: string; href?: string; action?: string };
 
 /**
  * Faixa no topo do painel da loja (checklist A6): em atraso a loja ainda vende, mas é avisada; expirada
- * ou cancelada, ela some para os clientes e não recebe pedidos novos (`RestaurantVisibility` na API).
+ * ou cancelada, ela some para os clientes e não recebe pedidos novos (`RestaurantVisibility` na API). O
+ * cadastro não aprovado vem antes: pagar a assinatura não põe a loja no ar.
  */
-export function subscriptionBanner(status: string | null | undefined): SubscriptionBanner | null {
+export function subscriptionBanner(status: string | null | undefined, approval?: string | null): SubscriptionBanner | null {
+  const notApproved = approvalText(approval);
+  if (notApproved) return { tone: 'danger', text: notApproved };
   if (status === 'suspended') return {
     tone: 'warning',
     text: 'A assinatura está em atraso. Pague a cobrança em aberto para a loja continuar aparecendo para os clientes.',

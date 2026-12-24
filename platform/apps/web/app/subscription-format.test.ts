@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { blockedText, canReactivate, chargeStatus, deliverableEmail, hasPix, idleChargeText, isStoreBlocked, methodLabel, nextChargeDay, period, storeStatus, subscriptionBanner, subscriptionStatus } from './subscription-format.ts';
+import { approvalText, blockedText, canReactivate, chargeStatus, deliverableEmail, hasPix, idleChargeText, isStoreBlocked, methodLabel, nextChargeDay, period, storeStatus, subscriptionBanner, subscriptionStatus } from './subscription-format.ts';
 
 test('status da assinatura tem rótulo em português e desconhecido não quebra', () => {
   assert.equal(subscriptionStatus('active')?.label, 'Ativa');
@@ -99,6 +99,32 @@ test('selo da loja: assinatura expirada ou cancelada vence pausa e horário', ()
   assert.deepEqual(storeStatus({ subscriptionStatus: 'suspended', open: true, paused: true }), { label: 'Pausada', tone: 'warning' });
   assert.deepEqual(storeStatus({ subscriptionStatus: 'active', open: true }), { label: 'Aberta', tone: 'brand' });
   assert.deepEqual(storeStatus({ subscriptionStatus: null, open: false }), { label: 'Fechada', tone: 'neutral' });
+});
+
+test('cadastro pendente ou recusado: o aviso fala do cadastro, não da assinatura', () => {
+  assert.match(approvalText('pending')!, /em análise/);
+  assert.match(approvalText('denied')!, /foi recusado/);
+  for (const approval of ['pending', 'denied']) {
+    assert.match(approvalText(approval)!, /não aparece para os clientes/);
+    assert.doesNotMatch(approvalText(approval)!, /assinatura/i);
+  }
+  for (const approval of ['approved', null, undefined]) assert.equal(approvalText(approval), null);
+});
+
+test('a faixa do cadastro vem antes da faixa da assinatura e não leva à tela de pagamento', () => {
+  const pending = subscriptionBanner('expired', 'pending');
+  assert.match(pending!.text, /em análise/);
+  assert.equal(pending!.tone, 'danger');
+  assert.equal(pending!.href, undefined);
+  assert.match(subscriptionBanner('expired', 'approved')!.text, /expirou/);
+  assert.equal(subscriptionBanner('active', 'approved'), null);
+});
+
+test('selo da loja não aprovada é "Bloqueada", mesmo aberta e com a assinatura em dia', () => {
+  for (const approval of ['pending', 'denied']) {
+    assert.deepEqual(storeStatus({ subscriptionStatus: 'active', open: true, approval }), { label: 'Bloqueada', tone: 'danger' });
+  }
+  assert.deepEqual(storeStatus({ subscriptionStatus: 'active', open: true, approval: 'approved' }), { label: 'Aberta', tone: 'brand' });
 });
 
 test('assinatura que não cobra mais não promete próxima cobrança', () => {

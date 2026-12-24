@@ -47,6 +47,7 @@ export default function AdminOperationPanel() {
     {canManageStores && <div className="ad-forms">
       <form className="pr-card pr-form" onSubmit={(event) => { event.preventDefault(); const id = Number(approvalRestaurantId || catalog.restaurants[0]?.id || 0); run(() => api(`/admin/restaurants/${id}/approval`, { method: 'PATCH', body: JSON.stringify({ approval }) }), 'Aprovação atualizada.'); }}>
         <div className="pr-card-head"><h2>Aprovação</h2></div>
+        <p className="ad-help">Só loja aprovada aparece para os clientes e recebe pedidos. Pendente ou negada, ela sai do ar na hora.</p>
         <label className="pr-field">Restaurante<select value={approvalRestaurantId} onChange={(event) => setApprovalRestaurantId(event.target.value)}>{restaurantOptions}</select></label>
         <label className="pr-field">Situação<select value={approval} onChange={(event) => setApproval(event.target.value)}><option value="approved">Aprovado</option><option value="pending">Pendente</option><option value="denied">Negado</option></select></label>
         <div className="ad-form-foot"><button className="pr-btn pr-btn--primary" disabled={busy || !catalog.restaurants.length}>Salvar aprovação</button></div>

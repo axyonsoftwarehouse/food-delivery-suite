@@ -37,7 +37,7 @@ function StoreSearch() {
     </div>
     <section className="pr-card pr-card--flush ad-flush">
       {rows.length === 0 ? <Empty icon="store">{'Nenhuma loja encontrada'}</Empty> : <div className="pr-list">
-        {rows.map((row) => ({ ...row, status: storeStatus({ subscriptionStatus: row.subscriptionStatus, open: row.open, paused: Boolean(row.pause) }) })).map((row) => <Link className="pr-row ad-row-link ad-keep" key={row.id} href={`/painel/suporte/${row.id}`}>
+        {rows.map((row) => ({ ...row, status: storeStatus({ subscriptionStatus: row.subscriptionStatus, open: row.open, paused: Boolean(row.pause), approval: row.approval }) })).map((row) => <Link className="pr-row ad-row-link ad-keep" key={row.id} href={`/painel/suporte/${row.id}`}>
           <span className="pr-thumb" aria-hidden="true">{row.name.charAt(0)}</span>
           <div className="pr-row-main"><strong>{row.name}</strong><span>#{row.id} · {row.ownerEmail ?? 'sem responsável'} · {`${row.activeOrders} pedido(s) ativo(s)`}</span></div>
           <div className="pr-row-actions">
