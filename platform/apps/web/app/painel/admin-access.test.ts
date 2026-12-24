@@ -39,13 +39,23 @@ test('página com abas abre exatamente quando alguma aba abre', () => {
 });
 
 // O layout e as páginas são componentes React e não rodam no node --test: aqui o texto deles garante o uso da regra.
+const layout = read('./layout.tsx');
+const adminMenu = layout.slice(layout.indexOf('const menuFor')).match(/\n {2}admin: \[([\s\S]*?)\n {2}\],/)?.[1] ?? '';
+const adminMenuHrefs = [...adminMenu.matchAll(/href: '([^']+)'/g)].map((match) => match[1]);
+
 test('todo item do menu da administração tem a permissão declarada', () => {
-  const layout = read('./layout.tsx');
-  const items = layout.slice(layout.indexOf('const menuFor')).match(/\n {2}admin: \[([\s\S]*?)\n {2}\],/)?.[1] ?? '';
-  const hrefs = [...items.matchAll(/href: '([^']+)'/g)].map((match) => match[1]);
-  assert.ok(hrefs.length > 10);
-  for (const href of hrefs) assert.ok(href in ADMIN_PAGE_PERMISSIONS, href);
+  assert.ok(adminMenuHrefs.length > 10);
+  for (const href of adminMenuHrefs) assert.ok(href in ADMIN_PAGE_PERMISSIONS, href);
   assert.match(layout, /canOpenAdminPage\(item\.href, permissions\)/);
+});
+
+test('toda tela da administração está no menu, menos Pedidos, que abre pelo sino', () => {
+  assert.deepEqual(Object.keys(ADMIN_PAGE_PERMISSIONS).filter((href) => !adminMenuHrefs.includes(href)), ['/painel/pedidos']);
+});
+
+test('a operação das lojas abre para quem cuida de lojas, entregadores ou módulos', () => {
+  for (const permission of ['restaurants.manage', 'couriers.manage', 'settings.manage']) assert.equal(canOpenAdminPage('/painel/operacao', [permission]), true, permission);
+  assert.equal(canOpenAdminPage('/painel/operacao', ['reports.view']), false);
 });
 
 test('toda página restrita da administração confere a permissão antes de abrir', () => {

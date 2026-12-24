@@ -40,6 +40,7 @@ const menuFor: Record<string, Item[]> = {
     { href: '/painel/relatorios', label: 'Relatórios', icon: 'chart' },
     { href: '/painel/clientes', label: 'Clientes', icon: 'users' },
     { href: '/painel/lojas', label: 'Lojas', icon: 'store' },
+    { href: '/painel/operacao', label: 'Operação das lojas', icon: 'grid' },
     { href: '/painel/suporte', label: 'Suporte', icon: 'help' },
     { href: '/painel/promocoes', label: 'Promoções', icon: 'megaphone' },
     { href: '/painel/conteudo', label: 'Conteúdo', icon: 'file' },
