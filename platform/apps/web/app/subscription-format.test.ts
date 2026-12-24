@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { approvalChoice, approvalText, blockedText, canReactivate, chargeStatus, deliverableEmail, hasPix, idleChargeText, isStoreBlocked, methodLabel, nextChargeDay, period, storeStatus, subscriptionBanner, subscriptionStatus } from './subscription-format.ts';
+import { approvalChoice, approvalText, blockedText, canCancel, canReactivate, chargeStatus, deliverableEmail, hasPix, idleChargeText, isStoreBlocked, methodLabel, nextChargeDay, period, storeStatus, subscriptionBanner, subscriptionStatus } from './subscription-format.ts';
 
 test('status da assinatura tem rótulo em português e desconhecido não quebra', () => {
   assert.equal(subscriptionStatus('active')?.label, 'Ativa');
@@ -78,6 +78,11 @@ test('reativar aparece para a assinatura atual da loja, não para a que uma troc
     { id: 5, restaurant_id: 4, status: 'suspended' },
   ];
   assert.deepEqual(rows.filter((row) => canReactivate(rows, row)).map((row) => row.id), [8, 6, 5]);
+});
+
+test('cancelar aparece só para a assinatura que ainda mantém a loja vendendo', () => {
+  for (const status of ['trial', 'active', 'suspended']) assert.equal(canCancel(status), true, status);
+  for (const status of ['expired', 'cancelled', 'outro']) assert.equal(canCancel(status), false, status);
 });
 
 test('faixa do painel não aparece com a assinatura em dia ou sem assinatura', () => {

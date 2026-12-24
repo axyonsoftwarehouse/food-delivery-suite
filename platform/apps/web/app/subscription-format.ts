@@ -95,6 +95,11 @@ export function canReactivate(rows: { id: number; restaurant_id: number }[], row
   return !rows.some((other) => other.restaurant_id === row.restaurant_id && other.id > row.id);
 }
 
+/** Só a assinatura que ainda mantém a loja vendendo pode ser cancelada; a expirada e a cancelada já bloqueiam. */
+export function canCancel(status: string) {
+  return ['trial', 'active', 'suspended'].includes(status);
+}
+
 /**
  * O que o formulário de aprovação mostra: a situação atual da loja, ou a que o administrador escolheu para ela.
  * A escolha guarda a loja, para não ir junto quando o administrador troca de loja.
