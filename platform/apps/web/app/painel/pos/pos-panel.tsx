@@ -160,12 +160,12 @@ export default function PosPanel() {
     </div>;
   }
 
-  // A API recusa a venda da loja com a assinatura expirada: melhor avisar aqui do que montar a comanda à toa.
+  // A API recusa a venda da loja com a assinatura expirada ou cancelada: melhor avisar aqui do que montar a comanda à toa.
   if (isStoreBlocked(catalog.restaurants, user?.restaurantId)) {
     const canSeeSubscription = permissions.includes('payments.manage');
     return <section className="pr-card" role="status">
       <Empty icon="lock" action={canSeeSubscription ? <Link className="pr-btn pr-btn--primary" href="/painel/assinatura">Ver assinatura</Link> : undefined}>
-        O PDV está bloqueado porque a assinatura da loja expirou. {canSeeSubscription ? 'Fale com o suporte Feastly para reativar o plano e voltar a vender.' : 'Avise a pessoa responsável pela loja.'}
+        O PDV está bloqueado porque a loja está sem assinatura ativa. {canSeeSubscription ? 'Fale com o suporte Feastly para reativar o plano e voltar a vender.' : 'Avise a pessoa responsável pela loja.'}
       </Empty>
     </section>;
   }

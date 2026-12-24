@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { chargeStatus, deliverableEmail, hasPix, idleChargeText, isStoreBlocked, methodLabel, nextChargeDay, period, storeStatus, subscriptionBanner, subscriptionStatus } from './subscription-format.ts';
+import { blockedText, canReactivate, chargeStatus, deliverableEmail, hasPix, idleChargeText, isStoreBlocked, methodLabel, nextChargeDay, period, storeStatus, subscriptionBanner, subscriptionStatus } from './subscription-format.ts';
 
 test('status da assinatura tem rótulo em português e desconhecido não quebra', () => {
   assert.equal(subscriptionStatus('active')?.label, 'Ativa');
@@ -53,8 +53,35 @@ test('faixa do painel avisa a assinatura em atraso e a expirada', () => {
   assert.equal(expired?.href, '/painel/assinatura');
 });
 
+test('assinatura cancelada bloqueia a loja e a faixa diz que foi cancelada', () => {
+  const cancelled = subscriptionBanner('cancelled');
+  assert.equal(cancelled?.tone, 'danger');
+  assert.match(cancelled!.text, /foi cancelada/);
+  assert.match(cancelled!.text, /não aparece para os clientes/);
+  assert.doesNotMatch(cancelled!.text, /expirou/);
+  assert.equal(cancelled?.href, '/painel/assinatura');
+  assert.equal(subscriptionStatus('cancelled')?.tone, 'danger');
+});
+
+test('o aviso de bloqueio só existe para a assinatura expirada ou cancelada', () => {
+  assert.match(blockedText('expired')!, /expirou/);
+  assert.match(blockedText('cancelled')!, /foi cancelada/);
+  for (const status of ['active', 'trial', 'suspended', null, undefined]) assert.equal(blockedText(status), null);
+});
+
+test('reativar aparece para a assinatura atual da loja, não para a que uma troca de plano cancelou', () => {
+  const rows = [
+    { id: 9, restaurant_id: 1, status: 'active' },
+    { id: 8, restaurant_id: 2, status: 'cancelled' },
+    { id: 7, restaurant_id: 1, status: 'cancelled' },
+    { id: 6, restaurant_id: 3, status: 'expired' },
+    { id: 5, restaurant_id: 4, status: 'suspended' },
+  ];
+  assert.deepEqual(rows.filter((row) => canReactivate(rows, row)).map((row) => row.id), [8, 6, 5]);
+});
+
 test('faixa do painel não aparece com a assinatura em dia ou sem assinatura', () => {
-  for (const status of ['active', 'trial', 'cancelled', null, undefined]) assert.equal(subscriptionBanner(status), null);
+  for (const status of ['active', 'trial', null, undefined]) assert.equal(subscriptionBanner(status), null);
 });
 
 test('só a loja que a API marca como fora da venda fica bloqueada', () => {
@@ -66,7 +93,8 @@ test('só a loja que a API marca como fora da venda fica bloqueada', () => {
   assert.equal(isStoreBlocked([], null), false);
 });
 
-test('selo da loja: assinatura expirada vence pausa e horário', () => {
+test('selo da loja: assinatura expirada ou cancelada vence pausa e horário', () => {
+  assert.deepEqual(storeStatus({ subscriptionStatus: 'cancelled', open: true }), { label: 'Bloqueada', tone: 'danger' });
   assert.deepEqual(storeStatus({ subscriptionStatus: 'expired', open: true, paused: true }), { label: 'Bloqueada', tone: 'danger' });
   assert.deepEqual(storeStatus({ subscriptionStatus: 'suspended', open: true, paused: true }), { label: 'Pausada', tone: 'warning' });
   assert.deepEqual(storeStatus({ subscriptionStatus: 'active', open: true }), { label: 'Aberta', tone: 'brand' });

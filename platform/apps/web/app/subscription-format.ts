@@ -23,7 +23,7 @@ const SUBSCRIPTION_STATUS: Record<string, { label: string; tone: BadgeTone }> = 
   active: { label: 'Ativa', tone: 'brand' },
   suspended: { label: 'Em atraso', tone: 'warning' },
   expired: { label: 'Expirada', tone: 'danger' },
-  cancelled: { label: 'Cancelada', tone: 'neutral' },
+  cancelled: { label: 'Cancelada', tone: 'danger' },
   paused: { label: 'Pausada', tone: 'warning' },
 };
 
@@ -42,14 +42,14 @@ export function subscriptionStatus(status: string | null | undefined) {
   return status ? SUBSCRIPTION_STATUS[status] ?? { label: status, tone: 'neutral' as BadgeTone } : null;
 }
 
-/** A loja que o painel mostra, mas que não vende (assinatura expirada): `selling` vem de `/catalog`. */
+/** A loja que o painel mostra, mas que não vende (assinatura expirada ou cancelada): `selling` vem de `/catalog`. */
 export function isStoreBlocked(stores: { id: number; selling?: boolean }[], storeId: number | null | undefined) {
   return stores.some((store) => store.id === storeId && store.selling === false);
 }
 
-/** Selo da loja nas telas do administrador. Com a assinatura expirada ela não vende, seja qual for o horário. */
+/** Selo da loja nas telas do administrador. Com a assinatura expirada ou cancelada ela não vende, seja qual for o horário. */
 export function storeStatus(store: { subscriptionStatus: string | null; open: boolean; paused?: boolean }): { label: string; tone: BadgeTone } {
-  if (store.subscriptionStatus === 'expired') return { label: 'Bloqueada', tone: 'danger' };
+  if (blockedText(store.subscriptionStatus)) return { label: 'Bloqueada', tone: 'danger' };
   if (store.paused) return { label: 'Pausada', tone: 'warning' };
   return store.open ? { label: 'Aberta', tone: 'brand' } : { label: 'Fechada', tone: 'neutral' };
 }
@@ -68,11 +68,30 @@ export function idleChargeText(status: string) {
     : 'Nenhuma cobrança em aberto e nenhuma nova será gerada. Para voltar a vender, fale com o suporte Feastly.';
 }
 
+const BLOCKED_REASON: Record<string, string> = { expired: 'A assinatura expirou', cancelled: 'A assinatura foi cancelada' };
+
+/** O aviso da loja que a API tirou da venda por causa da assinatura (`RestaurantVisibility`); `null` se ela vende. */
+export function blockedText(status: string | null | undefined) {
+  const reason = status ? BLOCKED_REASON[status] : undefined;
+  return reason
+    ? `${reason}: a loja não aparece para os clientes e não recebe pedidos novos. Fale com o suporte Feastly para reativar o plano.`
+    : null;
+}
+
+/**
+ * O administrador pode reativar a assinatura parada. A cancelada, só se for a mais recente da loja: trocar
+ * de plano também cancela a antiga, e reativá-la deixaria a loja com duas cobranças.
+ */
+export function canReactivate(rows: { id: number; restaurant_id: number }[], row: { id: number; restaurant_id: number; status: string }) {
+  if (row.status !== 'cancelled') return ['expired', 'suspended'].includes(row.status);
+  return !rows.some((other) => other.restaurant_id === row.restaurant_id && other.id > row.id);
+}
+
 export type SubscriptionBanner = { tone: 'warning' | 'danger'; text: string; href: string; action: string };
 
 /**
- * Faixa no topo do painel da loja (checklist A6): em atraso a loja ainda vende, mas é avisada; expirada,
- * ela some para os clientes e não recebe pedidos novos (`RestaurantVisibility` na API).
+ * Faixa no topo do painel da loja (checklist A6): em atraso a loja ainda vende, mas é avisada; expirada
+ * ou cancelada, ela some para os clientes e não recebe pedidos novos (`RestaurantVisibility` na API).
  */
 export function subscriptionBanner(status: string | null | undefined): SubscriptionBanner | null {
   if (status === 'suspended') return {
@@ -81,13 +100,8 @@ export function subscriptionBanner(status: string | null | undefined): Subscript
     href: '/painel/assinatura',
     action: 'Pagar agora',
   };
-  if (status === 'expired') return {
-    tone: 'danger',
-    text: 'A assinatura expirou: a loja não aparece para os clientes e não recebe pedidos novos. Fale com o suporte Feastly para reativar o plano.',
-    href: '/painel/assinatura',
-    action: 'Ver assinatura',
-  };
-  return null;
+  const blocked = blockedText(status);
+  return blocked ? { tone: 'danger', text: blocked, href: '/painel/assinatura', action: 'Ver assinatura' } : null;
 }
 
 export function chargeStatus(status: string | null | undefined) {

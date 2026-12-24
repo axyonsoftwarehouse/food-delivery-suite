@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { api, money, useApp } from '../app-context';
 import { uploadFile } from '../files';
 import { type IconName } from '../icons';
-import { badgeClass, subscriptionStatus } from '../subscription-format';
+import { badgeClass, canReactivate, subscriptionStatus } from '../subscription-format';
 import { ADMIN_PROMO_TABS, openTabs } from './admin-access';
 import { AdminPage } from './admin-kit';
 import { Card, Empty, Tabs } from './kit';
@@ -283,7 +283,7 @@ function Cuisines({ onMessage }: { onMessage: (m: string) => void }) {
 
 function Subscriptions({ onMessage }: { onMessage: (m: string) => void }) {
   const { rows: packages, reload: reloadPackages } = useJsonArray<{ id: number; name: string; price_cents: number; period_days: number; active: boolean }>('/admin/subscription-packages', onMessage);
-  const { rows: assigned, reload: reloadAssigned } = useJsonArray<{ id: number; restaurant_name: string; package_name: string; status: string; ends_at: string | null }>('/admin/restaurant-subscriptions', onMessage);
+  const { rows: assigned, reload: reloadAssigned } = useJsonArray<{ id: number; restaurant_id: number; restaurant_name: string; package_name: string; status: string; ends_at: string | null }>('/admin/restaurant-subscriptions', onMessage);
   const [restaurants, setRestaurants] = useState<{ id: number; name: string }[]>([]);
   const [name, setName] = useState('');
   const [price, setPrice] = useState('99');
@@ -317,7 +317,7 @@ function Subscriptions({ onMessage }: { onMessage: (m: string) => void }) {
       </List>
       <List title="Assinaturas" empty="Nenhuma assinatura." icon="repeat" count={assigned.length}>
         {assigned.map((s) => <Row key={s.id} title={s.restaurant_name} detail={`${s.package_name}${s.ends_at ? ` · até ${new Date(s.ends_at).toLocaleDateString('pt-BR')}` : ''}`} badge={<span className={badgeClass(subscriptionStatus(s.status)?.tone ?? 'neutral')}>{subscriptionStatus(s.status)?.label}</span>}>
-          {['expired', 'suspended'].includes(s.status) && <button type="button" className="pr-btn pr-btn--sm" onClick={() => void act(`/admin/restaurant-subscriptions/${s.id}`, 'PATCH', { status: 'active' }, 'Assinatura reativada; a cobrança sai na próxima verificação.', reloadAssigned, onMessage)}>Reativar</button>}
+          {canReactivate(assigned, s) && <button type="button" className="pr-btn pr-btn--sm" onClick={() => void act(`/admin/restaurant-subscriptions/${s.id}`, 'PATCH', { status: 'active' }, 'Assinatura reativada; a cobrança sai na próxima verificação.', reloadAssigned, onMessage)}>Reativar</button>}
         </Row>)}
       </List>
     </div>

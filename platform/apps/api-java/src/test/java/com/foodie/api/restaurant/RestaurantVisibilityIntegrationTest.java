@@ -3,6 +3,7 @@ package com.foodie.api.restaurant;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -46,16 +47,20 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
+import org.springframework.aop.framework.ProxyFactory;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
+import org.springframework.jdbc.datasource.DataSourceTransactionManager;
 import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.springframework.jdbc.support.GeneratedKeyHolder;
+import org.springframework.transaction.annotation.AnnotationTransactionAttributeSource;
+import org.springframework.transaction.interceptor.TransactionInterceptor;
 
 /**
  * Checklist A6 (09/12/2026): no staging, as lojas com assinatura vencida continuaram abertas e vendendo.
- * A loja some para o cliente quando a assinatura MAIS RECENTE dela está `expired`; em atraso
- * (`suspended`), ainda vende.
+ * A loja some para o cliente quando a assinatura MAIS RECENTE dela está `expired` ou, desde 24/12/2026,
+ * `cancelled`; em atraso (`suspended`), ainda vende.
  */
 @EnabledIfEnvironmentVariable(named = "FOODIE_INTEGRATION_DB", matches = "1")
 class RestaurantVisibilityIntegrationTest {
@@ -110,6 +115,49 @@ class RestaurantVisibilityIntegrationTest {
     void lojaComAssinaturaExpiradaSomeParaOCliente() {
         long expired = store("expired");
         assertEquals(List.of(), selling(expired));
+    }
+
+    @Test
+    void lojaComAssinaturaCanceladaSomeParaOCliente() {
+        long cancelled = store("cancelled");
+        assertEquals(List.of(), selling(cancelled));
+    }
+
+    /** Trocar de plano cancela a assinatura antiga e cria outra: a loja não pode sair do ar por isso. */
+    @Test
+    void trocarDePlanoNaoBloqueiaALoja() {
+        long changedPlan = store("cancelled", "trial");
+        long left = store("active", "cancelled");
+        assertEquals(List.of(changedPlan), selling(changedPlan, left));
+    }
+
+    @Test
+    void aLojaCanceladaSeVeNoPainelEOClienteNao() {
+        long own = store("cancelled");
+        User owner = new User(1, "Dona", "dona@loja.test", "restaurant", own);
+        User admin = new User(1, "Admin", "admin@loja.test", "admin", null);
+        assertEquals(Map.of(own, false), panel(owner, own));
+        assertEquals(Map.of(own, false), panel(admin, own));
+        assertEquals(Map.of(), panel(null, own));
+    }
+
+    /** A assinatura nova não entra (a auditoria falha depois dela): a antiga continua valendo e a loja, vendendo. */
+    @Test
+    void falhaAoTrocarDePlanoNaoTiraALojaDoAr() {
+        long store = store("active");
+        AuthService auth = mock(AuthService.class);
+        AdminAuditService audit = mock(AdminAuditService.class);
+        doThrow(new IllegalStateException("falha simulada")).when(audit).record(any(), any(), any(), any(), any());
+        var target = new SubscriptionController(auth, mock(EmailVerificationGuard.class), mock(AdminPermissionService.class),
+            audit, jdbc, mock(SubscriptionChargeRepository.class), mock(PermissionService.class),
+            mock(SubscriptionBillingService.class), mock(SubscriptionBillingAccount.class), 15);
+        var controller = transactional(target);
+
+        assertThrows(IllegalStateException.class,
+            () -> controller.assign("t", new SubscriptionController.AssignRequest(store, packageId, 15)));
+
+        assertEquals(List.of("active"), jdbc.queryForList("SELECT status FROM restaurant_subscriptions WHERE restaurant_id = ?", String.class, store));
+        assertEquals(List.of(store), selling(store));
     }
 
     @Test
@@ -173,20 +221,23 @@ class RestaurantVisibilityIntegrationTest {
     @Test
     void aRecorrenciaSoECadastradaEmLojaVendendo() {
         long expired = store("expired");
+        long cancelled = store("cancelled");
         long active = store("active");
-        customerNear(expired, active);
+        customerNear(expired, cancelled, active);
 
-        ApiException refused = assertThrows(ApiException.class, () -> subscribe(expired));
-        assertEquals("400 Restaurante indisponível", refused.status() + " " + refused.getMessage());
-        assertEquals(List.of(), jdbc.queryForList("SELECT id FROM subscriptions WHERE restaurant_id = ?", Long.class, expired));
+        for (long blocked : List.of(expired, cancelled)) {
+            ApiException refused = assertThrows(ApiException.class, () -> subscribe(blocked));
+            assertEquals("400 Restaurante indisponível", refused.status() + " " + refused.getMessage());
+            assertEquals(List.of(), jdbc.queryForList("SELECT id FROM subscriptions WHERE restaurant_id = ?", Long.class, blocked));
+        }
 
         assertEquals(201, subscribe(active));
     }
 
-    /** O prato entrou no carrinho com a loja vendendo; a assinatura venceu antes de o cliente finalizar. */
+    /** O prato entrou no carrinho com a loja vendendo; a assinatura venceu ou foi cancelada antes de o cliente finalizar. */
     @Test
     void oCarrinhoMontadoAntesDeVencerNaoViraPedido() {
-        for (String orderType : List.of("take_away", "delivery")) {
+        for (String blocked : List.of("expired", "cancelled")) for (String orderType : List.of("take_away", "delivery")) {
             long store = store("active");
             customerNear(store);
             long product = product(store);
@@ -195,12 +246,23 @@ class RestaurantVisibilityIntegrationTest {
             // Vendendo, o pedido passa pela regra da loja e só para no horário (o teste deixa a loja fechada).
             assertEquals("409 Restaurante está fora do horário de funcionamento", checkoutError(cart, orderType));
 
-            jdbc.update("UPDATE restaurant_subscriptions SET status = 'expired' WHERE restaurant_id = ?", store);
+            jdbc.update("UPDATE restaurant_subscriptions SET status = ? WHERE restaurant_id = ?", blocked, store);
 
             assertEquals("delivery".equals(orderType) ? "400 Restaurante não atende este endereço ou está fechado" : "400 Restaurante indisponível",
                 checkoutError(cart, orderType));
             assertEquals(0, jdbc.queryForObject("SELECT COUNT(*) FROM orders WHERE restaurant_id = ?", Integer.class, store));
         }
+    }
+
+    /** O controller com o {@code @Transactional} valendo, como no Spring. */
+    private SubscriptionController transactional(SubscriptionController target) {
+        var transactions = new TransactionInterceptor();
+        transactions.setTransactionManager(new DataSourceTransactionManager(Objects.requireNonNull(jdbc.getDataSource())));
+        transactions.setTransactionAttributeSource(new AnnotationTransactionAttributeSource());
+        var factory = new ProxyFactory(target);
+        factory.setProxyTargetClass(true);
+        factory.addAdvice(transactions);
+        return (SubscriptionController) factory.getProxy();
     }
 
     private int subscribe(long restaurantId) {
