@@ -3,6 +3,7 @@ package com.foodie.api.restaurant;
 import com.foodie.api.ApiException;
 import com.foodie.api.admin.ModuleAccessService;
 import com.foodie.api.admin.ReportPeriod;
+import com.foodie.api.admin.Revenue;
 import com.foodie.api.auth.AuthService;
 import com.foodie.api.auth.User;
 import com.foodie.api.hours.RestaurantHoursService;
@@ -141,7 +142,7 @@ public class RestaurantFinanceController {
         ReportPeriod r = range(user.restaurantId(), from, to);
         String day = "DATE(" + r.local("created_at") + ")";
         return jdbc.queryForList(
-            "SELECT " + day + " AS day, COUNT(*) AS orders, COALESCE(SUM(CASE WHEN status IN " + COMPLETED + " THEN total_cents ELSE 0 END),0) AS revenue_cents "
+            "SELECT " + day + " AS day, COUNT(*) AS orders, COALESCE(SUM(CASE WHEN " + Revenue.counts("orders") + " THEN total_cents ELSE 0 END),0) AS revenue_cents "
                 + "FROM orders WHERE restaurant_id = ? AND created_at >= ? AND created_at < ? GROUP BY " + day + " ORDER BY day DESC",
             user.restaurantId(), r.start(), r.end());
     }

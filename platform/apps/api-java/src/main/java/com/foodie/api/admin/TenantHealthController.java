@@ -18,7 +18,6 @@ import org.springframework.web.bind.annotation.RestController;
  */
 @RestController
 public class TenantHealthController {
-    private static final String COMPLETED = "('delivered','completed','served')";
     private static final String CANCELED = "('cancelled','rejected','expired','failed')";
 
     private final AuthService auth;
@@ -44,8 +43,8 @@ public class TenantHealthController {
         List<Map<String, Object>> rows = jdbc.queryForList(
             "SELECT r.id, r.name, r.active, r.approval, "
                 + "(SELECT COUNT(*) FROM orders o WHERE o.restaurant_id = r.id AND o.created_at >= ? AND o.created_at < ?) AS orders, "
-                + "(SELECT COUNT(*) FROM orders o WHERE o.restaurant_id = r.id AND o.status IN " + COMPLETED + " AND o.created_at >= ? AND o.created_at < ?) AS completed, "
-                + "(SELECT COALESCE(SUM(CASE WHEN o.status IN " + COMPLETED + " THEN o.total_cents ELSE 0 END),0) FROM orders o WHERE o.restaurant_id = r.id AND o.created_at >= ? AND o.created_at < ?) AS gmv, "
+                + "(SELECT COUNT(*) FROM orders o WHERE o.restaurant_id = r.id AND " + Revenue.counts("o") + " AND o.created_at >= ? AND o.created_at < ?) AS billed, "
+                + "(SELECT COALESCE(SUM(CASE WHEN " + Revenue.counts("o") + " THEN o.total_cents ELSE 0 END),0) FROM orders o WHERE o.restaurant_id = r.id AND o.created_at >= ? AND o.created_at < ?) AS gmv, "
                 + "(SELECT COUNT(*) FROM orders o WHERE o.restaurant_id = r.id AND o.status IN " + CANCELED + " AND o.created_at >= ? AND o.created_at < ?) AS canceled, "
                 + "(SELECT MAX(o.created_at) FROM orders o WHERE o.restaurant_id = r.id) AS last_order_at, "
                 + "(SELECT status FROM restaurant_subscriptions rs WHERE rs.restaurant_id = r.id ORDER BY rs.id DESC LIMIT 1) AS subscription_status "
@@ -57,7 +56,7 @@ public class TenantHealthController {
         long totalOrders = 0;
         for (Map<String, Object> row : rows) {
             long orders = number(row, "orders");
-            long completed = number(row, "completed");
+            long billed = number(row, "billed");
             long canceled = number(row, "canceled");
             long gmv = number(row, "gmv");
             Map<String, Object> entry = new LinkedHashMap<>();
@@ -67,7 +66,7 @@ public class TenantHealthController {
             entry.put("approval", row.get("approval"));
             entry.put("orders", orders);
             entry.put("gmvCents", gmv);
-            entry.put("averageTicketCents", completed == 0 ? 0L : gmv / completed);
+            entry.put("averageTicketCents", billed == 0 ? 0L : gmv / billed);
             entry.put("cancelRatePercent", orders == 0 ? 0 : Math.round(canceled * 1000.0 / orders) / 10.0);
             entry.put("lastOrderAt", row.get("last_order_at"));
             entry.put("subscriptionStatus", row.get("subscription_status"));
