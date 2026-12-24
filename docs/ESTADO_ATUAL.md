@@ -5,8 +5,8 @@
 
 Documento vivo. Última atualização: **24/12/2026** (§0 e §0.4: datas sem hora, dia dos
 relatórios, dia local de campanhas, cupom e fatura, status "Concluído", faturamento sem estornados e
-bloqueio da assinatura cancelada e da loja não aprovada e Operação das lojas
-no menu no staging; formulário de aprovação corrigido, a publicar).
+bloqueio da assinatura cancelada e da loja não aprovada, Operação das lojas no menu e formulário de aprovação
+no staging; retomada de recorrência recusa loja bloqueada, a publicar).
 Em 23/12: telas da loja com assinatura expirada
 corrigidas, recusa de pedido e de recorrência nessa loja, e menu do painel, da loja e da administração, conforme
 a permissão da conta. Em 22/12: marca Feastly e schema `082` no staging, Tomcat corrigido,
@@ -50,18 +50,18 @@ Mantenha curto. Se crescer, corte.
 
 | Item | Valor |
 | --- | --- |
-| `origin/main` | **`c12a6b7`** — merge da PR #196 (Operação das lojas no menu), 24/12 17:34 UTC, com a `Verificação` verde. No mesmo dia entraram as #189 a #195. A numeração **reiniciou** na migração do repositório (06/10): as PRs a partir de #1 são as do `axyonsoftwarehouse` |
-| Em revisão | o formulário de aprovação mostra a situação real da loja (24/12, §0.4), com esta documentação junto |
-| **Código na VPS** | **`c12a6b7`** — publicado pelo **botão do GitHub** em **24/12 17:43 UTC** (run `51636130164`, sucesso). `.deployed` conferido: `sha=c12a6b7`, `ambiente=staging`, `schema=082`, `previous=9c1a393`. Logo depois: páginas principais em 200, vitrine com as lojas 5 e 6 (a 7 está pendente), nenhum erro nos registros, 12 regras de alerta inativas e 7 alvos no ar |
+| `origin/main` | **`c707368`** — merge da PR #197 (formulário de aprovação), 24/12 17:56 UTC, com a `Verificação` verde. No mesmo dia entraram as #189 a #196. A numeração **reiniciou** na migração do repositório (06/10): as PRs a partir de #1 são as do `axyonsoftwarehouse` |
+| Em revisão | a retomada de pedido recorrente recusa loja bloqueada (24/12, §0.4), com esta documentação junto |
+| **Código na VPS** | **`c707368`** — publicado pelo **botão do GitHub** em **24/12 18:03 UTC** (run `51639302397`, sucesso). `.deployed` conferido: `sha=c707368`, `ambiente=staging`, `schema=082`, `previous=c12a6b7`. Logo depois: páginas principais em 200, nenhum erro nos registros, 12 regras de alerta inativas e 7 alvos no ar. A vitrine tem as lojas 5, 6 e 7 desde que a 7 foi aprovada, no mesmo dia |
 | Schema (`/ready`) | **`082`** na VPS e no `main` (`{"schemaVersion":"082","status":"ready"}` em 24/12). Última migration: `V082__rename_brand_to_feastly` |
-| Distância | nenhuma até a `main`. A correção do formulário (só no site, sem migration) **precisa de deploy** depois do merge |
+| Distância | nenhuma até a `main`. A retomada da recorrência (só na API, sem migration) **precisa de deploy** depois do merge |
 | Ambientes na VPS | **só o staging** (`foodie-staging`) roda, reconferido em 22/12: nenhum contêiner nem `.deployed` da produção. As pendências a seguir são de 16/11 e não foram reconferidas `(a confirmar)`. A **árvore da produção existe** (`/home/deploy/foodie-production`, com `.env` e segredos gerados lá), mas **nada subiu**: faltam o domínio, a aplicação de produção do Mercado Pago, as credenciais da assinatura, o e-mail real e o `WEBPUSH_SUBJECT` (§0.3) |
 | Registro de deploy | `/home/deploy/foodie-platform/.deployed` (sha, ambiente, sha256, schema, data); a produção terá o seu em `/home/deploy/foodie-production/.deployed` |
-| Testes | `Verificação` verde no **`c12a6b7`**. No PC, em 24/12, sobre o formulário de aprovação: **126 testes do site**, tipos e build (a API não mudou). Sobre a loja não aprovada (PR #195): **1.037 testes Java** sem falhas nem pulados (com os de MariaDB) e os oito smokes em banco efêmero (sem o da implantação inicial). Os testes da cozinha, das ferramentas e do deploy rodaram no PC pela última vez na branch da marca |
+| Testes | `Verificação` verde no **`c707368`**. No PC, em 24/12, sobre a retomada da recorrência: **1.039 testes Java** sem falhas nem pulados (com os de MariaDB), **126 do site** e os oito smokes em banco efêmero (sem o da implantação inicial); o site não mudou. Os testes da cozinha, das ferramentas e do deploy rodaram no PC pela última vez na branch da marca |
 | Verificação canônica | `VERIFY_INTEGRATION=1 pnpm verify` |
-| Disco da VPS | **64%** (14 GB livres) em 24/12, logo depois da publicação das 17:43 UTC. O timer limpa a cada 2 dias (04:30 UTC) quando o disco passa de 60% |
-| Memória da VPS | em 24/12, logo depois da publicação das 17:43 UTC: 1,9 GB disponíveis e **1,2 GB de swap em uso**. Contêineres do staging: api 306 de 640 MB, web 72 de 256 MB, db 31 de 256 MB. Kernel `6.8.0-151` com **reinício pendente** (B12 do checklist) |
-| Árvore de trabalho | branch **`fix/formulario-aprovacao-loja`** (esta atualização). Não versionados: `.claude/` e `platform/.m2-cache/` |
+| Disco da VPS | **64%** (13 GB livres) em 24/12, logo depois da publicação das 18:03 UTC. O timer limpa a cada 2 dias (04:30 UTC) quando o disco passa de 60% |
+| Memória da VPS | em 24/12, logo depois da publicação das 18:03 UTC: 2,0 GB disponíveis e **1,2 GB de swap em uso**. Contêineres do staging: api 297 de 640 MB, web 110 de 256 MB, db 25 de 256 MB. Kernel `6.8.0-151` com **reinício pendente** (B12 do checklist) |
+| Árvore de trabalho | branch **`fix/retomada-recorrencia-loja-bloqueada`** (esta atualização). Não versionados: `.claude/` e `platform/.m2-cache/` |
 
 Como o deploy é confirmado: não há `.git` na VPS (é cópia, não clone), então o
 `.deployed` é a fonte (sha, sha256, schema, data). Quando ele é dúvida, o commit
@@ -83,8 +83,8 @@ existir, os dois só servem para isso no futuro.
 ### 0.4 Marca Feastly, assinatura expirada, dependências e alertas (22 a 24/12/2026)
 
 **No staging:** quatro publicações em 22/12 (`8ca54bc`, `59737e0`, `b89b878` e `5143bb2`), todas com
-backup antes, quatro em 23/12 (`db32ae8`, `4f24798`, `69acf25` e `e8de63b`) e sete em 24/12 (`5b9ffd3`,
-`5fab594`, `603e170`, `62c7398`, `5a96c10`, `9c1a393` e `c12a6b7`).
+backup antes, quatro em 23/12 (`db32ae8`, `4f24798`, `69acf25` e `e8de63b`) e oito em 24/12 (`5b9ffd3`,
+`5fab594`, `603e170`, `62c7398`, `5a96c10`, `9c1a393`, `c12a6b7` e `c707368`).
 - **Marca (PR #176, `V082`):** textos, logo, PWA, e-mails e páginas legais. As seis páginas do banco foram
   comparadas com uma cópia de antes da migração: mudou só o nome. Os painéis da loja, do administrador, do
   entregador e do cliente foram conferidos com login em 22/12. Faltam um e-mail real e o app da cozinha num aparelho.
@@ -103,12 +103,18 @@ backup antes, quatro em 23/12 (`db32ae8`, `4f24798`, `69acf25` e `e8de63b`) e se
   carrinho ("Produto indisponível") e nenhum pedido foi criado. O cadastro de **pedido recorrente** só olhava se a
   loja estava ativa; a PR #183 corrigiu, e as lojas 1, 3 e 4 agora respondem "Restaurante indisponível". O caso do
   prato que já estava no carrinho quando a assinatura venceu está coberto por teste com banco, não no staging.
-  Retomar uma recorrência pausada ainda não confere a loja: na data, o pedido é recusado e ela pausa de novo.
-- **Formulário de aprovação (corrigido, a publicar):** em Operação das lojas, "Situação" abria sempre em "Aprovado",
+  Retomar uma recorrência pausada não conferia a loja; corrigido em 24/12 (acima).
+- **Retomada de recorrência (corrigida, a publicar):** o cliente conseguia retomar um pedido recorrente pausado mesmo com
+  a loja bloqueada. Nenhum pedido indevido saía: no dia, ele era recusado e a recorrência pausava de novo. Mas o cliente
+  achava que tinha dado certo. A retomada passa a responder "Restaurante indisponível", como o cadastro, e a recorrência
+  segue pausada. Pausar e cancelar continuam funcionando com a loja bloqueada. Provado com testes no MariaDB (o da
+  recusa falhava antes) e na tela do cliente no PC, com a API de verdade.
+- **Formulário de aprovação (PR #197):** em Operação das lojas, "Situação" abria sempre em "Aprovado",
   qualquer que fosse a loja, e a escolha feita para uma loja continuava marcada ao trocar para outra. Como a aprovação
   agora decide quem vende, salvar sem reparar podia pôr no ar ou tirar do ar a loja errada. O campo passa a mostrar a
-  situação atual da loja escolhida, a escolha não passa para a outra e o botão só liga quando algo mudou. Conferido no
-  PC, com API simulada, inclusive salvando.
+  situação atual da loja escolhida, a escolha não passa para a outra e o botão só liga quando algo mudou. **Conferido no
+  staging em 24/12** (`c707368`), como administrador: as seis lojas com a situação certa e a aprovação da Burger House
+  salva pela tela, com o ok do Werner.
 - **Operação das lojas no menu (PR #196):** a tela `/painel/operacao` do administrador só abria pelo endereço, e é nela
   que se aprova ou bloqueia uma loja, se ligam entregadores e se liberam módulos. Volta ao menu como "Operação das
   lojas", para não confundir com Configurações > Operação, e só para quem tem permissão de lojas, entregadores ou
@@ -121,8 +127,8 @@ backup antes, quatro em 23/12 (`db32ae8`, `4f24798`, `69acf25` e `e8de63b`) e se
   no catálogo, no carrinho, no pedido e na recorrência. A loja vê na faixa e no PDV que o motivo é o cadastro; o
   administrador vê "Bloqueada". Loja nova **continua nascendo aprovada**. Provado com
   testes no MariaDB, que falhavam antes. **Conferido no staging em 24/12** (`9c1a393`), como visitante e como
-  administrador: a loja 7 saiu da vitrine e do catálogo, com 404 na página e nos pratos, e aparece como "Bloqueada" até
-  ser aprovada. As telas vistas pela loja, só no PC, com API simulada.
+  administrador: a loja 7 saiu da vitrine e do catálogo, com 404 na página e nos pratos, e apareceu como "Bloqueada" até
+  ser aprovada, no mesmo dia; aprovada, voltou a vender na hora. As telas vistas pela loja, só no PC, com API simulada.
 - **Assinatura cancelada (A6, PR #194):** decisão do Werner em 24/12: `cancelled` segue a regra da expirada, já no
   momento do cancelamento, mesmo com dias pagos. A loja sai da vitrine, não recebe pedido nem recorrência nova e o PDV
   fica bloqueado; os avisos dizem "foi cancelada". Vale a assinatura mais recente, então **trocar de plano não
@@ -745,7 +751,7 @@ O que documentos anteriores traziam sem lastro, agora checado na VPS:
 staging. O e-mail real (C1), o `MAIL_FROM`, a aplicação de produção do Mercado Pago (B3) e a produção no ar (B6)
 esperam o domínio. A ordem completa está no plano de ataque do `CHECKLIST_LANCAMENTO.md`.
 Rápidos, em paralelo: ligar os alertas de segurança no GitHub (G1, G2), reiniciar a VPS (B12), terminar de
-conferir a marca (B14: e-mail real e app da cozinha) e publicar a correção do formulário de aprovação (§0.4).
+conferir a marca (B14: e-mail real e app da cozinha) e publicar a retomada da recorrência (§0.4).
 
 **(Histórico) Deploy de 03/11** (`f4dd4c8`, schema `077`, 21:10 UTC, pelo
 **botão do GitHub**). De 23/10 a 03/11 entraram as correções do **webhook** (ts em segundos e diagnóstico,

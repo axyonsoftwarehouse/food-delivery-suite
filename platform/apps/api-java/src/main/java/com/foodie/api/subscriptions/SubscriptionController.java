@@ -356,6 +356,12 @@ public class SubscriptionController {
         if (!List.of("active", "paused", "cancelled").contains(body.status())) throw new ApiException(400, "Status inválido");
         Integer cancelled = jdbc.query("SELECT 1 FROM subscriptions WHERE id = ? AND customer_id = ? AND status = 'cancelled'", rs -> rs.next() ? 1 : null, id, customer.id());
         if (cancelled != null && !"cancelled".equals(body.status())) throw new ApiException(409, "Recorrência cancelada não pode ser retomada");
+        if ("active".equals(body.status())) {
+            // Sem isto a retomada parecia dar certo, e no dia o pedido era recusado e a recorrência pausava de novo.
+            Boolean selling = jdbc.query("SELECT " + RestaurantVisibility.SELLING + " FROM subscriptions s JOIN restaurants r ON r.id = s.restaurant_id"
+                + " WHERE s.id = ? AND s.customer_id = ?", rs -> rs.next() ? rs.getBoolean(1) : null, id, customer.id());
+            if (Boolean.FALSE.equals(selling)) throw new ApiException(400, "Restaurante indisponível");
+        }
         if (jdbc.update("UPDATE subscriptions SET status = ?, last_error = IF(? = 'active', NULL, last_error) WHERE id = ? AND customer_id = ?", body.status(), body.status(), id, customer.id()) == 0) {
             throw new ApiException(404, "Assinatura não encontrada");
         }
