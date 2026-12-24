@@ -95,6 +95,17 @@ export function canReactivate(rows: { id: number; restaurant_id: number }[], row
   return !rows.some((other) => other.restaurant_id === row.restaurant_id && other.id > row.id);
 }
 
+/**
+ * O que o formulário de aprovação mostra: a situação atual da loja, ou a que o administrador escolheu para ela.
+ * A escolha guarda a loja, para não ir junto quando o administrador troca de loja.
+ */
+export function approvalChoice(stores: { id: number; approval?: string }[], selectedId: string, draft: { id: number; approval: string } | null) {
+  const store = stores.find((item) => item.id === Number(selectedId)) ?? stores[0];
+  const current = store?.approval ?? '';
+  const approval = store && draft?.id === store.id ? draft.approval : current;
+  return { id: store?.id ?? 0, approval, changed: approval !== current };
+}
+
 export type SubscriptionBanner = { tone: 'warning' | 'danger'; text: string; href?: string; action?: string };
 
 /**

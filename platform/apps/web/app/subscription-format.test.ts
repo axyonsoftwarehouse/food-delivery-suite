@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { approvalText, blockedText, canReactivate, chargeStatus, deliverableEmail, hasPix, idleChargeText, isStoreBlocked, methodLabel, nextChargeDay, period, storeStatus, subscriptionBanner, subscriptionStatus } from './subscription-format.ts';
+import { approvalChoice, approvalText, blockedText, canReactivate, chargeStatus, deliverableEmail, hasPix, idleChargeText, isStoreBlocked, methodLabel, nextChargeDay, period, storeStatus, subscriptionBanner, subscriptionStatus } from './subscription-format.ts';
 
 test('status da assinatura tem rótulo em português e desconhecido não quebra', () => {
   assert.equal(subscriptionStatus('active')?.label, 'Ativa');
@@ -125,6 +125,26 @@ test('selo da loja não aprovada é "Bloqueada", mesmo aberta e com a assinatura
     assert.deepEqual(storeStatus({ subscriptionStatus: 'active', open: true, approval }), { label: 'Bloqueada', tone: 'danger' });
   }
   assert.deepEqual(storeStatus({ subscriptionStatus: 'active', open: true, approval: 'approved' }), { label: 'Aberta', tone: 'brand' });
+});
+
+test('o formulário de aprovação mostra a situação atual da loja escolhida', () => {
+  const stores = [{ id: 7, approval: 'pending' }, { id: 5, approval: 'approved' }, { id: 6, approval: 'denied' }];
+  assert.deepEqual(approvalChoice(stores, '', null), { id: 7, approval: 'pending', changed: false });
+  assert.deepEqual(approvalChoice(stores, '5', null), { id: 5, approval: 'approved', changed: false });
+  assert.deepEqual(approvalChoice(stores, '6', null), { id: 6, approval: 'denied', changed: false });
+});
+
+test('a situação escolhida para uma loja não passa para a outra', () => {
+  const stores = [{ id: 7, approval: 'pending' }, { id: 5, approval: 'approved' }];
+  const denied = { id: 7, approval: 'denied' };
+  assert.deepEqual(approvalChoice(stores, '7', denied), { id: 7, approval: 'denied', changed: true });
+  assert.deepEqual(approvalChoice(stores, '5', denied), { id: 5, approval: 'approved', changed: false });
+});
+
+test('sem loja ou sem a situação dela, não há o que salvar até alguém escolher', () => {
+  assert.deepEqual(approvalChoice([], '', null), { id: 0, approval: '', changed: false });
+  assert.deepEqual(approvalChoice([{ id: 7 }], '', null), { id: 7, approval: '', changed: false });
+  assert.deepEqual(approvalChoice([{ id: 7 }], '', { id: 7, approval: 'approved' }), { id: 7, approval: 'approved', changed: true });
 });
 
 test('assinatura que não cobra mais não promete próxima cobrança', () => {
