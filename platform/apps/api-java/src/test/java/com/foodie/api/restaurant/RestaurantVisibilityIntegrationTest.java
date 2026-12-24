@@ -275,6 +275,47 @@ class RestaurantVisibilityIntegrationTest {
         assertEquals(201, subscribe(active));
     }
 
+    /** A recorrência foi criada com a loja vendendo e pausou; a loja foi bloqueada antes de o cliente retomar. */
+    @Test
+    void aRecorrenciaPausadaSoERetomadaEmLojaVendendo() {
+        List<String> blocks = List.of("expired", "cancelled", "pending", "denied");
+        long selling = store("active");
+        long[] stores = blocks.stream().mapToLong(block -> store("active")).toArray();
+        customerNear(selling, stores[0], stores[1], stores[2], stores[3]);
+        for (int i = 0; i < stores.length; i++) {
+            String block = blocks.get(i);
+            long recurring = pausedRecurring(stores[i]);
+            block(stores[i], block);
+
+            ApiException refused = assertThrows(ApiException.class, () -> changeRecurring(recurring, "active"), block);
+            assertEquals("400 Restaurante indisponível", refused.status() + " " + refused.getMessage(), block);
+            assertEquals(Map.of("status", "paused", "last_error", "Falhou antes"), recurring(recurring), block);
+        }
+
+        long recurring = pausedRecurring(selling);
+        changeRecurring(recurring, "active");
+        assertEquals("active", recurring(recurring).get("status"));
+    }
+
+    @Test
+    void comALojaBloqueadaOClienteAindaPausaECancelaARecorrencia() {
+        long store = store("active");
+        customerNear(store);
+        long recurring = pausedRecurring(store);
+        changeRecurring(recurring, "active");
+        block(store, "pending");
+
+        changeRecurring(recurring, "paused");
+        assertEquals("paused", recurring(recurring).get("status"));
+        changeRecurring(recurring, "cancelled");
+        assertEquals("cancelled", recurring(recurring).get("status"));
+
+        ApiException refused = assertThrows(ApiException.class, () -> changeRecurring(recurring, "active"));
+        assertEquals("409 Recorrência cancelada não pode ser retomada", refused.status() + " " + refused.getMessage());
+        ApiException missing = assertThrows(ApiException.class, () -> changeRecurring(Long.MAX_VALUE, "active"));
+        assertEquals("404 Assinatura não encontrada", missing.status() + " " + missing.getMessage());
+    }
+
     /** O prato entrou no carrinho com a loja vendendo; a assinatura venceu ou foi cancelada antes de o cliente finalizar. */
     @Test
     void oCarrinhoMontadoAntesDeVencerNaoViraPedido() {
@@ -307,13 +348,37 @@ class RestaurantVisibilityIntegrationTest {
     }
 
     private int subscribe(long restaurantId) {
+        return recurringController().createSubscription("t", new SubscriptionController.SubscriptionRequest(restaurantId, addressId, 7, null,
+            List.of(new SubscriptionController.Item(product(restaurantId), null, 1)), "cash", null)).getStatusCode().value();
+    }
+
+    /** Recorrência que pausou depois de uma falha, como o RecurringOrderRunner deixa. */
+    private long pausedRecurring(long restaurantId) {
+        subscribe(restaurantId);
+        jdbc.update("UPDATE subscriptions SET status = 'paused', last_error = 'Falhou antes' WHERE restaurant_id = ?", restaurantId);
+        return Objects.requireNonNull(jdbc.queryForObject("SELECT id FROM subscriptions WHERE restaurant_id = ?", Long.class, restaurantId));
+    }
+
+    private void changeRecurring(long id, String status) {
+        recurringController().setStatus("t", id, new SubscriptionController.StatusRequest(status));
+    }
+
+    private Map<String, Object> recurring(long id) {
+        return jdbc.queryForMap("SELECT status, last_error FROM subscriptions WHERE id = ?", id);
+    }
+
+    private void block(long restaurantId, String reason) {
+        boolean byApproval = List.of("pending", "denied").contains(reason);
+        jdbc.update(byApproval ? "UPDATE restaurants SET approval = ? WHERE id = ?"
+            : "UPDATE restaurant_subscriptions SET status = ? WHERE restaurant_id = ?", reason, restaurantId);
+    }
+
+    private SubscriptionController recurringController() {
         AuthService auth = mock(AuthService.class);
         when(auth.requireUser("t", "customer")).thenReturn(customer);
-        var controller = new SubscriptionController(auth, mock(EmailVerificationGuard.class), mock(AdminPermissionService.class),
+        return new SubscriptionController(auth, mock(EmailVerificationGuard.class), mock(AdminPermissionService.class),
             mock(AdminAuditService.class), jdbc, mock(SubscriptionChargeRepository.class), mock(PermissionService.class),
             mock(SubscriptionBillingService.class), mock(SubscriptionBillingAccount.class), 15);
-        return controller.createSubscription("t", new SubscriptionController.SubscriptionRequest(restaurantId, addressId, 7, null,
-            List.of(new SubscriptionController.Item(product(restaurantId), null, 1)), "cash", null)).getStatusCode().value();
     }
 
     private String checkoutError(CartService cart, String orderType) {
