@@ -4,8 +4,9 @@
 > documentos datados mantêm o nome antigo, e os identificadores técnicos também (lista no `.hermes.md`).
 
 Documento vivo. Última atualização: **24/12/2026** (§0 e §0.4: datas sem hora, dia dos
-relatórios, dia local de campanhas, cupom e fatura, status "Concluído" e faturamento sem estornados no staging;
-assinatura cancelada passa a bloquear a loja, a publicar). Em 23/12: telas da loja com assinatura expirada
+relatórios, dia local de campanhas, cupom e fatura, status "Concluído", faturamento sem estornados e
+bloqueio da assinatura cancelada no staging; só loja aprovada passa a vender, a publicar).
+Em 23/12: telas da loja com assinatura expirada
 corrigidas, recusa de pedido e de recorrência nessa loja, e menu do painel, da loja e da administração, conforme
 a permissão da conta. Em 22/12: marca Feastly e schema `082` no staging, Tomcat corrigido,
 dependências em dia e alertas da VPS recuperados. O que entrou entre 16/11 e 09/12 **não foi
@@ -48,18 +49,18 @@ Mantenha curto. Se crescer, corte.
 
 | Item | Valor |
 | --- | --- |
-| `origin/main` | **`62c7398`** — merge da PR #193 (faturamento sem pedido estornado), 24/12 15:51 UTC, com a `Verificação` verde. No mesmo dia entraram as #189 a #192. A numeração **reiniciou** na migração do repositório (06/10): as PRs a partir de #1 são as do `axyonsoftwarehouse` |
-| Em revisão | a assinatura cancelada bloqueando a loja (24/12, §0.4), com esta documentação junto |
-| **Código na VPS** | **`62c7398`** — publicado pelo **botão do GitHub** em **24/12 16:02 UTC** (run `51619827000`, sucesso). `.deployed` conferido: `sha=62c7398`, `ambiente=staging`, `schema=082`, `previous=603e170`. Logo depois: páginas principais em 200, vitrine com as lojas 5, 6 e 7, nenhum erro nos registros, 12 regras de alerta inativas e 7 alvos no ar |
+| `origin/main` | **`5a96c10`** — merge da PR #194 (assinatura cancelada bloqueia a loja), 24/12 16:23 UTC, com a `Verificação` verde. No mesmo dia entraram as #189 a #193. A numeração **reiniciou** na migração do repositório (06/10): as PRs a partir de #1 são as do `axyonsoftwarehouse` |
+| Em revisão | só loja com o cadastro aprovado vende (24/12, §0.4), com esta documentação junto |
+| **Código na VPS** | **`5a96c10`** — publicado pelo **botão do GitHub** em **24/12 16:32 UTC** (run `51624846433`, sucesso). `.deployed` conferido: `sha=5a96c10`, `ambiente=staging`, `schema=082`, `previous=62c7398`. Logo depois: páginas principais em 200, vitrine com as lojas 5, 6 e 7, nenhum erro nos registros, 12 regras de alerta inativas e 7 alvos no ar |
 | Schema (`/ready`) | **`082`** na VPS e no `main` (`{"schemaVersion":"082","status":"ready"}` em 24/12). Última migration: `V082__rename_brand_to_feastly` |
-| Distância | nenhuma até a `main`. A assinatura cancelada (API e site, sem migration) **precisa de deploy** depois do merge |
+| Distância | nenhuma até a `main`. O bloqueio da loja não aprovada (API e site, sem migration) **precisa de deploy** depois do merge |
 | Ambientes na VPS | **só o staging** (`foodie-staging`) roda, reconferido em 22/12: nenhum contêiner nem `.deployed` da produção. As pendências a seguir são de 16/11 e não foram reconferidas `(a confirmar)`. A **árvore da produção existe** (`/home/deploy/foodie-production`, com `.env` e segredos gerados lá), mas **nada subiu**: faltam o domínio, a aplicação de produção do Mercado Pago, as credenciais da assinatura, o e-mail real e o `WEBPUSH_SUBJECT` (§0.3) |
 | Registro de deploy | `/home/deploy/foodie-platform/.deployed` (sha, ambiente, sha256, schema, data); a produção terá o seu em `/home/deploy/foodie-production/.deployed` |
-| Testes | `Verificação` verde no **`62c7398`**. No PC, em 24/12, sobre a assinatura cancelada: **1.034 testes Java** sem falhas nem pulados (com os de MariaDB), **118 do site**, tipos, build e os smokes de assinatura e carrinho em banco efêmero. Os oito smokes (sem o da implantação inicial) rodaram juntos no PC pela última vez em 23/12, na branch da PR #183. Os testes da cozinha, das ferramentas e do deploy, na branch da marca |
+| Testes | `Verificação` verde no **`5a96c10`**. No PC, em 24/12, sobre a loja não aprovada: **1.037 testes Java** sem falhas nem pulados (com os de MariaDB), **121 do site**, tipos, build e os oito smokes em banco efêmero (sem o da implantação inicial). Os testes da cozinha, das ferramentas e do deploy rodaram no PC pela última vez na branch da marca |
 | Verificação canônica | `VERIFY_INTEGRATION=1 pnpm verify` |
-| Disco da VPS | **64%** (14 GB livres) em 24/12, logo depois da publicação das 16:02 UTC. O timer limpa a cada 2 dias (04:30 UTC) quando o disco passa de 60% |
-| Memória da VPS | em 24/12, logo depois da publicação das 16:02 UTC: 2,0 GB disponíveis e **1,2 GB de swap em uso**. Contêineres do staging: api 315 de 640 MB, web 81 de 256 MB, db 28 de 256 MB. Kernel `6.8.0-151` com **reinício pendente** (B12 do checklist) |
-| Árvore de trabalho | branch **`fix/bloqueio-assinatura-cancelada`** (esta atualização). Não versionados: `.claude/` e `platform/.m2-cache/` |
+| Disco da VPS | **64%** (14 GB livres) em 24/12, logo depois da publicação das 16:32 UTC. O timer limpa a cada 2 dias (04:30 UTC) quando o disco passa de 60% |
+| Memória da VPS | em 24/12, logo depois da publicação das 16:32 UTC: 2,0 GB disponíveis e **1,2 GB de swap em uso**. Contêineres do staging: api 301 de 640 MB, web 76 de 256 MB, db 18 de 256 MB. Kernel `6.8.0-151` com **reinício pendente** (B12 do checklist) |
+| Árvore de trabalho | branch **`fix/bloqueio-loja-nao-aprovada`** (esta atualização). Não versionados: `.claude/` e `platform/.m2-cache/` |
 
 Como o deploy é confirmado: não há `.git` na VPS (é cópia, não clone), então o
 `.deployed` é a fonte (sha, sha256, schema, data). Quando ele é dúvida, o commit
@@ -81,8 +82,8 @@ existir, os dois só servem para isso no futuro.
 ### 0.4 Marca Feastly, assinatura expirada, dependências e alertas (22 a 24/12/2026)
 
 **No staging:** quatro publicações em 22/12 (`8ca54bc`, `59737e0`, `b89b878` e `5143bb2`), todas com
-backup antes, quatro em 23/12 (`db32ae8`, `4f24798`, `69acf25` e `e8de63b`) e quatro em 24/12 (`5b9ffd3`,
-`5fab594`, `603e170` e `62c7398`).
+backup antes, quatro em 23/12 (`db32ae8`, `4f24798`, `69acf25` e `e8de63b`) e cinco em 24/12 (`5b9ffd3`,
+`5fab594`, `603e170`, `62c7398` e `5a96c10`).
 - **Marca (PR #176, `V082`):** textos, logo, PWA, e-mails e páginas legais. As seis páginas do banco foram
   comparadas com uma cópia de antes da migração: mudou só o nome. Os painéis da loja, do administrador, do
   entregador e do cliente foram conferidos com login em 22/12. Faltam um e-mail real e o app da cozinha num aparelho.
@@ -102,13 +103,22 @@ backup antes, quatro em 23/12 (`db32ae8`, `4f24798`, `69acf25` e `e8de63b`) e qu
   loja estava ativa; a PR #183 corrigiu, e as lojas 1, 3 e 4 agora respondem "Restaurante indisponível". O caso do
   prato que já estava no carrinho quando a assinatura venceu está coberto por teste com banco, não no staging.
   Retomar uma recorrência pausada ainda não confere a loja: na data, o pedido é recusado e ela pausa de novo.
-- **Assinatura cancelada (A6, a publicar):** decisão do Werner em 24/12: `cancelled` segue a regra da expirada, já no
+- **Loja não aprovada (corrigido, a publicar):** a aprovação do cadastro não bloqueava nada. Loja pendente ou recusada só
+  ganhava um aviso no painel e continuava vendendo, como a Burger House (loja 7) no staging. Decisão do Werner em
+  24/12: **só loja aprovada vende**. A regra fica em `RestaurantVisibility`, junto da assinatura, e vale na vitrine,
+  no catálogo, no carrinho, no pedido e na recorrência. A loja vê na faixa e no PDV que o motivo é o cadastro; o
+  administrador vê "Bloqueada". Loja nova **continua nascendo aprovada**. No staging, a loja 7 sai da vitrine no
+  deploy até ser aprovada. A aprovação fica em `/painel/operacao`, tela que não está no menu. Provado com testes no
+  MariaDB, que falhavam antes, e nas telas no PC, com API simulada.
+- **Assinatura cancelada (A6, PR #194):** decisão do Werner em 24/12: `cancelled` segue a regra da expirada, já no
   momento do cancelamento, mesmo com dias pagos. A loja sai da vitrine, não recebe pedido nem recorrência nova e o PDV
   fica bloqueado; os avisos dizem "foi cancelada". Vale a assinatura mais recente, então **trocar de plano não
   bloqueia**: a troca cancela a antiga e cria a nova na mesma transação. O administrador ganhou "Reativar" na
   cancelada, só se ela for a mais recente da loja. Um Pix pago depois do cancelamento reativa a assinatura, como na
   expirada. O painel **não tem botão de cancelar**: hoje só a API faz isso. Nenhuma loja do staging estava cancelada
-  em 24/12. Provado com testes no MariaDB, que falhavam antes, e nas telas no PC, com API simulada.
+  em 24/12. **Conferido no staging em 24/12** (`5a96c10`), como administrador: a assinatura da loja 1 passou a
+  cancelada e voltou a expirada; a loja ficou fora da vitrine e do catálogo, com 404 na página e nos pratos, e o painel
+  mostrou "Bloqueada" e "Reativar". As telas vistas pela loja, só no PC, com API simulada.
 - **Painel conforme a permissão (PR #185):** o menu da loja oferecia telas que a API recusa, e algumas mostravam
   vazio enganoso. Agora o menu e as páginas seguem a mesma regra (`painel/store-access.ts`). Conferido no staging em
   23/12 com uma conta só de pedidos e PDV, que também mostrou o aviso do PDV sem `payments.manage` (A6). A mesma PR
@@ -722,7 +732,7 @@ O que documentos anteriores traziam sem lastro, agora checado na VPS:
 staging. O e-mail real (C1), o `MAIL_FROM`, a aplicação de produção do Mercado Pago (B3) e a produção no ar (B6)
 esperam o domínio. A ordem completa está no plano de ataque do `CHECKLIST_LANCAMENTO.md`.
 Rápidos, em paralelo: ligar os alertas de segurança no GitHub (G1, G2), reiniciar a VPS (B12), terminar de
-conferir a marca (B14: e-mail real e app da cozinha) e publicar o bloqueio da assinatura cancelada (A6).
+conferir a marca (B14: e-mail real e app da cozinha) e publicar o bloqueio da loja não aprovada (§0.4).
 
 **(Histórico) Deploy de 03/11** (`f4dd4c8`, schema `077`, 21:10 UTC, pelo
 **botão do GitHub**). De 23/10 a 03/11 entraram as correções do **webhook** (ts em segundos e diagnóstico,

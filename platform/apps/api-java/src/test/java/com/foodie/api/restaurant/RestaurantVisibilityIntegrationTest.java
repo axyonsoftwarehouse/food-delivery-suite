@@ -60,7 +60,7 @@ import org.springframework.transaction.interceptor.TransactionInterceptor;
 /**
  * Checklist A6 (09/12/2026): no staging, as lojas com assinatura vencida continuaram abertas e vendendo.
  * A loja some para o cliente quando a assinatura MAIS RECENTE dela está `expired` ou, desde 24/12/2026,
- * `cancelled`; em atraso (`suspended`), ainda vende.
+ * `cancelled`; em atraso (`suspended`), ainda vende. A loja com cadastro pendente ou recusado também não vende.
  */
 @EnabledIfEnvironmentVariable(named = "FOODIE_INTEGRATION_DB", matches = "1")
 class RestaurantVisibilityIntegrationTest {
@@ -172,6 +172,47 @@ class RestaurantVisibilityIntegrationTest {
         long store = store("active");
         jdbc.update("UPDATE restaurants SET active = FALSE WHERE id = ?", store);
         assertEquals(List.of(), selling(store));
+    }
+
+    @Test
+    void soALojaAprovadaVende() {
+        long approved = store("active");
+        long pending = notApproved("pending");
+        long denied = notApproved("denied");
+        assertEquals(List.of(approved), selling(approved, pending, denied));
+    }
+
+    @Test
+    void aLojaNaoAprovadaSeVeNoPainelComOMotivoEOClienteNao() {
+        long own = notApproved("pending");
+        long product = product(own);
+        User owner = new User(1, "Dona", "dona@loja.test", "restaurant", own);
+        User admin = new User(1, "Admin", "admin@loja.test", "admin", null);
+        var catalog = new CatalogRepository(jdbc, new RestaurantHoursService(jdbc));
+        assertEquals(Map.of(own, false), panel(owner, own));
+        assertEquals(Map.of(own, false), panel(admin, own));
+        assertEquals(Map.of(), panel(null, own));
+        assertEquals("pending", catalog.restaurants(owner).stream()
+            .filter(row -> ((Number) row.get("id")).longValue() == own).findFirst().orElseThrow().get("approval"));
+        assertEquals(List.of(product), idsOf(catalog.products(owner), own));
+        assertEquals(List.of(), idsOf(catalog.products(null), own));
+    }
+
+    @Test
+    void aLojaNaoAprovadaNaoRecebePedidoNemRecorrencia() {
+        for (String approval : List.of("pending", "denied")) {
+            long store = store("active");
+            customerNear(store);
+            CartService cart = closedStoreCart();
+            cart.change(customer, product(store), 0, null, null, 1);
+            jdbc.update("UPDATE restaurants SET approval = ? WHERE id = ?", approval, store);
+
+            assertEquals("400 Restaurante indisponível", checkoutError(cart, "take_away"));
+            assertEquals("400 Restaurante não atende este endereço ou está fechado", checkoutError(cart, "delivery"));
+            ApiException refused = assertThrows(ApiException.class, () -> subscribe(store));
+            assertEquals("400 Restaurante indisponível", refused.status() + " " + refused.getMessage());
+            assertEquals(0, jdbc.queryForObject("SELECT COUNT(*) FROM orders WHERE restaurant_id = ?", Integer.class, store));
+        }
     }
 
     @Test
@@ -350,6 +391,13 @@ class RestaurantVisibilityIntegrationTest {
         for (String status : statuses) {
             jdbc.update("INSERT INTO restaurant_subscriptions (restaurant_id, package_id, status) VALUES (?, ?, ?)", id, packageId, status);
         }
+        return id;
+    }
+
+    /** Loja com a assinatura em dia e o cadastro ainda não aprovado. */
+    private long notApproved(String approval) {
+        long id = store("active");
+        jdbc.update("UPDATE restaurants SET approval = ? WHERE id = ?", approval, id);
         return id;
     }
 

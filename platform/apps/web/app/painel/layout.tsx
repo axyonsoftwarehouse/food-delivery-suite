@@ -70,7 +70,7 @@ const menuFor: Record<string, Item[]> = {
 export default function PainelLayout({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
-  const { user, initializing, connection, lastSync, busy, message, newOrderNotice, setNewOrderNotice, logout, permissions, modules } = useApp();
+  const { user, initializing, connection, lastSync, busy, message, newOrderNotice, setNewOrderNotice, logout, permissions, modules, catalog } = useApp();
   const [drawer, setDrawer] = useState(false);
 
   const titleRef = useRef('');
@@ -89,7 +89,8 @@ export default function PainelLayout({ children }: { children: React.ReactNode }
       .catch(() => { if (alive) setSubscriptionStatus(null); });
     return () => { alive = false; };
   }, [canPaySubscription, pathname]);
-  const banner = subscriptionBanner(subscriptionStatus);
+  const approval = user?.role === 'restaurant' ? catalog.restaurants.find((store) => store.id === user.restaurantId)?.approval : null;
+  const banner = subscriptionBanner(subscriptionStatus, approval);
 
   // O topo já mostra o nome da página: some com o título de bloco que só repete esse nome.
   useEffect(() => {
@@ -161,7 +162,7 @@ export default function PainelLayout({ children }: { children: React.ReactNode }
       </header>
       {banner && pathname !== banner.href && <div className={`notice subscription-banner is-${banner.tone}`} role={banner.tone === 'danger' ? 'alert' : 'status'}>
         <span>{banner.text}</span>
-        <Link className="text-button" href={banner.href}>{banner.action}</Link>
+        {banner.href && <Link className="text-button" href={banner.href}>{banner.action}</Link>}
       </div>}
       {newOrderNotice && <div className="notice alert" role="alert"><span className="notice-icon"><Icon name="bell" size={18} /></span><span>{newOrderNotice}</span><button className="text-button" onClick={() => setNewOrderNotice('')}>{'Dispensar'}</button></div>}
       {message && <div className="notice" role="status" key={message}>{message}</div>}

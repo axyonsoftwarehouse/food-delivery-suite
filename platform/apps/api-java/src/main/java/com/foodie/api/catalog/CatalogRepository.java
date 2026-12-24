@@ -23,10 +23,10 @@ public class CatalogRepository {
         this.hours = hours;
     }
 
-    /** {@code selling} diz ao painel se a loja está vendendo: a expirada aparece para ela e para o admin. */
+    /** {@code selling} diz ao painel se a loja está vendendo: a bloqueada aparece para ela e para o admin, com o motivo em {@code approval}. */
     public List<Map<String, Object>> restaurants(User viewer) {
         // Capa da página publicada da loja e cozinhas: a vitrine do cliente mostra a foto e o tipo de comida.
-        List<Map<String, Object>> restaurants = jdbc.queryForList("SELECT r.id, r.name, r.slug, r.active, r.timezone, r.service_fee_percent, r.prep_minutes, " + RestaurantVisibility.SELLING + " AS selling, "
+        List<Map<String, Object>> restaurants = jdbc.queryForList("SELECT r.id, r.name, r.slug, r.active, r.approval, r.timezone, r.service_fee_percent, r.prep_minutes, " + RestaurantVisibility.SELLING + " AS selling, "
             + "(SELECT NULLIF(s.cover_url, '') FROM storefronts s WHERE s.restaurant_id = r.id AND s.published = TRUE) AS cover_url, "
             + "(SELECT GROUP_CONCAT(c.name ORDER BY c.name SEPARATOR ', ') FROM cuisine_restaurants cr JOIN cuisines c ON c.id = cr.cuisine_id AND c.active = TRUE "
             + "WHERE cr.restaurant_id = r.id) AS cuisines "
