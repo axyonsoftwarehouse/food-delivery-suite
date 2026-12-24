@@ -140,6 +140,18 @@ class SubscriptionControllerTest {
     }
 
     @Test
+    void cancellingASubscriptionLeavesTheAdminInTheAuditTrail() {
+        User admin = new User(1, "Admin", "admin@foodie.com", "admin", null);
+        when(auth.requireUser("t", "admin")).thenReturn(admin);
+        when(jdbc.queryForList(anyString(), eq(String.class), any(Object[].class))).thenReturn(List.of("active"));
+        when(jdbc.update(any(String.class), any(Object[].class))).thenReturn(1);
+
+        controller().changeStatus("t", 7L, new SubscriptionController.RestaurantStatusRequest("cancelled"));
+
+        verify(audit).record(admin, "update", "restaurant_subscription", 7L, "Situação pedida: cancelled (antes: active)");
+    }
+
+    @Test
     void changingAnUnknownSubscriptionIs404() {
         when(auth.requireUser("t", "admin")).thenReturn(new User(1, "Admin", "admin@foodie.com", "admin", null));
         when(jdbc.queryForList(anyString(), eq(String.class), any(Object[].class))).thenReturn(List.of());

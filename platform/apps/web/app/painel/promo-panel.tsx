@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { api, money, useApp } from '../app-context';
 import { uploadFile } from '../files';
 import { type IconName } from '../icons';
-import { badgeClass, canReactivate, subscriptionStatus } from '../subscription-format';
+import { badgeClass, canCancel, canReactivate, subscriptionStatus } from '../subscription-format';
 import { ADMIN_PROMO_TABS, openTabs } from './admin-access';
 import { AdminPage } from './admin-kit';
 import { Card, Empty, Tabs } from './kit';
@@ -282,6 +282,7 @@ function Cuisines({ onMessage }: { onMessage: (m: string) => void }) {
 }
 
 function Subscriptions({ onMessage }: { onMessage: (m: string) => void }) {
+  const { askConfirm } = useApp();
   const { rows: packages, reload: reloadPackages } = useJsonArray<{ id: number; name: string; price_cents: number; period_days: number; active: boolean }>('/admin/subscription-packages', onMessage);
   const { rows: assigned, reload: reloadAssigned } = useJsonArray<{ id: number; restaurant_id: number; restaurant_name: string; package_name: string; status: string; ends_at: string | null }>('/admin/restaurant-subscriptions', onMessage);
   const [restaurants, setRestaurants] = useState<{ id: number; name: string }[]>([]);
@@ -292,6 +293,14 @@ function Subscriptions({ onMessage }: { onMessage: (m: string) => void }) {
   const [packageId, setPackageId] = useState('');
   const [trialDays, setTrialDays] = useState('15');
   useEffect(() => { api<{ restaurants: { id: number; name: string }[] }>('/catalog').then((data) => setRestaurants(data.restaurants)).catch(() => {}); }, []);
+
+  async function cancel(id: number, store: string) {
+    // Um Pix que a loja já tinha aberto ainda é aceito, e o pagamento reativa a assinatura.
+    const message = 'A loja sai do ar na hora: não aparece para os clientes nem recebe pedidos. Se ela pagar um Pix que já estava aberto, a assinatura volta. Reativar depois gera uma cobrança nova, mesmo que a loja estivesse em período de teste.';
+    if (!(await askConfirm({ title: `Cancelar a assinatura de ${store}?`, message, confirmLabel: 'Cancelar assinatura', danger: true }))) return;
+    await act(`/admin/restaurant-subscriptions/${id}`, 'PATCH', { status: 'cancelled' }, 'Assinatura cancelada; a loja saiu do ar.', reloadAssigned, onMessage);
+  }
+
   return <div className="ad-forms">
     <form className="pr-card pr-form" onSubmit={(e) => { e.preventDefault(); void act('/admin/subscription-packages', 'POST', { name, priceCents: Math.round(Number(price.replace(',', '.')) * 100), periodDays: Number(periodDays) }, 'Pacote criado.', reloadPackages, onMessage); setName(''); }}>
       <div className="pr-card-head"><h2>Novo pacote</h2></div>
@@ -318,6 +327,7 @@ function Subscriptions({ onMessage }: { onMessage: (m: string) => void }) {
       <List title="Assinaturas" empty="Nenhuma assinatura." icon="repeat" count={assigned.length}>
         {assigned.map((s) => <Row key={s.id} title={s.restaurant_name} detail={`${s.package_name}${s.ends_at ? ` · até ${new Date(s.ends_at).toLocaleDateString('pt-BR')}` : ''}`} badge={<span className={badgeClass(subscriptionStatus(s.status)?.tone ?? 'neutral')}>{subscriptionStatus(s.status)?.label}</span>}>
           {canReactivate(assigned, s) && <button type="button" className="pr-btn pr-btn--sm" onClick={() => void act(`/admin/restaurant-subscriptions/${s.id}`, 'PATCH', { status: 'active' }, 'Assinatura reativada; a cobrança sai na próxima verificação.', reloadAssigned, onMessage)}>Reativar</button>}
+          {canCancel(s.status) && <button type="button" className="pr-btn pr-btn--sm pr-btn--danger" aria-label={`Cancelar a assinatura de ${s.restaurant_name}`} onClick={() => void cancel(s.id, s.restaurant_name)}>Cancelar</button>}
         </Row>)}
       </List>
     </div>

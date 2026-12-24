@@ -172,7 +172,7 @@ public class SubscriptionController {
     @PatchMapping("/admin/restaurant-subscriptions/{id}")
     public Map<String, Boolean> changeStatus(@CookieValue(value = "foodie_session", required = false) String token,
                                              @PathVariable @Positive long id, @Valid @RequestBody RestaurantStatusRequest body) {
-        admin(token);
+        User actor = admin(token);
         List<String> current = jdbc.queryForList("SELECT status FROM restaurant_subscriptions WHERE id = ?", String.class, id);
         if (current.isEmpty()) throw new ApiException(404, "Assinatura não encontrada");
         String previous = current.getFirst();
@@ -186,6 +186,7 @@ public class SubscriptionController {
                 + "delinquent_since = NULL, next_charge_at = NOW() WHERE id = ?", body.status(), id)
             : jdbc.update("UPDATE restaurant_subscriptions SET status = ? WHERE id = ?", body.status(), id);
         if (changed == 0) throw new ApiException(404, "Assinatura não encontrada");
+        audit.record(actor, "update", "restaurant_subscription", id, "Situação pedida: " + body.status() + " (antes: " + previous + ")");
         return Map.of("ok", true);
     }
 

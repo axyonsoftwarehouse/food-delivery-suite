@@ -9,11 +9,11 @@ import { Empty } from './kit';
 type AuditEntry = { id: number; actorUserId: number | null; actorName: string | null; action: string; entity: string; entityId: number | null; summary: string; createdAt: string };
 type AuditPage = { items: AuditEntry[]; nextCursor: number | null };
 
-const ENTITIES = ['zone', 'coverage', 'postal_range', 'restaurant', 'restaurant_user', 'courier', 'user', 'admin_role', 'admin_employee'];
+const ENTITIES = ['zone', 'coverage', 'postal_range', 'restaurant', 'restaurant_user', 'courier', 'user', 'admin_role', 'admin_employee', 'restaurant_subscription'];
 const ENTITY_LABELS: Record<string, string> = {
   zone: 'Zona', coverage: 'Cobertura', postal_range: 'Faixa de CEP', restaurant: 'Restaurante',
   restaurant_user: 'Acesso de restaurante', courier: 'Entregador', user: 'Usuário',
-  admin_role: 'Papel', admin_employee: 'Funcionário',
+  admin_role: 'Papel', admin_employee: 'Funcionário', restaurant_subscription: 'Assinatura',
 };
 
 export default function AdminAuditPanel() {
