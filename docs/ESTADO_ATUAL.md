@@ -48,13 +48,13 @@ Mantenha curto. Se crescer, corte.
 | Item | Valor |
 | --- | --- |
 | `origin/main` | **`603e170`** — merge da PR #191 (dia da loja em campanhas, pausas, cupom e fatura), 24/12 15:11 UTC, com a `Verificação` verde. No mesmo dia entraram a #189 (dia dos relatórios) e a #190 (Maven Central com 429). A numeração **reiniciou** na migração do repositório (06/10): as PRs a partir de #1 são as do `axyonsoftwarehouse` |
-| Em revisão | a tradução do status `completed` nos painéis (24/12), com esta documentação junto |
+| Em revisão | o faturamento sem pedido estornado, na loja e na administração (24/12), com esta documentação junto |
 | **Código na VPS** | **`603e170`** — publicado pelo **botão do GitHub** em **24/12 15:20 UTC** (run `51612812167`, sucesso). `.deployed` conferido: `sha=603e170`, `ambiente=staging`, `schema=082`, `previous=5fab594`. Logo depois: páginas principais em 200, vitrine com as lojas 5, 6 e 7, nenhum erro nos registros, 12 regras de alerta inativas e 7 alvos no ar |
 | Schema (`/ready`) | **`082`** na VPS e no `main` (`{"schemaVersion":"082","status":"ready"}` em 24/12). Última migration: `V082__rename_brand_to_feastly` |
-| Distância | a tradução do status nos painéis (§0.4), **só no site**, sem migration. Precisa de deploy depois do merge |
+| Distância | a tradução do status nos painéis (PR #192, `f5d58c4`, já na `main`, só no site) e o faturamento sem pedido estornado (§0.4, só na API), sem migration. **Precisa de deploy** depois do merge |
 | Ambientes na VPS | **só o staging** (`foodie-staging`) roda, reconferido em 22/12: nenhum contêiner nem `.deployed` da produção. As pendências a seguir são de 16/11 e não foram reconferidas `(a confirmar)`. A **árvore da produção existe** (`/home/deploy/foodie-production`, com `.env` e segredos gerados lá), mas **nada subiu**: faltam o domínio, a aplicação de produção do Mercado Pago, as credenciais da assinatura, o e-mail real e o `WEBPUSH_SUBJECT` (§0.3) |
 | Registro de deploy | `/home/deploy/foodie-platform/.deployed` (sha, ambiente, sha256, schema, data); a produção terá o seu em `/home/deploy/foodie-production/.deployed` |
-| Testes | `Verificação` verde no **`603e170`** (na #190, só na segunda tentativa: 429 do Maven Central). No PC, em 24/12, sobre a tradução do status: **115 testes do site**, tipos e build. Os Java rodaram no PC pela última vez no mesmo dia, na correção do dia dos relatórios: **1.010 testes** sem falhas nem pulados (com os de MariaDB). Os oito smokes em banco efêmero (sem o da implantação inicial) rodaram no PC pela última vez em 23/12, na branch da PR #183. Os testes da cozinha, das ferramentas e do deploy, na branch da marca |
+| Testes | `Verificação` verde no **`603e170`** (na #190, só na segunda tentativa: 429 do Maven Central). No PC, em 24/12, sobre a tradução do status: **115 testes do site**, tipos e build. Sobre o faturamento sem estornados: **1.026 testes Java** sem falhas nem pulados (com os de MariaDB). Os oito smokes em banco efêmero (sem o da implantação inicial) rodaram no PC pela última vez em 23/12, na branch da PR #183. Os testes da cozinha, das ferramentas e do deploy, na branch da marca |
 | Verificação canônica | `VERIFY_INTEGRATION=1 pnpm verify` |
 | Disco da VPS | **64%** (14 GB livres) em 24/12 às 15:21 UTC, logo depois da publicação. O timer limpa a cada 2 dias (04:30 UTC) quando o disco passa de 60% |
 | Memória da VPS | em 24/12 às 15:21 UTC, logo depois da publicação: 2,0 GB disponíveis e **1,2 GB de swap em uso**. Contêineres do staging: api 324 de 640 MB, web 89 de 256 MB, db 34 de 256 MB. Kernel `6.8.0-151` com **reinício pendente** (B12 do checklist) |
@@ -114,6 +114,13 @@ backup antes, quatro em 23/12 (`db32ae8`, `4f24798`, `69acf25` e `e8de63b`) e tr
   certas e aviso nas oito telas fechadas testadas pelo endereço. O botão de excluir despesa foi
   conferido no staging em 24/12, com uma despesa de teste. Pedidos e Operação continuam fora do
   menu da administração, como já estavam, e abrem pelo endereço.
+- **Faturamento com pedido estornado (corrigido, a publicar):** o relatório "Por dia" da loja e as somas da
+  administração incluíam pedido já estornado; os Ganhos e o Resumo da loja, não. Decisão do Werner em 24/12: o
+  estornado sai do faturamento e do ticket médio, e continua na contagem de pedidos. A regra fica em `Revenue` e vale
+  no diário da loja e, na administração, nos relatórios, CSV de lojas, indicadores, rankings, saúde das lojas e gasto
+  do cliente. Provado com testes no MariaDB, que falhavam antes. **Continuam como estavam:** o valor por status, o
+  "Valor total", o ticket médio do relatório de clientes e os "Mais vendidos" da loja, que somam pedidos de qualquer
+  status; e a taxa de entrega e a gorjeta, que o faturamento soma e os Ganhos da loja descontam.
 - **Datas sem hora (PR #188):** o defeito era real. A API manda só o dia (`2026-12-23`), o site lia como meia-noite em UTC e
   mostrava **um dia antes** no Brasil. Atingia as despesas e o relatório diário, na administração e na loja. O dia
   gravado era o escolhido; só a exibição errava. No formulário de despesa, a data sugerida também passava para o dia

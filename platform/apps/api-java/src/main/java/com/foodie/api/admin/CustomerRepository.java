@@ -8,8 +8,6 @@ import org.springframework.stereotype.Repository;
 
 @Repository
 public class CustomerRepository {
-    private static final String COMPLETED = "('delivered','completed','served')";
-
     private final JdbcTemplate jdbc;
 
     public CustomerRepository(JdbcTemplate jdbc) {
@@ -21,7 +19,7 @@ public class CustomerRepository {
         return jdbc.queryForList(
             "SELECT u.id, u.name, u.email, u.phone, u.created_at, u.suspended_at IS NOT NULL AS suspended, "
                 + "(SELECT COUNT(*) FROM orders o WHERE o.customer_id = u.id) AS orders, "
-                + "(SELECT COALESCE(SUM(CASE WHEN o.status IN " + COMPLETED + " THEN o.total_cents ELSE 0 END),0) FROM orders o WHERE o.customer_id = u.id) AS spend_cents "
+                + "(SELECT COALESCE(SUM(CASE WHEN " + Revenue.counts("o") + " THEN o.total_cents ELSE 0 END),0) FROM orders o WHERE o.customer_id = u.id) AS spend_cents "
                 + "FROM users u WHERE u.role = 'customer' "
                 + "AND (? IS NULL OR u.name LIKE ? OR u.email LIKE ? OR u.phone LIKE ?) "
                 + "AND (? IS NULL OR u.id < ?) "
@@ -33,7 +31,7 @@ public class CustomerRepository {
         return jdbc.queryForList(
             "SELECT u.id, u.name, u.email, u.phone, u.created_at, u.suspended_at IS NOT NULL AS suspended, u.suspended_reason, "
                 + "(SELECT COUNT(*) FROM orders o WHERE o.customer_id = u.id) AS orders, "
-                + "(SELECT COALESCE(SUM(CASE WHEN o.status IN " + COMPLETED + " THEN o.total_cents ELSE 0 END),0) FROM orders o WHERE o.customer_id = u.id) AS spend_cents, "
+                + "(SELECT COALESCE(SUM(CASE WHEN " + Revenue.counts("o") + " THEN o.total_cents ELSE 0 END),0) FROM orders o WHERE o.customer_id = u.id) AS spend_cents, "
                 + "(SELECT MAX(o.created_at) FROM orders o WHERE o.customer_id = u.id) AS last_order_at "
                 + "FROM users u WHERE u.id = ? AND u.role = 'customer'", id).stream().findFirst();
     }

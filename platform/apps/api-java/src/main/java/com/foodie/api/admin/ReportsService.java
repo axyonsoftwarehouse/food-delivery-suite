@@ -12,8 +12,6 @@ import org.springframework.stereotype.Service;
 /** Relatórios de ganhos e operacionais do admin (E05/E06). */
 @Service
 public class ReportsService {
-    private static final String COMPLETED = "('delivered','completed','served')";
-
     private final JdbcTemplate jdbc;
 
     public ReportsService(JdbcTemplate jdbc) {
@@ -91,7 +89,7 @@ public class ReportsService {
             range.start(), range.end());
         Map<String, Object> totals = jdbc.queryForMap(
             "SELECT COUNT(*) AS count, COALESCE(SUM(total_cents),0) AS total_cents, "
-                + "COALESCE(SUM(CASE WHEN status IN " + COMPLETED + " THEN total_cents ELSE 0 END),0) AS revenue_cents "
+                + "COALESCE(SUM(CASE WHEN " + Revenue.counts("orders") + " THEN total_cents ELSE 0 END),0) AS revenue_cents "
                 + "FROM orders WHERE created_at >= ? AND created_at < ?",
             range.start(), range.end());
         Map<String, Object> result = new LinkedHashMap<>();
@@ -109,7 +107,7 @@ public class ReportsService {
     public List<Map<String, Object>> restaurants(String from, String to, int limit) {
         ReportPeriod range = range(from, to);
         return jdbc.queryForList(
-            "SELECT r.id, r.name, COUNT(*) AS orders, COALESCE(SUM(CASE WHEN o.status IN " + COMPLETED + " THEN o.total_cents ELSE 0 END),0) AS revenue_cents "
+            "SELECT r.id, r.name, COUNT(*) AS orders, COALESCE(SUM(CASE WHEN " + Revenue.counts("o") + " THEN o.total_cents ELSE 0 END),0) AS revenue_cents "
                 + "FROM orders o JOIN restaurants r ON r.id = o.restaurant_id "
                 + "WHERE o.created_at >= ? AND o.created_at < ? "
                 + "GROUP BY r.id, r.name ORDER BY orders DESC LIMIT ?",
@@ -119,7 +117,7 @@ public class ReportsService {
     public List<Map<String, Object>> zones(String from, String to, int limit) {
         ReportPeriod range = range(from, to);
         return jdbc.queryForList(
-            "SELECT z.id, z.name, COUNT(*) AS orders, COALESCE(SUM(CASE WHEN o.status IN " + COMPLETED + " THEN o.total_cents ELSE 0 END),0) AS revenue_cents "
+            "SELECT z.id, z.name, COUNT(*) AS orders, COALESCE(SUM(CASE WHEN " + Revenue.counts("o") + " THEN o.total_cents ELSE 0 END),0) AS revenue_cents "
                 + "FROM orders o JOIN zones z ON z.id = o.zone_id WHERE o.zone_id IS NOT NULL "
                 + "AND o.created_at >= ? AND o.created_at < ? "
                 + "GROUP BY z.id, z.name ORDER BY orders DESC LIMIT ?",
@@ -130,7 +128,7 @@ public class ReportsService {
         ReportPeriod range = range(from, to);
         String day = "DATE(" + range.local("created_at") + ")";
         return jdbc.queryForList(
-            "SELECT " + day + " AS day, COUNT(*) AS orders, COALESCE(SUM(CASE WHEN status IN " + COMPLETED + " THEN total_cents ELSE 0 END),0) AS revenue_cents "
+            "SELECT " + day + " AS day, COUNT(*) AS orders, COALESCE(SUM(CASE WHEN " + Revenue.counts("orders") + " THEN total_cents ELSE 0 END),0) AS revenue_cents "
                 + "FROM orders WHERE created_at >= ? AND created_at < ? GROUP BY " + day + " ORDER BY day DESC",
             range.start(), range.end());
     }
