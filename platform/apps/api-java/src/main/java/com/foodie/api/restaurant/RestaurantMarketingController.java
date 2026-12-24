@@ -2,8 +2,10 @@ package com.foodie.api.restaurant;
 
 import com.foodie.api.ApiException;
 import com.foodie.api.admin.ModuleAccessService;
+import com.foodie.api.admin.ReportPeriod;
 import com.foodie.api.auth.AuthService;
 import com.foodie.api.auth.User;
+import com.foodie.api.hours.RestaurantHoursService;
 import com.foodie.api.permissions.PermissionService;
 import com.foodie.api.permissions.Permissions;
 import com.foodie.api.rewards.ReferralService;
@@ -72,8 +74,10 @@ public class RestaurantMarketingController {
         if (exists != null) throw new ApiException(409, "Já existe um cupom com este código");
         // Usos por cliente: omitido = 1 (padrão seguro); 0 = sem limite.
         Integer perCustomer = body.maxUsesPerCustomer() == null ? Integer.valueOf(1) : body.maxUsesPerCustomer() == 0 ? null : body.maxUsesPerCustomer();
-        jdbc.update("INSERT INTO coupons (restaurant_id, code, discount_type, discount_value, min_order_cents, max_uses, max_uses_per_customer, expires_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
-            restaurantId, code, body.discountType(), body.discountValue(), body.minOrderCents() == null ? 0 : body.minOrderCents(), body.maxUses(), perCustomer, body.expiresAt());
+        // O cupom vale até 23:59:59 do dia informado, no fuso da loja.
+        String endOfDay = ReportPeriod.endOrNull(body.expiresAt(), RestaurantHoursService.restaurantZone(jdbc, restaurantId));
+        jdbc.update("INSERT INTO coupons (restaurant_id, code, discount_type, discount_value, min_order_cents, max_uses, max_uses_per_customer, expires_at) VALUES (?, ?, ?, ?, ?, ?, ?, DATE_SUB(?, INTERVAL 1 SECOND))",
+            restaurantId, code, body.discountType(), body.discountValue(), body.minOrderCents() == null ? 0 : body.minOrderCents(), body.maxUses(), perCustomer, endOfDay);
         return ResponseEntity.status(201).body(Map.of("ok", true));
     }
 

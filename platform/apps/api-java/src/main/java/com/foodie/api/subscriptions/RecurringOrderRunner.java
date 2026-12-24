@@ -2,11 +2,13 @@ package com.foodie.api.subscriptions;
 
 import com.foodie.api.ApiException;
 import com.foodie.api.auth.User;
+import com.foodie.api.hours.RestaurantHoursService;
 import com.foodie.api.notifications.NotificationService;
 import com.foodie.api.orders.OrderController;
 import com.foodie.api.orders.OrderService;
 import java.sql.Timestamp;
 import java.time.LocalDateTime;
+import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Map;
 import org.slf4j.Logger;
@@ -71,8 +73,12 @@ public class RecurringOrderRunner {
             jdbc.update("UPDATE subscriptions SET next_run_at = ? WHERE id = ?", Timestamp.valueOf(next), id);
             return;
         }
-        Integer paused = jdbc.query("SELECT 1 FROM subscription_pauses WHERE subscription_id = ? AND starts_at <= DATE(?) AND ends_at >= DATE(?) LIMIT 1",
-            rs -> rs.next() ? 1 : null, id, Timestamp.valueOf(scheduled), Timestamp.valueOf(scheduled));
+        // `next_run_at` é UTC e a pausa é um dia da loja: às 21h30 em Brasília, a data em UTC já é a do dia seguinte.
+        String localDay = scheduled.atOffset(ZoneOffset.UTC)
+            .atZoneSameInstant(RestaurantHoursService.restaurantZone(jdbc, ((Number) subscription.get("restaurant_id")).longValue()))
+            .toLocalDate().toString();
+        Integer paused = jdbc.query("SELECT 1 FROM subscription_pauses WHERE subscription_id = ? AND starts_at <= ? AND ends_at >= ? LIMIT 1",
+            rs -> rs.next() ? 1 : null, id, localDay, localDay);
         if (paused != null) {
             jdbc.update("INSERT INTO subscription_order_runs (subscription_id, scheduled_for, status, reason) VALUES (?, ?, 'skipped', ?)",
                 id, Timestamp.valueOf(scheduled), "Pausa programada");

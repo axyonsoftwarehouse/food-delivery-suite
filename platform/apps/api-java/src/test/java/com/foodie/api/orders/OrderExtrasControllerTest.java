@@ -91,6 +91,7 @@ class OrderExtrasControllerTest {
         when(auth.requireUser("s")).thenReturn(customer);
         Map<String, Object> detail = new HashMap<>();
         detail.put("id", 5L);
+        detail.put("restaurant_id", 3L);
         detail.put("restaurant_name", "Cozinha Demo");
         detail.put("created_at", "2026-09-27T10:00:00Z");
         detail.put("status", "delivered");

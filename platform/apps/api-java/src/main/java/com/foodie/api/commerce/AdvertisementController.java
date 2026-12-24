@@ -4,8 +4,10 @@ import com.foodie.api.ApiException;
 import com.foodie.api.admin.AdminAuditService;
 import com.foodie.api.admin.AdminPermissionService;
 import com.foodie.api.admin.AdminPermissions;
+import com.foodie.api.admin.ReportPeriod;
 import com.foodie.api.auth.AuthService;
 import com.foodie.api.auth.User;
+import com.foodie.api.hours.RestaurantHoursService;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
@@ -14,6 +16,7 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.Size;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import org.springframework.http.ResponseEntity;
@@ -89,10 +92,25 @@ public class AdvertisementController {
 
     @GetMapping("/public/advertisements")
     public List<Map<String, Object>> publicList() {
+        List<Object> args = new ArrayList<>();
+        String today = todaySql(args);
         return jdbc.queryForList(
-            "SELECT id, title, description, type, media_url, target_url FROM advertisements "
-                + "WHERE status = 'approved' AND active = TRUE AND (starts_at IS NULL OR starts_at <= CURDATE()) AND (ends_at IS NULL OR ends_at >= CURDATE()) "
-                + "ORDER BY priority DESC, id DESC LIMIT 20");
+            "SELECT a.id, a.title, a.description, a.type, a.media_url, a.target_url FROM advertisements a LEFT JOIN restaurants r ON r.id = a.restaurant_id "
+                + "WHERE a.status = 'approved' AND a.active = TRUE AND " + today + " BETWEEN COALESCE(a.starts_at, '1000-01-01') AND COALESCE(a.ends_at, '9999-12-31') "
+                + "ORDER BY a.priority DESC, a.id DESC LIMIT 20", args.toArray());
+    }
+
+    /** Dia de hoje no fuso da loja do anúncio; sem loja, o de Brasília. */
+    private String todaySql(List<Object> args) {
+        String platform = RestaurantHoursService.todaySql(ReportPeriod.PLATFORM_ZONE);
+        List<String> zones = jdbc.queryForList("SELECT DISTINCT r.timezone FROM advertisements a JOIN restaurants r ON r.id = a.restaurant_id", String.class);
+        if (zones.isEmpty()) return platform;
+        StringBuilder sql = new StringBuilder("(CASE r.timezone");
+        for (String timezone : zones) {
+            args.add(timezone);
+            sql.append(" WHEN ? THEN ").append(RestaurantHoursService.todaySql(RestaurantHoursService.zone(timezone)));
+        }
+        return sql.append(" ELSE ").append(platform).append(" END)").toString();
     }
 
     private long insert(Long restaurantId, AdRequest body, String status) {

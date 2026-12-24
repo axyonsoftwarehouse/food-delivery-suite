@@ -42,7 +42,7 @@ class AdvertisementControllerTest {
 
     @Test
     void publicAdsNeedNoAuth() throws Exception {
-        when(jdbc.queryForList(any(String.class))).thenReturn(List.of(Map.of("id", 1, "title", "Promo")));
+        when(jdbc.queryForList(any(String.class), any(Object[].class))).thenReturn(List.of(Map.of("id", 1, "title", "Promo")));
         mvc.perform(get("/public/advertisements")).andExpect(status().isOk()).andExpect(jsonPath("$[0].title").value("Promo"));
     }
 
