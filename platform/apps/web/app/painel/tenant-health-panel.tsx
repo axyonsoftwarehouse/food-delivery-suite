@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { api, money, useApp } from '../app-context';
+import { localDaysAgo } from '../date-only';
 import { badgeClass, storeStatus, subscriptionStatus } from '../subscription-format';
 import { AdminPage, DateRange } from './admin-kit';
 import { Card, Empty, Stat } from './kit';
@@ -11,16 +12,10 @@ type Health = { from: string; to: string; totals: { restaurants: number; orders:
 
 const ordersLabel = (count: number) => `${count} ${count === 1 ? 'pedido' : 'pedidos'}`;
 
-function isoDaysAgo(days: number) {
-  const date = new Date();
-  date.setDate(date.getDate() - days);
-  return date.toISOString().slice(0, 10);
-}
-
 export default function TenantHealthPanel() {
   const { setMessage } = useApp();
-  const [from, setFrom] = useState(isoDaysAgo(29));
-  const [to, setTo] = useState(isoDaysAgo(0));
+  const [from, setFrom] = useState(localDaysAgo(29));
+  const [to, setTo] = useState(localDaysAgo(0));
   const [data, setData] = useState<Health | null>(null);
 
   const load = useCallback(async () => {

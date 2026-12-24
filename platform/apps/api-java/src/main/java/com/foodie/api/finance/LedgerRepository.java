@@ -1,5 +1,6 @@
 package com.foodie.api.finance;
 
+import com.foodie.api.admin.ReportPeriod;
 import java.sql.Types;
 import java.util.List;
 import java.util.Map;
@@ -41,12 +42,14 @@ public class LedgerRepository {
     }
 
     public List<Map<String, Object>> list(String party, Long partyId, String from, String to, int limit) {
+        String start = ReportPeriod.startOrNull(from, ReportPeriod.PLATFORM_ZONE);
+        String end = ReportPeriod.endOrNull(to, ReportPeriod.PLATFORM_ZONE);
         return jdbc.queryForList(
             "SELECT id, party, party_id, order_id, kind, amount_cents, currency, description, created_at "
                 + "FROM ledger_entries WHERE party = ? AND (party_id <=> ?) "
-                + "AND (? IS NULL OR created_at >= ?) AND (? IS NULL OR created_at < DATE_ADD(?, INTERVAL 1 DAY)) "
+                + "AND (? IS NULL OR created_at >= ?) AND (? IS NULL OR created_at < ?) "
                 + "ORDER BY id DESC LIMIT ?",
-            party, partyId, from, from, to, to, limit);
+            party, partyId, start, start, end, end, limit);
     }
 
     public List<Map<String, Object>> forOrder(long orderId) {

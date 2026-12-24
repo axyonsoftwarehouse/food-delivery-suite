@@ -1,6 +1,7 @@
 package com.foodie.api.orders;
 
 import com.foodie.api.ApiException;
+import com.foodie.api.admin.ReportPeriod;
 import com.foodie.api.auth.User;
 import com.foodie.api.finance.LedgerService;
 import com.foodie.api.payments.PaymentGateway;
@@ -285,17 +286,20 @@ public class PaymentService {
         return payment;
     }
 
+    /** Conciliação da administração: dias inteiros no fuso da plataforma. */
     public Map<String, Object> reconciliation(String from, String to) {
+        String start = ReportPeriod.startOrNull(from, ReportPeriod.PLATFORM_ZONE);
+        String end = ReportPeriod.endOrNull(to, ReportPeriod.PLATFORM_ZONE);
         List<Map<String, Object>> payments = jdbc.queryForList(
             "SELECT p.id, p.order_id, p.method, p.status, p.amount_due_cents, p.amount_received_cents, p.change_cents, p.confirmed_at, u.name AS confirmed_by_name "
                 + "FROM order_payments p LEFT JOIN users u ON u.id = p.confirmed_by "
-                + "WHERE p.created_at >= ? AND p.created_at < DATE_ADD(?, INTERVAL 1 DAY) ORDER BY p.id DESC LIMIT 500",
-            from, to
+                + "WHERE p.created_at >= ? AND p.created_at < ? ORDER BY p.id DESC LIMIT 500",
+            start, end
         );
         List<Map<String, Object>> totals = jdbc.queryForList(
             "SELECT method, status, COUNT(*) AS count, COALESCE(SUM(CASE WHEN status = 'paid' THEN amount_received_cents ELSE 0 END), 0) AS received_cents "
-                + "FROM order_payments WHERE created_at >= ? AND created_at < DATE_ADD(?, INTERVAL 1 DAY) GROUP BY method, status ORDER BY method, status",
-            from, to
+                + "FROM order_payments WHERE created_at >= ? AND created_at < ? GROUP BY method, status ORDER BY method, status",
+            start, end
         );
         return Map.of("from", from, "to", to, "payments", payments, "totals", totals);
     }

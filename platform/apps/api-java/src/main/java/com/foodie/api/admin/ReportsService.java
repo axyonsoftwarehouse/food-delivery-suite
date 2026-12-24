@@ -20,11 +20,8 @@ public class ReportsService {
         this.jdbc = jdbc;
     }
 
-    private record Range(String from, String to) {}
-
-    private static Range range(String from, String to) {
-        DashboardService.DateRange resolved = DashboardService.resolveRange(from, to);
-        return new Range(resolved.from().toString(), resolved.to().toString());
+    private static ReportPeriod range(String from, String to) {
+        return ReportPeriod.resolve(from, to, ReportPeriod.PLATFORM_ZONE);
     }
 
     public Map<String, Object> earnings(String scope, String groupBy, String from, String to) {
@@ -35,11 +32,11 @@ public class ReportsService {
             case "month" -> "%Y-%m";
             default -> throw new ApiException(400, "Agrupamento inválido");
         };
-        Range range = range(from, to);
+        ReportPeriod range = range(from, to);
         List<Map<String, Object>> rows = jdbc.queryForList(
-            "SELECT DATE_FORMAT(created_at, ?) AS period, kind, SUM(amount_cents) AS total "
-                + "FROM ledger_entries WHERE party = ? AND created_at >= ? AND created_at < DATE_ADD(?, INTERVAL 1 DAY) "
-                + "GROUP BY period, kind ORDER BY period", format, party, range.from(), range.to());
+            "SELECT DATE_FORMAT(" + range.local("created_at") + ", ?) AS period, kind, SUM(amount_cents) AS total "
+                + "FROM ledger_entries WHERE party = ? AND created_at >= ? AND created_at < ? "
+                + "GROUP BY period, kind ORDER BY period", format, party, range.start(), range.end());
 
         Map<String, Map<String, Object>> buckets = new LinkedHashMap<>();
         Map<String, Long> totals = emptyTotals();
@@ -61,8 +58,8 @@ public class ReportsService {
         Map<String, Object> result = new LinkedHashMap<>();
         result.put("scope", party);
         result.put("groupBy", groupBy == null || groupBy.isBlank() ? "day" : groupBy);
-        result.put("from", range.from());
-        result.put("to", range.to());
+        result.put("from", range.from().toString());
+        result.put("to", range.to().toString());
         result.put("totals", totals);
         result.put("buckets", new ArrayList<>(buckets.values()));
         return result;
@@ -70,11 +67,11 @@ public class ReportsService {
 
     public String earningsCsv(String scope, String from, String to) {
         String party = party(scope);
-        Range range = range(from, to);
+        ReportPeriod range = range(from, to);
         List<Map<String, Object>> rows = jdbc.queryForList(
-            "SELECT created_at, order_id, kind, amount_cents, description FROM ledger_entries "
-                + "WHERE party = ? AND created_at >= ? AND created_at < DATE_ADD(?, INTERVAL 1 DAY) ORDER BY id DESC",
-            party, range.from(), range.to());
+            "SELECT " + range.local("created_at") + " AS created_at, order_id, kind, amount_cents, description FROM ledger_entries "
+                + "WHERE party = ? AND created_at >= ? AND created_at < ? ORDER BY id DESC",
+            party, range.start(), range.end());
         StringBuilder csv = new StringBuilder("data,pedido,tipo,valor_reais,descricao\n");
         for (Map<String, Object> row : rows) {
             csv.append(row.get("created_at")).append(',')
@@ -87,19 +84,19 @@ public class ReportsService {
     }
 
     public Map<String, Object> orders(String from, String to) {
-        Range range = range(from, to);
+        ReportPeriod range = range(from, to);
         List<Map<String, Object>> byStatus = jdbc.queryForList(
             "SELECT status, COUNT(*) AS count, COALESCE(SUM(total_cents),0) AS total_cents FROM orders "
-                + "WHERE created_at >= ? AND created_at < DATE_ADD(?, INTERVAL 1 DAY) GROUP BY status ORDER BY count DESC",
-            range.from(), range.to());
+                + "WHERE created_at >= ? AND created_at < ? GROUP BY status ORDER BY count DESC",
+            range.start(), range.end());
         Map<String, Object> totals = jdbc.queryForMap(
             "SELECT COUNT(*) AS count, COALESCE(SUM(total_cents),0) AS total_cents, "
                 + "COALESCE(SUM(CASE WHEN status IN " + COMPLETED + " THEN total_cents ELSE 0 END),0) AS revenue_cents "
-                + "FROM orders WHERE created_at >= ? AND created_at < DATE_ADD(?, INTERVAL 1 DAY)",
-            range.from(), range.to());
+                + "FROM orders WHERE created_at >= ? AND created_at < ?",
+            range.start(), range.end());
         Map<String, Object> result = new LinkedHashMap<>();
-        result.put("from", range.from());
-        result.put("to", range.to());
+        result.put("from", range.from().toString());
+        result.put("to", range.to().toString());
         result.put("totals", totals);
         result.put("byStatus", byStatus);
         return result;
@@ -110,31 +107,32 @@ public class ReportsService {
      * as lojas: o cardápio vendido é dado da loja, que tem o próprio relatório (fronteira do super-admin).
      */
     public List<Map<String, Object>> restaurants(String from, String to, int limit) {
-        Range range = range(from, to);
+        ReportPeriod range = range(from, to);
         return jdbc.queryForList(
             "SELECT r.id, r.name, COUNT(*) AS orders, COALESCE(SUM(CASE WHEN o.status IN " + COMPLETED + " THEN o.total_cents ELSE 0 END),0) AS revenue_cents "
                 + "FROM orders o JOIN restaurants r ON r.id = o.restaurant_id "
-                + "WHERE o.created_at >= ? AND o.created_at < DATE_ADD(?, INTERVAL 1 DAY) "
+                + "WHERE o.created_at >= ? AND o.created_at < ? "
                 + "GROUP BY r.id, r.name ORDER BY orders DESC LIMIT ?",
-            range.from(), range.to(), limit);
+            range.start(), range.end(), limit);
     }
 
     public List<Map<String, Object>> zones(String from, String to, int limit) {
-        Range range = range(from, to);
+        ReportPeriod range = range(from, to);
         return jdbc.queryForList(
             "SELECT z.id, z.name, COUNT(*) AS orders, COALESCE(SUM(CASE WHEN o.status IN " + COMPLETED + " THEN o.total_cents ELSE 0 END),0) AS revenue_cents "
                 + "FROM orders o JOIN zones z ON z.id = o.zone_id WHERE o.zone_id IS NOT NULL "
-                + "AND o.created_at >= ? AND o.created_at < DATE_ADD(?, INTERVAL 1 DAY) "
+                + "AND o.created_at >= ? AND o.created_at < ? "
                 + "GROUP BY z.id, z.name ORDER BY orders DESC LIMIT ?",
-            range.from(), range.to(), limit);
+            range.start(), range.end(), limit);
     }
 
     public List<Map<String, Object>> daily(String from, String to) {
-        Range range = range(from, to);
+        ReportPeriod range = range(from, to);
+        String day = "DATE(" + range.local("created_at") + ")";
         return jdbc.queryForList(
-            "SELECT DATE(created_at) AS day, COUNT(*) AS orders, COALESCE(SUM(CASE WHEN status IN " + COMPLETED + " THEN total_cents ELSE 0 END),0) AS revenue_cents "
-                + "FROM orders WHERE created_at >= ? AND created_at < DATE_ADD(?, INTERVAL 1 DAY) GROUP BY DATE(created_at) ORDER BY day DESC",
-            range.from(), range.to());
+            "SELECT " + day + " AS day, COUNT(*) AS orders, COALESCE(SUM(CASE WHEN status IN " + COMPLETED + " THEN total_cents ELSE 0 END),0) AS revenue_cents "
+                + "FROM orders WHERE created_at >= ? AND created_at < ? GROUP BY " + day + " ORDER BY day DESC",
+            range.start(), range.end());
     }
 
     /**
@@ -142,14 +140,14 @@ public class ReportsService {
      * as lojas (LGPD: o admin não precisa saber quem comprou para cuidar da plataforma).
      */
     public Map<String, Object> customers(String from, String to) {
-        Range range = range(from, to);
+        ReportPeriod range = range(from, to);
         Map<String, Object> result = new LinkedHashMap<>(jdbc.queryForMap(
             "SELECT COUNT(DISTINCT o.customer_id) AS active, COUNT(*) AS orders, COALESCE(SUM(o.total_cents),0) AS total_cents, "
                 + "COUNT(DISTINCT CASE WHEN f.first_at >= ? THEN o.customer_id END) AS new_customers "
                 + "FROM orders o JOIN (SELECT customer_id, MIN(created_at) AS first_at FROM orders GROUP BY customer_id) f "
                 + "ON f.customer_id = o.customer_id "
-                + "WHERE o.created_at >= ? AND o.created_at < DATE_ADD(?, INTERVAL 1 DAY)",
-            range.from(), range.from(), range.to()));
+                + "WHERE o.created_at >= ? AND o.created_at < ?",
+            range.start(), range.start(), range.end()));
         long active = ((Number) result.get("active")).longValue();
         long newCustomers = ((Number) result.get("new_customers")).longValue();
         long orders = ((Number) result.get("orders")).longValue();
@@ -168,11 +166,11 @@ public class ReportsService {
     }
 
     private String ordersCsv(String from, String to) {
-        Range range = range(from, to);
+        ReportPeriod range = range(from, to);
         List<Map<String, Object>> rows = jdbc.queryForList(
-            "SELECT id, status, order_type, total_cents, created_at FROM orders "
-                + "WHERE created_at >= ? AND created_at < DATE_ADD(?, INTERVAL 1 DAY) ORDER BY id DESC",
-            range.from(), range.to());
+            "SELECT id, status, order_type, total_cents, " + range.local("created_at") + " AS created_at FROM orders "
+                + "WHERE created_at >= ? AND created_at < ? ORDER BY id DESC",
+            range.start(), range.end());
         StringBuilder csv = new StringBuilder("pedido,status,tipo,total_reais,criado_em\n");
         for (Map<String, Object> row : rows) {
             csv.append(row.get("id")).append(',')
