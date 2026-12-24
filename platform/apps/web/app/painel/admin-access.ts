@@ -36,6 +36,7 @@ export const ADMIN_PAGE_PERMISSIONS: Record<string, string[]> = {
   '/painel/relatorios': ['reports.view'],
   '/painel/clientes': ['customers.manage'],
   '/painel/lojas': ['reports.view'],
+  '/painel/operacao': ['restaurants.manage', 'couriers.manage', 'settings.manage'],
   '/painel/suporte': ['support.view'],
   '/painel/promocoes': anyOf(ADMIN_PROMO_TABS),
   '/painel/conteudo': ['settings.manage'],
@@ -44,9 +45,8 @@ export const ADMIN_PAGE_PERMISSIONS: Record<string, string[]> = {
   '/painel/equipe': ['restaurants.manage', 'admin.manage'],
   // A seção Conta é de todos; as outras têm permissão própria.
   '/painel/configuracoes': [],
-  // Fora do menu, mas abrem pelo endereço (e pelo sino de avisos, no caso dos pedidos).
+  // Fora do menu, mas abre pelo endereço e pelo sino de avisos.
   '/painel/pedidos': ['orders.manage'],
-  '/painel/operacao': ['restaurants.manage', 'couriers.manage', 'settings.manage'],
 };
 
 export function openTabs(tabs: AdminTab[], permissions: string[]): AdminTab[] {
